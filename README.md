@@ -56,3 +56,19 @@ After running backtest and forecast, open http://127.0.0.1:8000/ in your browser
 The local dashboard shows actual vs predicted USD prices, absolute-error history,
 the common-date leaderboard and the latest forecast's empirical uncertainty band.
 Use the model links to switch views. It uses local HTML/SVG only.
+
+## Paper-only simulation
+
+```sh
+python -m btc_forecast paper --out artifacts/run --model random_forest --starting-cash 10000 --fee-bps 10 --slippage-bps 5
+```
+
+This offline illustration selects cash or a hypothetical unlevered long position
+based on the forecast known at origin close. It enters at the next UTC day's
+open and exits at close; both sides include configurable fee and slippage.
+The benchmark enters at the first open, holds through the last close and
+uses the same per-side costs. Both require consecutive target dates. Outputs
+include daily equity curves, returns, transaction count and daily drawdown.
+These are simulated fills with simplified costs; actual spreads, taxes,
+liquidity and intraday risks are omitted. No broker, credentials, orders or
+live trading are implemented.

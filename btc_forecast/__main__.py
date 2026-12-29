@@ -23,7 +23,25 @@ def main():
     future.add_argument("--out",required=True,help="Folder containing predictions.csv")
     future.add_argument("--models",nargs="+",default=["persistence","moving_average","random_forest","lstm","arima"])
     future.add_argument("--epochs",type=int,default=3)
+    paper=sub.add_parser("paper",help="Offline hypothetical cash-only simulation")
+    paper.add_argument("--out",required=True,help="Folder containing predictions.csv")
+    paper.add_argument("--model",required=True)
+    paper.add_argument("--starting-cash",type=float,default=10000.)
+    paper.add_argument("--fee-bps",type=float,default=10.)
+    paper.add_argument("--slippage-bps",type=float,default=5.)
+    paper.add_argument("--threshold-bps",type=float,default=0.)
     args = parser.parse_args()
+    if args.command=="paper":
+        import json
+        import pandas as pd
+        from .paper import simulate
+        out=Path(args.out)
+        curve,summary=simulate(pd.read_csv(out/"predictions.csv"),args.model,args.starting_cash,
+                               args.fee_bps,args.slippage_bps,args.threshold_bps)
+        curve.to_csv(out/"paper_curve.csv",index=False)
+        (out/"paper_summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
+        print(json.dumps(summary,indent=2))
+        return
     if args.command == "ingest":
         write_cache(download_btc(args.start, args.end), args.cache)
     frame = read_cache(args.cache)
