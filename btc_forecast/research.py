@@ -19,6 +19,10 @@ def fit_model(name,dataset,as_of,horizon,bars=None):
         from .garch_model import fit_garch
         if bars is None: raise ValueError("GARCH needs validated bars")
         return fit_garch(bars,as_of,horizon)
+    if name=="chronos":
+        from .chronos_model import fit_chronos
+        if bars is None: raise ValueError("Chronos needs validated bars")
+        return fit_chronos(bars,as_of,horizon)
     raise ValueError(f"Unknown research model: {name}")
 
 def save_json(path,payload):
@@ -53,9 +57,15 @@ def main():
     forecast=sub.add_parser("forecast",help="Fit historical models and publish current research estimates")
     forecast.add_argument("--cache",required=True)
     forecast.add_argument("--out",required=True)
-    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm","garch"],default=["xgboost","lightgbm","garch"])
+    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm","garch","chronos"],default=["xgboost","lightgbm","garch"])
     forecast.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
+    sub.add_parser("prepare-chronos",help="Explicitly download the pinned public CPU model into local cache")
     args=parser.parse_args()
+    if args.command=="prepare-chronos":
+        from .chronos_model import LocalChronos,REVISION
+        model=LocalChronos(download=True)
+        print(f"Downloaded/loaded pinned checkpoint {REVISION} in {model.load_seconds:.2f}s")
+        return
     bars=read_cache(args.cache)
     payload=latest_research_forecasts(bars,args.models,args.horizons)
     save_json(Path(args.out)/"research_forecasts.json",payload)
