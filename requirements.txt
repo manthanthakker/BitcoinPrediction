@@ -9,3 +9,5 @@ fastapi==0.115.12
 uvicorn==0.34.2
 httpx==0.28.1
 xgboost==2.1.4
+lightgbm==4.6.0
+shap==0.46.0

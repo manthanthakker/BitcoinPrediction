@@ -12,6 +12,9 @@ from .xgboost_model import fit_xgboost
 
 def fit_model(name,dataset,as_of,horizon):
     if name=="xgboost": return fit_xgboost(dataset,as_of,horizon)
+    if name=="lightgbm":
+        from .lightgbm_model import fit_lightgbm
+        return fit_lightgbm(dataset,as_of,horizon)
     raise ValueError(f"Unknown research model: {name}")
 
 def save_json(path,payload):
@@ -34,6 +37,9 @@ def latest_research_forecasts(bars,models,horizons):
             row=fitted.predict(latest,dataset.close.loc[latest.index]).iloc[0].to_dict()
             row["generated_at"]=datetime.now(timezone.utc).isoformat()
             row["training"]=fitted.metadata
+            if name=="lightgbm":
+                from .lightgbm_model import explain_lightgbm
+                row["explanation"]=explain_lightgbm(fitted,latest)
             records.append(row)
     return {"forecasts":records,"notice":"Research only; no financial advice or guaranteed coverage"}
 
@@ -43,7 +49,7 @@ def main():
     forecast=sub.add_parser("forecast",help="Fit historical models and publish current research estimates")
     forecast.add_argument("--cache",required=True)
     forecast.add_argument("--out",required=True)
-    forecast.add_argument("--models",nargs="+",choices=["xgboost"],default=["xgboost"])
+    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm"],default=["xgboost","lightgbm"])
     forecast.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
     args=parser.parse_args()
     bars=read_cache(args.cache)
