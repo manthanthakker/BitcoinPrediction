@@ -49,3 +49,10 @@ guaranteed confidence interval; Bitcoin regimes change. The API serves a cached
 artifact and reports the forecast's timestamp rather than implying real-time data.
 No training occurs during HTTP requests. Do not expose publicly without authentication,
 rate limits and a production review.
+
+## Dashboard
+
+After running backtest and forecast, open http://127.0.0.1:8000/ in your browser.
+The local dashboard shows actual vs predicted USD prices, absolute-error history,
+the common-date leaderboard and the latest forecast's empirical uncertainty band.
+Use the model links to switch views. It uses local HTML/SVG only.
