@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import os
 from fastapi import FastAPI,HTTPException
+from fastapi.responses import HTMLResponse
 
 def create_app(artifact_dir=None):
     directory=Path(artifact_dir or os.environ.get("BTC_ARTIFACT_DIR","artifacts/run"))
@@ -29,6 +30,15 @@ def create_app(artifact_dir=None):
             if record.get("model")==model:
                 return record
         raise HTTPException(404,"Model forecast not found")
+    @app.get("/",response_class=HTMLResponse)
+    def dashboard(model:str|None=None):
+        from .dashboard import render_dashboard
+        try:
+            return render_dashboard(directory,model)
+        except KeyError as exc:
+            raise HTTPException(404,"Model not found") from exc
+        except (ValueError,OSError,TypeError) as exc:
+            raise HTTPException(503,"Dashboard artifacts unavailable or invalid") from exc
     return app
 
 app=create_app()
