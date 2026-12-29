@@ -5,3 +5,6 @@ statsmodels==0.14.4
 scipy==1.15.3
 tensorflow-cpu==2.19.1
 yfinance==0.2.65
+fastapi==0.115.12
+uvicorn==0.34.2
+httpx==0.28.1
