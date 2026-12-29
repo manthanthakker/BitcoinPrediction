@@ -25,7 +25,7 @@ class ExperimentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             config=self.config(tmp)
             registry=default_registries()
-            self.assertEqual(len(registry.models.names()),13)
+            self.assertEqual(len(registry.models.names()),14)
             cutoffs=[]
             origins=[]
             class Fitted:
