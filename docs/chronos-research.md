@@ -32,3 +32,21 @@ values. Model-selection labels end at or before the first test origin.
 The 365 final target dates (on the verified 2025-12-29–2026-12-28 cohort)
 are identical across models/horizons; the rolling daily 7-day test predictions
 overlap and uncertainty estimates must account for that dependence.
+
+## Private LoRA fine-tuning
+
+Use the config-driven registry adapter `chronos2_lora` with options
+`{"output_root":".cache/chronos2","steps":64,"batch_size":4,
+"learning_rate":0.00001,"validation_days":180}`. Optionally pass
+`checkpoint` as the directory of exact pinned, checksum-verified source
+weights; both base and LoRA adapters accept that local path.
+
+The official Chronos2Pipeline.fit API uses PEFT LoRA rank 4, alpha 8, q/v
+attention projections, zero dropout, seed 42, CPU AdamW, deterministic mode,
+and separate chronological validation. A trainer callback verifies that
+trainable parameters are strictly fewer than total (refuses full-training
+fallback), captures actual counts, and writes per-step loss and validation
+logs incrementally in the private ignored directory. Best model selection
+uses validation loss only; no final holdout targets are passed to training.
+A two-step real BTC CPU smoke verified 294,912 trainable / 119,280,800 total
+parameters (0.2472%). This establishes functionality, not forecast quality.
