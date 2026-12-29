@@ -18,3 +18,17 @@ at terminal horizon h is log(close[t+h]/close[t]), so exponentiating the
 individual terminal quantiles is coherent, unlike summing marginal quantiles.
 The 10/50/90 quantiles are nominal 80% intervals, not calibrated direction
 probabilities. No model accuracy or trading profit guarantee.
+
+## Chronological rolling windows
+
+    python -m btc_forecast.chronos_windows --cache .cache/btc.csv --holdout-months 12 --horizons 1 7
+
+The command prints metadata only (no source rows). Train windows are fixed
+128-observation histories plus h target steps, stride h, followed by a
+separate 180-day validation section. Every target step lies within its split;
+the 7-day series additionally purges the constituent daily-return overlap
+at the boundary. Validation context may include prior observations, not future
+values. Model-selection labels end at or before the first test origin.
+The 365 final target dates (on the verified 2025-12-29–2026-12-28 cohort)
+are identical across models/horizons; the rolling daily 7-day test predictions
+overlap and uncertainty estimates must account for that dependence.
