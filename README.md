@@ -148,3 +148,49 @@ are recorded, with no cloud inference charges or credentials. The explicit
 preparation command fetches public safetensor weights; regular forecasts use
 cached files only and fail cleanly if absent. CI tests a mock backend offline;
 real-checkpoint smoke tests are separate.
+
+## Reproducible latest-12-month historical benchmark
+
+```sh
+# Explicitly download completed daily data; never publish raw vendor data.
+python -m btc_forecast ingest --start 2020-01-01 --end 2026-12-29 --cache .cache/btc.csv
+# Requires optional cached Chronos weights only if chronos is selected.
+python -m btc_forecast.research benchmark --cache .cache/btc.csv --out artifacts/run \
+  --source "Yahoo Finance BTC-USD, UTC daily OHLCV" \
+  --models persistence moving_average random_forest lstm arima xgboost lightgbm garch chronos \
+  --horizons 1 7 --holdout-months 12 --fee-bps 10 --slippage-bps 5
+```
+
+Choose the ingestion end date as today's UTC date when repeating in the future.
+The latest completed 12 months of **target** dates are untouched by fitting,
+complexity selection or probability/interval calibration; all selected models
+share exactly those dates, with origins 1 or 7 days earlier. Historical training,
+tuning and calibration partitions purge labels that would cross the next
+boundary. Models fit once per horizon before the holdout; ARIMA uses a training-only deterministic L-BFGS/Powell optimizer fallback and extends the
+fixed-parameter state, GARCH filters known context, Chronos uses fixed pretrained
+weights, and reference LSTM trains only on the pre-calibration history. At each
+origin, observed holdout bars to that date are available as inputs, but no
+future observation or final-holdout model selection is used.
+
+Outputs: `research_benchmark_predictions.csv`, `research_benchmark_metrics.csv`,
+`research_benchmark_paper.csv`, `research_benchmark_equity.csv` and
+`research_benchmark.json` (SHA-256 of cache, stated provenance, cutoffs,
+probability calibration bins, coverage, model runtime and paper metrics).
+Visit `/research/benchmark/dashboard` or `/research/benchmark` for read-only
+table/JSON. Directional accuracy counts flat predictions as a separate sign;
+classifiers separately expose binary Brier, log loss, accuracy and 10-bin ECE.
+Chronos coverage is explicitly nominal 80% versus other nominal 90% intervals.
+Volatility MAE/RMSE uses realized sum-of-squared log returns; no direction
+probability is fabricated for volatility-only, quantile or point-only models.
+
+Paper evaluation uses a fixed forecast sign signal (no holdout threshold
+optimization), hypothetical next-day open fills, exit at target close,
+non-overlapping 1/7-day positions, no leverage, per-side fees and slippage,
+daily mark-to-market, buy-and-hold over exactly the same paper window,
+annualized daily Sharpe with zero risk-free rate, and daily max drawdown.
+For seven-day positions, trailing incomplete holding windows are omitted.
+There is no live trading, and results omit taxes, liquidity and intraday
+execution risks. This historical research cannot establish future profitability.
+A chosen model failing inference or fit stops the benchmark rather than
+silently dropping rows or fabricating results. The original one-day CLI is
+unmodified; frozen reference configurations differ from its per-origin retraining.

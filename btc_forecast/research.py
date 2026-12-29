@@ -59,6 +59,16 @@ def main():
     forecast.add_argument("--out",required=True)
     forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm","garch","chronos"],default=["xgboost","lightgbm","garch"])
     forecast.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
+    benchmark=sub.add_parser("benchmark",help="Frozen latest-12-month historical holdout")
+    from .benchmark import MODELS
+    benchmark.add_argument("--cache",required=True)
+    benchmark.add_argument("--out",required=True)
+    benchmark.add_argument("--source",required=True,help="Explicit cache provenance, e.g. Yahoo Finance BTC-USD")
+    benchmark.add_argument("--models",nargs="+",choices=MODELS,default=[m for m in MODELS if m!="chronos"])
+    benchmark.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
+    benchmark.add_argument("--holdout-months",type=int,default=12)
+    benchmark.add_argument("--fee-bps",type=float,default=10.)
+    benchmark.add_argument("--slippage-bps",type=float,default=5.)
     sub.add_parser("prepare-chronos",help="Explicitly download the pinned public CPU model into local cache")
     args=parser.parse_args()
     if args.command=="prepare-chronos":
@@ -67,6 +77,12 @@ def main():
         print(f"Downloaded/loaded pinned checkpoint {REVISION} in {model.load_seconds:.2f}s")
         return
     bars=read_cache(args.cache)
+    if args.command=="benchmark":
+        from .benchmark import save_benchmark
+        report=save_benchmark(bars,args.cache,args.out,args.models,args.horizons,args.source,args.holdout_months,args.fee_bps,args.slippage_bps)
+        print(pd.DataFrame([{k:v for k,v in row.items() if k!="calibration_bins"} for row in report["metrics"]]).to_string(index=False))
+        print(f"Holdout {report['holdout_target_start']} through {report['holdout_target_end']} ({report['holdout_days']} days)")
+        return
     payload=latest_research_forecasts(bars,args.models,args.horizons)
     save_json(Path(args.out)/"research_forecasts.json",payload)
     print(f"Published {len(payload['forecasts'])} research forecasts")
