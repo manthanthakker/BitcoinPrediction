@@ -100,3 +100,14 @@ classes are present) and a nominal empirical 90% absolute-log-error interval.
 No fitted label crosses a split boundary, and no label after the forecast
 origin is available. Probability calibration and interval coverage are not
 guaranteed out of sample; model outputs are not trading recommendations.
+
+## LightGBM and model explanations
+
+Use `--models xgboost lightgbm --horizons 1 7` in the research CLI to compare
+models on identical features/origins. LightGBM uses the same purged historical
+train/tune/calibration partitions and small complexity grid. Its artifact
+contains relative gain importance and a local TreeSHAP decomposition of the
+regressor's predicted log return. The top eight contributions are shown on the
+dashboard; they explain model output, not market causality. Correlated features
+can shift attribution between indicators. Classification probabilities are
+calibrated separately rather than inferred from a price estimate.
