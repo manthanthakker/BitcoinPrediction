@@ -135,6 +135,7 @@ def default_registries():
     result.features.add("external-cache",_cached_features)
     for name in MODELS:
         result.models.add(name,BuiltinAdapter(name,name in {"random_forest","xgboost","lightgbm"}))
+    result.models.add("chronos2",BuiltinAdapter("chronos2",False))
     result.scorers.add("forecast",_forecast_scorer)
     result.scorers.add("paper",_paper_scorer)
     return result

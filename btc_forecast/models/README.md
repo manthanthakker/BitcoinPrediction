@@ -28,3 +28,7 @@ For a new model, implement it in its own family module or an explicitly
 trusted local plugin and register an adapter as described in
 [the experiment guide](../../docs/experiments.md). No dashboard changes are
 needed: the experiment runner emits standard artifacts for all adapters.
+
+`chronos2.py` provides the synthetic-only Chronos-2 adapter. Its price quantiles
+come from a forecast of the rolling h-day log-return series at the terminal
+horizon step, a direct h-day return (no summing marginal quantiles).

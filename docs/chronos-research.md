@@ -1,0 +1,20 @@
+# Optional Chronos-2 research
+
+The new `chronos2` experiment adapter uses [autogluon/chronos-2-synth](https://huggingface.co/autogluon/chronos-2-synth/tree/3607918a9fd027d5c465d8213e46b98e2c041cea),
+an Apache-2.0 synthetic-only pretrained 120M model (publisher's training-data
+description). It does not replace the original Chronos-Bolt adapter. Pinned
+revision 3607918a9fd027d5c465d8213e46b98e2c041cea; downloaded weight SHA-256
+920a3344726a8026c9335d38ae1a2bfa9b7d659c1b8fe0b0af8d5f775863422e.
+
+Install in a separate CPU environment: first CPU torch 2.6.0 from the official
+CPU index, then `pip install -r requirements-chronos2.txt` plus required core
+packages. Do not combine incompatible optional Chronos dependency locks.
+Explicitly cache the checkpoint using `python -m btc_forecast.research prepare-chronos2`.
+Inference defaults to offline weights; no Bedrock, hosted inference or credentials.
+The adapter may be chosen by name in the experiment CLI or research forecast CLI.
+Quantile predictions independently use only completed history, cross-learning
+disabled. The input is the rolling h-day log-return series; its predicted value
+at terminal horizon h is log(close[t+h]/close[t]), so exponentiating the
+individual terminal quantiles is coherent, unlike summing marginal quantiles.
+The 10/50/90 quantiles are nominal 80% intervals, not calibrated direction
+probabilities. No model accuracy or trading profit guarantee.
