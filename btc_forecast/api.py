@@ -5,7 +5,7 @@ import os
 from fastapi import FastAPI,HTTPException
 from fastapi.responses import HTMLResponse
 
-def create_app(artifact_dir=None):
+def create_app(artifact_dir=None,experiment_dir=None):
     directory=Path(artifact_dir or os.environ.get("BTC_ARTIFACT_DIR","artifacts/run"))
     app=FastAPI(title="BTC forecasting research",version="1.0")
     def load_forecasts():
@@ -41,6 +41,9 @@ def create_app(artifact_dir=None):
             raise HTTPException(503,"Dashboard artifacts unavailable or invalid") from exc
     from .research_web import attach_research_routes
     attach_research_routes(app,directory)
+    from .experiment_web import attach_experiment_routes
+    experiment_root=Path(experiment_dir or os.environ.get("BTC_EXPERIMENT_DIR",str(directory/"experiments") if artifact_dir else "artifacts/experiments"))
+    attach_experiment_routes(app,experiment_root)
     return app
 
 app=create_app()

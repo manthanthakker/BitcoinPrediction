@@ -258,3 +258,34 @@ raw archive is stored in GitHub.
 Run one writer per source/cache directory at a time. Manifests are only local
 snapshots, not guaranteed durable cloud storage; rerun the documented commands
 on your own machine to reproduce a snapshot from the current provider vintage.
+
+## Config-driven experiment platform
+
+The modular offline research path preserves the original CLI, API and nine
+model adapters. Pick a data provider, point-in-time feature sets, model variants,
+horizon(s), frozen or periodic walk-forward fitting, and scorer plugins in JSON.
+Examples and extension contracts:
+
+- [Experiment CLI and registry](docs/experiments.md)
+- [Point-in-time feature store](docs/feature-store.md)
+- [Price-only experiment](examples/experiment.json)
+- [Private news/on-chain ablation](examples/experiment_news_onchain.json)
+- [Example trusted custom model and scorer](examples/research_plugin.py)
+
+    python -m btc_forecast.experiment list-plugins
+    python -m btc_forecast.experiment run --config examples/experiment.json
+    python -m btc_forecast.experiment list-runs
+
+The run directory contains versioned, checksum-verified standard artifacts.
+Run the existing FastAPI server locally and visit the new explorer:
+
+    uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
+
+Open http://127.0.0.1:8000/experiments. Select a dataset, experiment, model,
+horizon and metric. Actual/predicted plots use the matched historical dates and
+show available uncertainty bands; prospective estimates are separate from
+realized outcomes. The read-only JSON endpoints are /experiments/runs,
+/experiments/runs/{run_id}, and /experiments/runs/{run_id}/predictions (optional
+model and horizon filters). Set BTC_EXPERIMENT_DIR to a private non-default
+artifact root. The legacy routes remain unchanged. No server request trains a
+model, contacts providers or places trades.
