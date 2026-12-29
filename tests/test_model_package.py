@@ -43,7 +43,7 @@ import sys
 from btc_forecast.models import get_models
 from btc_forecast.registry import default_registries
 from btc_forecast.models import xgboost, lightgbm, chronos, garch
-expected={'persistence','moving_average','random_forest','lstm','arima','xgboost','lightgbm','garch','chronos','chronos2','chronos2_lora','chronos2_lora_multivariate'}
+expected={'persistence','moving_average','random_forest','lstm','arima','xgboost','lightgbm','garch','chronos','chronos2','chronos2_lora','chronos2_lora_multivariate','chronos3'}
 assert set(default_registries().models.names()) == expected
 assert [m.name for m in get_models(['persistence','moving_average','random_forest','lstm','arima'])] == ['persistence','moving_average','random_forest','lstm','arima']
 assert not ({'tensorflow','torch','chronos','xgboost','lightgbm','arch','shap'} & set(sys.modules))

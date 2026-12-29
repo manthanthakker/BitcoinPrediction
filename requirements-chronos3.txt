@@ -1,0 +1,7 @@
+# Separate optional environment. Install CPU torch 2.7.1 first from PyTorch CPU index.
+torch==2.7.1
+chronos-forecasting==3.0.0
+transformers==5.0.0
+accelerate==1.12.0
+huggingface-hub==1.3.0
+safetensors==0.6.2
