@@ -12,10 +12,10 @@ MODELS=("persistence","moving_average","random_forest","lstm","arima","xgboost",
 
 def _fit(name,bars,ds,cutoff,horizon,chronos_backend=None):
     if name in MODELS[:5]:
-        from .benchmark_reference import fit_reference
+        from .models.reference import fit_reference
         return fit_reference(name,bars,ds,cutoff,horizon)
     if name=="chronos":
-        from .chronos_model import fit_chronos
+        from .models.chronos import fit_chronos
         return fit_chronos(bars,cutoff,horizon,chronos_backend)
     from .research import fit_model
     return fit_model(name,ds,cutoff,horizon,bars)
@@ -52,7 +52,7 @@ def score_predictions(rows):
     if rows.probability_up.notna().all():
         result.update(classification_metrics(rows.probability_up,rows.actual_log_return>0))
     if "predicted_volatility" in rows and rows.predicted_volatility.notna().all():
-        from .garch_model import risk_metrics
+        from .models.garch import risk_metrics
         result.update(risk_metrics(rows))
     return result
 
@@ -67,7 +67,7 @@ def run_benchmark(bars,models,horizons=(1,7),holdout_months=12,fee_bps=10.,slipp
     start=end+pd.Timedelta(days=1)-pd.DateOffset(months=holdout_months)
     dates=pd.date_range(start,end,freq="D",tz="UTC")
     if "chronos" in models and chronos_backend is None:
-        from .chronos_model import LocalChronos
+        from .models.chronos import LocalChronos
         chronos_backend=LocalChronos()
     predictions=[];scores=[];paper=[];curves=[];training=[]
     for horizon in horizons:

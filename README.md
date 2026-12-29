@@ -267,6 +267,7 @@ horizon(s), frozen or periodic walk-forward fitting, and scorer plugins in JSON.
 Examples and extension contracts:
 
 - [Experiment CLI and registry](docs/experiments.md)
+- [Model family modules](btc_forecast/models/README.md)
 - [Point-in-time feature store](docs/feature-store.md)
 - [Price-only experiment](examples/experiment.json)
 - [Private news/on-chain ablation](examples/experiment_news_onchain.json)
