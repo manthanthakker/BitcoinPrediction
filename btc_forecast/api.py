@@ -39,6 +39,8 @@ def create_app(artifact_dir=None):
             raise HTTPException(404,"Model not found") from exc
         except (ValueError,OSError,TypeError) as exc:
             raise HTTPException(503,"Dashboard artifacts unavailable or invalid") from exc
+    from .research_web import attach_research_routes
+    attach_research_routes(app,directory)
     return app
 
 app=create_app()
