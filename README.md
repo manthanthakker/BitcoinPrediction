@@ -194,3 +194,65 @@ execution risks. This historical research cannot establish future profitability.
 A chosen model failing inference or fit stops the benchmark rather than
 silently dropping rows or fabricating results. The original one-day CLI is
 unmodified; frozen reference configurations differ from its per-origin retraining.
+
+## Optional private external-data cache (no automatic model integration)
+
+List available adapters and review each source's terms before a private research
+download. These commands store provider payloads, validated CSV and manifests
+under the already gitignored `.cache/` directory; **do not commit or publish any
+provider data or derived dataset**. The project's code license does not license
+provider data. Use another ignored cache directory or a private disk for more
+than 370 days of history.
+
+```sh
+python -m btc_forecast.external_data list
+python -m btc_forecast.external_data sync fred:DGS10 --start 2024-01-02 --end 2024-01-06 --private-research
+python -m btc_forecast.external_data validate fred:DGS10 --start 2024-01-02 --end 2024-01-06
+python -m btc_forecast.external_data sync coinmetrics:btc --start 2024-01-01 --end 2024-01-04 --private-research
+python -m btc_forecast.external_data sync binance:funding --start 2024-01-01 --end 2024-01-04 --private-research
+python -m btc_forecast.external_data sync yahoo:BTC-USD --start 2024-01-01 --end 2024-01-04 --private-research
+```
+
+All date ranges are start-inclusive/end-exclusive, only completed UTC days.
+Extending a contiguous cached range fetches only the uncovered endpoints; an
+identical request verifies both raw and processed checksums without networking.
+Use `--refresh` to explicitly replace the selected range. A failed fetch or
+validation does not replace the previous manifest; content-addressed payloads
+and processed files retain the older snapshot. The manifest lists source
+identifiers, exact URLs (Yahoo uses the single-ticker history URL and decoded
+CSV, not the underlying HTTP bytes), source terms, retrieval timestamps,
+coverage, schema, file paths, SHA-256 and row counts. Provider failures,
+unavailable data, incomplete daily ranges, duplicate times, and invalid numeric
+observations fail with a nonzero exit. Market/economic series can omit exchange
+holidays; inspect and explicitly allow reported missing weekdays with
+`--allow-calendar-gaps` rather than imputing them. Requests are bounded to 370
+days, 24 MiB per payload, and daily Binance archives to 31 days. Use only
+authorized network access; do not work around outages or regional restrictions.
+
+- Yahoo Finance (BTC, ETH, SOL, SPY, QQQ, gold futures, dollar index, VIX):
+  [terms](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html); use the existing
+  yfinance dependency only where personal research access is permitted.
+- FRED (DGS10, DTWEXBGS, VIXCLS): [terms](https://fred.stlouisfed.org/legal/terms/).
+  Explicit public CSV export, no bulk scraping; VIXCLS carries third-party rights.
+  Attribute FRED and the underlying series provider.
+- Binance Vision (BTCUSDT monthly funding events, daily open interest, daily
+  mark/index close basis): [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md);
+  CC BY-NC-SA 4.0 plus applicable terms. No trading or account endpoints.
+- Coin Metrics Community BTC archive: [source and CC BY-NC 4.0 license](https://github.com/coinmetrics/data#license).
+  Active addresses, transaction count, current supply, market cap, MVRV.
+  One bounded static CSV download; upstream columns may change and historical
+  metrics may be unavailable.
+
+These are observation/session dates, **not point-in-time availability**.
+Funding timestamps are event times; the monthly archive is only published
+later. Binance daily datasets similarly arrive after the observation day.
+FRED and Coin Metrics may revise historical values; Yahoo session dates are
+not publication timestamps. Do not train a leakage-safe benchmark from these
+snapshots merely by joining date labels; establish actual release times or
+vintage datasets and conservative lags separately. No provider data is
+downloaded by CI, existing ingestion/forecast APIs remain unchanged, and no
+raw archive is stored in GitHub.
+
+Run one writer per source/cache directory at a time. Manifests are only local
+snapshots, not guaranteed durable cloud storage; rerun the documented commands
+on your own machine to reproduce a snapshot from the current provider vintage.
