@@ -42,11 +42,13 @@ def score_predictions(rows):
             "mae_usd":float(error.abs().mean()),"rmse_usd":float(np.sqrt(error.pow(2).mean())),
             "log_return_mae":float((rows.forecast_log_return-rows.actual_log_return).abs().mean()),
             "directional_accuracy":float((np.sign(rows.forecast_log_return)==np.sign(rows.actual_log_return)).mean()),
-            "nominal_interval_level":float(rows.interval_level.iloc[0]),
-            "interval_coverage":float(rows.actual.between(rows.lower,rows.upper).mean()),
-            "mean_interval_width_usd":float((rows.upper-rows.lower).mean()),
+            "nominal_interval_level":None,"interval_coverage":None,"mean_interval_width_usd":None,
             "brier":None,"log_loss":None,"classification_accuracy":None,"ece_10_bins":None,
             "calibration_bins":[],"volatility_mae":None,"volatility_rmse":None}
+    if rows[["lower","upper","interval_level"]].notna().all().all():
+        result.update(nominal_interval_level=float(rows.interval_level.iloc[0]),
+                      interval_coverage=float(rows.actual.between(rows.lower,rows.upper).mean()),
+                      mean_interval_width_usd=float((rows.upper-rows.lower).mean()))
     if rows.probability_up.notna().all():
         result.update(classification_metrics(rows.probability_up,rows.actual_log_return>0))
     if "predicted_volatility" in rows and rows.predicted_volatility.notna().all():

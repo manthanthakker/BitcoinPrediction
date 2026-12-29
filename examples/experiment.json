@@ -1,0 +1,21 @@
+{
+  "experiment_id": "btc-price-baseline",
+  "data": {
+    "name": "BTC-USD",
+    "provider": "csv",
+    "options": {"path": ".cache/btc.csv", "source": "Yahoo Finance BTC-USD; private cache"}
+  },
+  "feature_sets": {"price": []},
+  "models": [
+    {"id": "persistence", "adapter": "persistence", "features": "price"},
+    {"id": "xgb-price", "adapter": "xgboost", "features": "price"},
+    {"id": "lgb-price", "adapter": "lightgbm", "features": "price"}
+  ],
+  "horizons": [1,7],
+  "holdout_months": 12,
+  "refit_every_days": null,
+  "scorers": ["forecast","paper"],
+  "fee_bps": 10,
+  "slippage_bps": 5,
+  "prospective": true
+}

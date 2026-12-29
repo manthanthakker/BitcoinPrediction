@@ -1,0 +1,21 @@
+{
+  "experiment_id": "btc-price-news-onchain-ablation",
+  "data": {"name": "BTC-USD", "provider": "csv", "options": {"path": ".cache/btc.csv", "source": "Yahoo Finance BTC-USD; private cache"}},
+  "feature_sets": {
+    "price": [],
+    "news": [{"provider": "csv", "options": {"name": "news", "path": ".cache/news_scores.csv", "fields": ["score"], "max_age_days": 1, "missing": "zero"}}],
+    "onchain": [{"provider": "external-cache", "options": {"name": "onchain", "key": "coinmetrics:btc", "root": ".cache/external", "fields": ["AdrActCnt","TxCnt","CapMVRVCur"], "lag_days": 3, "max_age_days": 5, "missing": "drop"}}]
+  },
+  "models": [
+    {"id": "xgb-price", "adapter": "xgboost", "features": "price"},
+    {"id": "xgb-news", "adapter": "xgboost", "features": "news"},
+    {"id": "xgb-onchain", "adapter": "xgboost", "features": "onchain"},
+    {"id": "lgb-price", "adapter": "lightgbm", "features": "price"},
+    {"id": "lgb-news", "adapter": "lightgbm", "features": "news"},
+    {"id": "lgb-onchain", "adapter": "lightgbm", "features": "onchain"}
+  ],
+  "horizons": [1,7],
+  "holdout_months": 12,
+  "scorers": ["forecast","paper"],
+  "prospective": true
+}
