@@ -1,0 +1,83 @@
+{
+  "experiment_id": "chronos2-technical-ablation",
+  "data": {
+    "name": "BTC-USD",
+    "provider": "csv",
+    "options": {
+      "path": ".cache/btc.csv",
+      "source": "verified private BTC daily cache"
+    }
+  },
+  "models": [
+    {
+      "id": "A_zero-shot",
+      "adapter": "chronos2_ablation",
+      "options": {
+        "group": "A",
+        "mode": "zero-shot"
+      }
+    },
+    {
+      "id": "A_lora",
+      "adapter": "chronos2_ablation",
+      "options": {
+        "group": "A",
+        "mode": "lora",
+        "output_root": "artifacts/private-tuned",
+        "steps": 16,
+        "learning_rate": 1e-05,
+        "validation_days": 180
+      }
+    },
+    {
+      "id": "B_zero-shot",
+      "adapter": "chronos2_ablation",
+      "options": {
+        "group": "B",
+        "mode": "zero-shot"
+      }
+    },
+    {
+      "id": "B_lora",
+      "adapter": "chronos2_ablation",
+      "options": {
+        "group": "B",
+        "mode": "lora",
+        "output_root": "artifacts/private-tuned",
+        "steps": 16,
+        "learning_rate": 1e-05,
+        "validation_days": 180
+      }
+    },
+    {
+      "id": "C_zero-shot",
+      "adapter": "chronos2_ablation",
+      "options": {
+        "group": "C",
+        "mode": "zero-shot"
+      }
+    },
+    {
+      "id": "C_lora",
+      "adapter": "chronos2_ablation",
+      "options": {
+        "group": "C",
+        "mode": "lora",
+        "output_root": "artifacts/private-tuned",
+        "steps": 16,
+        "learning_rate": 1e-05,
+        "validation_days": 180
+      }
+    }
+  ],
+  "horizons": [
+    1,
+    7
+  ],
+  "holdout_months": 12,
+  "scorers": [
+    "forecast",
+    "paper"
+  ],
+  "prospective": false
+}

@@ -106,3 +106,19 @@ discloses January 15, 2025 as its pretraining cutoff; no synthetic-only Mini
 checkpoint is established. Historical source overlap before the cutoff is not
 excluded. Evaluation before the published cutoff is rejected. Do not mix
 Chronos-2 and Chronos-3 dependency locks in one environment.
+
+## Matched technical ablation
+
+Adapter `chronos2_ablation` accepts group A (returns only), B (volume change,
+historical volatility and normalized ATR), C (B plus RSI, normalized MACD
+and moving-average ratios), and D (C plus explicit namespaced lagged external
+columns). All groups use the same feature-set start and complete holdout dates;
+even A clips its training start to the matched cohort. `mode` is `zero-shot`
+or `lora`; LoRA uses four windows per update (batch size scaled to number of
+variates), identical seed, validation and steps. No future covariates are
+supplied. Compare A/B/C on full price coverage, then A/B/C/D on the same
+alternate cohort if external data ends earlier. Repeated use of historical
+test dates is exploratory, not a new independent holdout. Use prospective
+unseen evaluation before drawing operational conclusions.
+
+Run the example with `python -m btc_forecast.experiment run --config examples/chronos2_technical_ablation.json --out artifacts/experiments`. The 16-step schedule is a bounded exploratory pilot, not comparable to 64-step runs.
