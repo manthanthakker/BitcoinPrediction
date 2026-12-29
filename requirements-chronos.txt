@@ -1,7 +1,7 @@
 # Install the CPU PyTorch build separately from the official PyTorch CPU index.
 torch==2.6.0
 chronos-forecasting==1.5.3
-transformers==4.49.0
+transformers==5.25.0
 accelerate==1.5.2
 huggingface-hub==0.29.3
 safetensors==0.5.3
