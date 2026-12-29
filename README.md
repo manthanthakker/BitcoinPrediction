@@ -124,3 +124,27 @@ unavailable. Heavy tails, nonstationarity, and convergence failures may
 invalidate these assumptions. `risk_metrics` evaluates realized-volatility
 MAE/RMSE and empirical interval coverage. Failed fits stop rather than silently
 return fabricated forecasts.
+
+## Optional local Amazon Chronos-Bolt (CPU only)
+
+```sh
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-chronos.txt
+python -m btc_forecast.research prepare-chronos
+python -m btc_forecast.research forecast --cache .cache/btc.csv --out artifacts/run --models chronos --horizons 1 7
+```
+
+Uses Amazon's 9M-parameter `amazon/chronos-bolt-tiny` immutable revision
+`f6ff2d2ba9168d498c015bc8dd07e3b395b31b3f`, verified via model-revision API
+to have existed November 28, 2024 ([model card](https://huggingface.co/amazon/chronos-bolt-tiny/tree/f6ff2d2ba9168d498c015bc8dd07e3b395b31b3f)).
+No exact training-data cutoff or BTC-specific exclusion is established by the
+public model card. Pre-revision dates may overlap pretraining; post-revision
+dates are temporally preferable for holdout comparison but corpus exclusion is
+not proven. No training on the evaluated data; the wrapper passes only up to 512
+completed closes through each origin. Q10/median/Q90 use trained quantiles, a
+nominal 80% interval (not directly comparable to 90% bands without labeling).
+No calibrated up probability is claimed. Local runtime and model-load seconds
+are recorded, with no cloud inference charges or credentials. The explicit
+preparation command fetches public safetensor weights; regular forecasts use
+cached files only and fail cleanly if absent. CI tests a mock backend offline;
+real-checkpoint smoke tests are separate.
