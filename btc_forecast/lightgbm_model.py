@@ -1,7 +1,6 @@
 """LightGBM log-return and direction forecaster using the shared purged split."""
 import numpy as np
 from .boosted import fit_boosting
-from .technical import TECHNICAL_FEATURES
 
 def fit_lightgbm(dataset,as_of,horizon):
     from lightgbm import LGBMRegressor,LGBMClassifier
@@ -18,18 +17,19 @@ def fit_lightgbm(dataset,as_of,horizon):
 def explain_lightgbm(fitted,row,top=8):
     """Gain and local TreeSHAP explanations in predicted log-return units."""
     import shap
-    x=row.loc[:,TECHNICAL_FEATURES]
+    names=fitted.feature_names
+    x=row.loc[:,names]
     if len(x)!=1: raise ValueError("Exactly one origin is required for explanation")
     gains=np.asarray(fitted.regressor.feature_importances_,dtype=float)
     total=float(gains.sum())
-    gain={name:float(value/total if total else 0) for name,value in zip(TECHNICAL_FEATURES,gains)}
+    gain={name:float(value/total if total else 0) for name,value in zip(names,gains)}
     explainer=shap.TreeExplainer(fitted.regressor)
     values=np.asarray(explainer.shap_values(x),dtype=float).reshape(-1)
     base=float(np.asarray(explainer.expected_value).reshape(-1)[0])
     prediction=float(fitted.regressor.predict(x)[0])
-    if len(values)!=len(TECHNICAL_FEATURES) or not np.isfinite(values).all() or not np.isclose(base+values.sum(),prediction,atol=1e-5):
+    if len(values)!=len(names) or not np.isfinite(values).all() or not np.isclose(base+values.sum(),prediction,atol=1e-5):
         raise ValueError("TreeSHAP decomposition failed")
-    contributions=sorted(zip(TECHNICAL_FEATURES,values),key=lambda item:abs(item[1]),reverse=True)
+    contributions=sorted(zip(names,values),key=lambda item:abs(item[1]),reverse=True)
     return {"gain_importance":dict(sorted(gain.items(),key=lambda item:item[1],reverse=True)[:top]),
             "shap_log_return_contributions":{name:float(value) for name,value in contributions[:top]},
             "shap_base_log_return":base,"shap_all_contributions_sum":float(values.sum()),

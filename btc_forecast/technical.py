@@ -25,6 +25,10 @@ class ResearchDataset:
     labels: pd.DataFrame
     close: pd.Series
 
+    @property
+    def feature_names(self):
+        return tuple(self.features.columns)
+
 def feature_frame(bars):
     frame=validate_ohlcv(bars)
     close=frame.Close

@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import mean_absolute_error,brier_score_loss
-from .technical import TECHNICAL_FEATURES
 
 LEVEL=.90
 
@@ -57,9 +56,12 @@ class FittedBoosting:
     calibrator: object
     radius: float
     metadata: dict
+    feature_names: tuple[str, ...]
 
     def predict(self,features,close):
-        features=features.loc[:,TECHNICAL_FEATURES]
+        features=features.loc[:,self.feature_names]
+        if not np.isfinite(features.to_numpy(dtype=float)).all():
+            raise ValueError("Nonfinite model features")
         close=np.asarray(close,dtype=float)
         lr=np.asarray(self.regressor.predict(features),dtype=float)
         p=_probability(self.classifier,features)
@@ -82,7 +84,10 @@ def fit_boosting(dataset,as_of,horizon,name,regression_factory,classification_fa
     """Tune on chronological validation; fit before an untouched calibration phase."""
     split=split_settled(dataset.labels,as_of)
     x=dataset.features
-    def split_x(frame): return x.loc[frame.index,TECHNICAL_FEATURES]
+    names=dataset.feature_names
+    if not names or len(set(names))!=len(names) or set(names)&set(dataset.labels.columns):
+        raise ValueError("Invalid or leaking feature schema")
+    def split_x(frame): return x.loc[frame.index,names]
     x_train,x_tune,x_fit,x_cal=map(split_x,(split.train,split.tune,split.fit,split.calibration))
     scores=[]
     for config in grid:
@@ -107,6 +112,6 @@ def fit_boosting(dataset,as_of,horizon,name,regression_factory,classification_fa
               "last_fit_target":split.fit.target_date.max().isoformat(),
               "first_calibration_origin":split.calibration.index.min().isoformat(),
               "last_calibration_target":split.calibration.target_date.max().isoformat(),
-              "probability_method":method,"interval_radius_log_return":radius,
+              "probability_method":method,"interval_radius_log_return":radius,"feature_names":list(names),
               "notice":"Empirical residual interval; no guaranteed coverage"}
-    return FittedBoosting(name,horizon,version,reg,cls,calibrator,radius,metadata)
+    return FittedBoosting(name,horizon,version,reg,cls,calibrator,radius,metadata,names)
