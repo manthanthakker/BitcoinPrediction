@@ -8,19 +8,19 @@ import tempfile
 import pandas as pd
 from .data import read_cache
 from .technical import make_research_dataset,HORIZONS
-from .xgboost_model import fit_xgboost
+from .models.xgboost import fit_xgboost
 
 def fit_model(name,dataset,as_of,horizon,bars=None):
     if name=="xgboost": return fit_xgboost(dataset,as_of,horizon)
     if name=="lightgbm":
-        from .lightgbm_model import fit_lightgbm
+        from .models.lightgbm import fit_lightgbm
         return fit_lightgbm(dataset,as_of,horizon)
     if name=="garch":
-        from .garch_model import fit_garch
+        from .models.garch import fit_garch
         if bars is None: raise ValueError("GARCH needs validated bars")
         return fit_garch(bars,as_of,horizon)
     if name=="chronos":
-        from .chronos_model import fit_chronos
+        from .models.chronos import fit_chronos
         if bars is None: raise ValueError("Chronos needs validated bars")
         return fit_chronos(bars,as_of,horizon)
     raise ValueError(f"Unknown research model: {name}")
@@ -46,7 +46,7 @@ def latest_research_forecasts(bars,models,horizons):
             row["generated_at"]=datetime.now(timezone.utc).isoformat()
             row["training"]=fitted.metadata
             if name=="lightgbm":
-                from .lightgbm_model import explain_lightgbm
+                from .models.lightgbm import explain_lightgbm
                 row["explanation"]=explain_lightgbm(fitted,latest)
             records.append(row)
     return {"forecasts":records,"notice":"Research only; no financial advice or guaranteed coverage"}
@@ -72,7 +72,7 @@ def main():
     sub.add_parser("prepare-chronos",help="Explicitly download the pinned public CPU model into local cache")
     args=parser.parse_args()
     if args.command=="prepare-chronos":
-        from .chronos_model import LocalChronos,REVISION
+        from .models.chronos import LocalChronos,REVISION
         model=LocalChronos(download=True)
         print(f"Downloaded/loaded pinned checkpoint {REVISION} in {model.load_seconds:.2f}s")
         return

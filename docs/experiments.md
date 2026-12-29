@@ -1,6 +1,9 @@
 # Modular research experiments
 
-The previous CLI, API and nine reference models remain available. This
+The previous CLI, API and nine reference models remain available. Each model
+family now has its own canonical module in [btc_forecast/models](../btc_forecast/models/README.md);
+shared training and reference calibration helpers live alongside them. Legacy
+imports remain compatibility shims. This
 separate config-driven path is offline-first and can run variants of the same
 adapter (for example price-only and price+news XGBoost) on **identical target
 dates**, with explicit feature and scorer selection.

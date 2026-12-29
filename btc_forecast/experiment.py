@@ -102,7 +102,7 @@ def run_experiment(config,registries=None):
         try: versions[package]=version(package)
         except PackageNotFoundError: versions[package]=None
     source_root=Path(__file__).parent
-    code_hash=digest(b"".join(p.name.encode()+p.read_bytes() for p in sorted(source_root.glob("*.py"))))
+    code_hash=digest(b"".join(p.relative_to(source_root).as_posix().encode()+p.read_bytes() for p in sorted(source_root.rglob("*.py"))))
     name=config["experiment_id"]
     if not IDENTIFIER.fullmatch(name): raise ValueError("Invalid experiment id")
     data=config["data"]
