@@ -30,3 +30,4 @@ class WindowTests(unittest.TestCase):
             w=build_windows(b,cutoff,h,context_length=32,validation_days=60,covariates=c)
             self.assertNotIn("future_covariates",w.validation[-1])
             self.assertEqual(len(w.validation[-1]["past_covariates"]["signal"]),32+h)
+            self.assertTrue(np.isnan(w.validation[-1]["past_covariates"]["signal"][-h:]).all())

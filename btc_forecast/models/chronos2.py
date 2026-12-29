@@ -67,11 +67,23 @@ class FittedChronos2:
     metadata: dict
     name: str="chronos2"
     version: str=f"chronos2-synth-{REVISION[:12]}-{VERSION}"
+    covariates: pd.DataFrame | None=None
 
     def contexts(self,origins):
-        items=[self.returns.loc[:origin].iloc[-CONTEXT:].to_numpy(dtype=float) for origin in origins]
-        if any(len(x)<30 or not np.isfinite(x).all() for x in items):
-            raise ValueError("Insufficient or invalid Chronos-2 historical context")
+        items=[]
+        for origin in origins:
+            values=self.returns.loc[:origin].iloc[-CONTEXT:]
+            if self.covariates is not None:
+                # Last contiguous context ending at origin; no future_covariates key.
+                cov=self.covariates.reindex(values.index)
+                if not np.isfinite(cov.to_numpy(dtype=float)).all():
+                    raise ValueError("Missing as-of covariate history")
+                item={"target":values.to_numpy(dtype=np.float32),"past_covariates":{
+                    name:cov[name].to_numpy(dtype=np.float32) for name in cov.columns}}
+            else: item=values.to_numpy(dtype=float)
+            if len(values)<30 or not np.isfinite(values).all():
+                raise ValueError("Insufficient or invalid Chronos-2 historical context")
+            items.append(item)
         return items
 
     def predict(self,features,close):

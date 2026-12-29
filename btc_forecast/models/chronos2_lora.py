@@ -85,7 +85,8 @@ def fit_chronos2_lora(bars,cutoff,horizon,output_root,*,steps=STEPS,batch_size=B
           "training_seconds":elapsed,"training_log":logs,"private_checkpoint_dir":str(out)}
     (out/"metadata.json").write_text(json.dumps(meta,indent=2,allow_nan=False))
     fitted=FittedChronos2(horizon_returns(frame,horizon),horizon,LocalChronos2(pipeline=tuned),meta,
-                        name="chronos2_lora",version=f"chronos2-synth-{REVISION[:12]}-lora-r{RANK}-s{steps}")
+                        name="chronos2_lora_multivariate" if covariates is not None else "chronos2_lora",
+                        version=f"chronos2-synth-{REVISION[:12]}-lora-r{RANK}-s{steps}",covariates=covariates)
     return fitted
 
 
@@ -99,3 +100,16 @@ class Chronos2Adapter(BuiltinAdapter):
         from .chronos2 import fit_chronos2
         if set(options)-{"checkpoint"}: raise ValueError("Unsupported Chronos-2 options")
         return fit_chronos2(context.bars,context.cutoff,context.horizon,LocalChronos2(**options))
+
+class Chronos2MultivariateAdapter(BuiltinAdapter):
+    def fit_batch(self,context,options):
+        opts=options.copy()
+        columns=opts.pop("covariate_columns",None)
+        if not columns or len(set(columns))!=len(columns) or any("__" not in name for name in columns):
+            raise ValueError("Specify unique namespaced point-in-time feature columns")
+        if "output_root" not in opts or "covariates" in opts:
+            raise ValueError("Supply private output_root; covariates come exclusively from the feature store")
+        frame=context.dataset.features.loc[:,columns]
+        if not np.isfinite(frame.to_numpy(dtype=float)).all():
+            raise ValueError("Nonfinite as-of features")
+        return fit_chronos2_lora(context.bars,context.cutoff,context.horizon,covariates=frame,**opts)
