@@ -161,7 +161,22 @@ button{background:#2563eb;color:white}table{border-collapse:collapse;width:100%;
         body+="<h2>Model metrics</h2>"+_table(comparison,["model","feature_set","scorer",metric] if metric else ["model","scorer"])
         body+="<h2>Training curves</h2>"+_training_chart(tables.get("training",[]),model,horizon)
         paired=[p for p in tables.get("paired",[]) if p.get("horizon")==horizon]
-        if paired: body+="<h2>Paired MAE change (negative is lower error)</h2>"+_table(paired,["model","reference","delta_mae_usd","ci95_low","ci95_high","block_days"])
+        if paired:
+            if manifest.get("study_kind"):
+                body+="<h2>Paired return MAE change (basis points; simultaneous intervals)</h2>"+_table(paired,
+                    ["model","reference","delta_return_mae_bps","simultaneous_ci_low_bps","simultaneous_ci_high_bps","count","credible_improvement"])
+            else: body+="<h2>Paired MAE change (negative is lower error)</h2>"+_table(paired,["model","reference","delta_mae_usd","ci95_low","ci95_high","block_days"])
+        if manifest.get("study_kind"):
+            body+="<h2>Research protocol</h2><p>"+escape(manifest["notice"])+"</p>"
+            for key,title,columns in [
+                ("regimes","Market regime analysis",["model","regime_type","regime","count","return_mae_bps","directional_accuracy"]),
+                ("selections","Nested candidate selection",["model","outer_start","cutoff","last_inner_target","selected","candidate_scores"]),
+                ("sensitivity","Validation feature sensitivity by seed",["model","outer_start","group","seed","count","validation_return_mae"]),
+                ("failures","Largest absolute return errors",["model","origin","regime","group","absolute_return_error_bps"])]:
+                records=[r for r in tables.get(key,[]) if r.get("horizon")==horizon]
+                if records: body+="<h2>"+title+"</h2>"+_table(records,columns)
+            if manifest["study_kind"]=="prospective":
+                body+="<p>No executable paper returns: receipts were generated after the next-day open; intraday execution prices were not captured.</p>"
         body+="<h2>Artifact provenance</h2>"+_table([manifest],["run_id","bars_sha256","config_sha256","code_sha256"])
         body+="<h2>Prospective forecast (no observed outcome)</h2>"+_table(_records(future),["origin","target_date","forecast","probability_up","lower","upper","interval_level","generated_at","target_status"])
         body+="<h2>Hypothetical net-cost simulation</h2>"+_table(paper,["model","feature_set","strategy_return","buy_hold_return","strategy_max_drawdown","strategy_sharpe_365"])

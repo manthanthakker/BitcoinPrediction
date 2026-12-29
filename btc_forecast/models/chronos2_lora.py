@@ -22,13 +22,13 @@ LEARNING_RATE=1e-5
 
 def fit_chronos2_lora(bars,cutoff,horizon,output_root,*,steps=STEPS,batch_size=BATCH,
                       learning_rate=LEARNING_RATE,validation_days=180,backend=None,
-                      covariates=None,checkpoint=None):
+                      covariates=None,checkpoint=None,seed=SEED):
     """Train using only closed target windows, and save checkpoint privately.
 
     Exactly fixed-horizon validation windows are used for checkpoint selection.
     Test labels never enter training inputs. No full-training fallback permitted.
     """
-    if not isinstance(steps,int) or not 1<=steps<=10000 or not isinstance(batch_size,int) or not 1<=batch_size<=64 or not np.isfinite(learning_rate) or learning_rate<=0:
+    if not isinstance(seed,int) or not 0<=seed<2**32 or not isinstance(steps,int) or not 1<=steps<=10000 or not isinstance(batch_size,int) or not 1<=batch_size<=64 or not np.isfinite(learning_rate) or learning_rate<=0:
         raise ValueError("Invalid LoRA hyperparameters")
     try:
         import torch,peft
@@ -41,7 +41,7 @@ def fit_chronos2_lora(bars,cutoff,horizon,output_root,*,steps=STEPS,batch_size=B
     frame=validate_ohlcv(bars)
     windows=build_windows(frame,cutoff,horizon,validation_days=validation_days,covariates=covariates)
     base=backend if backend is not None else LocalChronos2(checkpoint=checkpoint)
-    torch.manual_seed(SEED);np.random.seed(SEED);random.seed(SEED)
+    torch.manual_seed(seed);np.random.seed(seed);random.seed(seed)
     torch.use_deterministic_algorithms(True)
     stamp=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     out=Path(output_root)/f"chronos2-lora-h{horizon}-{pd.Timestamp(cutoff).date()}-{stamp}"
@@ -70,7 +70,7 @@ def fit_chronos2_lora(bars,cutoff,horizon,output_root,*,steps=STEPS,batch_size=B
         lora_config={"r":RANK,"lora_alpha":ALPHA,"target_modules":TARGET_MODULES,"lora_dropout":0.0},
         context_length=CONTEXT,min_past=CONTEXT,learning_rate=learning_rate,num_steps=steps,
         batch_size=batch_size,output_dir=out,callbacks=[LogCallback()],remove_printer_callback=True,
-        seed=SEED,data_seed=SEED,full_determinism=True,optim="adamw_torch",
+        seed=seed,data_seed=seed,full_determinism=True,optim="adamw_torch",
         logging_steps=1,eval_steps=cadence,save_steps=cadence,disable_tqdm=True,
         report_to="none")
     elapsed=perf_counter()-tick
@@ -80,7 +80,7 @@ def fit_chronos2_lora(bars,cutoff,horizon,output_root,*,steps=STEPS,batch_size=B
         raise RuntimeError("Missing chronological validation metrics")
     meta={**windows.metadata,"checkpoint_revision":REVISION,"finetune_mode":"lora","rank":RANK,
           "alpha":ALPHA,"target_modules":TARGET_MODULES,"steps":steps,"batch_size":batch_size,
-          "learning_rate":learning_rate,"seed":SEED,"trainable_parameters":counts["trainable"],
+          "learning_rate":learning_rate,"seed":seed,"trainable_parameters":counts["trainable"],
           "total_parameters":counts["total"],"trainable_fraction":counts["trainable"]/counts["total"],
           "training_seconds":elapsed,"training_log":logs,"private_checkpoint_dir":str(out)}
     (out/"metadata.json").write_text(json.dumps(meta,indent=2,allow_nan=False))

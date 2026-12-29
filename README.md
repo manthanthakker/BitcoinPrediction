@@ -290,3 +290,7 @@ realized outcomes. The read-only JSON endpoints are /experiments/runs,
 model and horizon filters). Set BTC_EXPERIMENT_DIR to a private non-default
 artifact root. The legacy routes remain unchanged. No server request trains a
 model, contacts providers or places trades.
+
+### Research protocol
+
+See [preregistered nested walk-forward and prospective research](docs/research-protocol.md) for reproducible hypotheses, feature sensitivity, regimes, paired return-loss intervals and the experiment dashboard. Historical experiments are exploratory; prospective evidence is pending.
