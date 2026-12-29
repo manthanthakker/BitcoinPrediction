@@ -73,8 +73,8 @@ def dates(start, end):
     a, b = pd.Timestamp(date.fromisoformat(start), tz="UTC"), pd.Timestamp(date.fromisoformat(end), tz="UTC")
     if a >= b or b > pd.Timestamp.now(tz="UTC").normalize():
         raise ValueError("Require nonempty [start,end) of completed UTC dates")
-    if b - a > pd.Timedelta(days=370):
-        raise ValueError("Request at most 370 days per invocation")
+    if b - a > pd.Timedelta(days=366 * 20):
+        raise ValueError("Request at most 20 years per invocation")
     return a, b
 
 
@@ -116,7 +116,7 @@ def validate(frame, source, a, b, allow_gaps=False):
     frame = frame.copy()
     if tuple(frame.columns) != source.fields:
         raise ValueError(f"Unexpected schema: {list(frame.columns)}")
-    frame.index = pd.to_datetime(frame.index, utc=True, errors="raise")
+    frame.index = pd.to_datetime(frame.index, utc=True, errors="raise", format="mixed")
     if frame.index.has_duplicates or frame.index.isna().any():
         raise ValueError("Invalid/duplicate timestamps")
     frame = frame.sort_index()
@@ -200,7 +200,7 @@ def download(source, a, b, read=bounded_read):
                 if name == "open_interest":
                     url = f"{BINANCE}/daily/metrics/BTCUSDT/BTCUSDT-metrics-{label}.zip"
                     f = pd.read_csv(io.BytesIO(get(url, True)))
-                    f.index = pd.to_datetime(f["create_time"], utc=True)
+                    f.index = pd.to_datetime(f["create_time"], utc=True, format="mixed")
                     if f.index.has_duplicates or not (f.index.normalize() == day).all():
                         raise ValueError("Unexpected metrics timestamps")
                     if f.empty or (pd.to_numeric(f["sum_open_interest"], errors="raise") < 0).any():
@@ -228,6 +228,47 @@ def download(source, a, b, read=bounded_read):
     return frame, raw_files
 
 
+def request_partitions(source, a, b):
+    """Deterministic bounded provider requests; partition at UTC year boundaries."""
+    while a < b:
+        year_end = pd.Timestamp(year=a.year + 1, month=1, day=1, tz="UTC")
+        limit = pd.Timedelta(days=31 if source.provider == "binance" and
+                            not source.identifier.endswith(":funding") else 366)
+        hi = min(b, year_end, a + limit)
+        yield a, hi
+        a = hi
+
+
+def _checked_blob(directory, item, prefix, suffix):
+    digest = item["sha256"]
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest) or item["path"] != f"{prefix}/{digest}.{suffix}":
+        raise ValueError("Invalid content-addressed cache path")
+    raw = (directory / item["path"]).read_bytes()
+    if sha(raw) != digest:
+        raise ValueError("Cache checksum mismatch")
+    return raw
+
+
+def load_cached(key, root, start=None, end=None, *, allow_gaps=False):
+    """Offline verified read of existing coverage, no provider calls."""
+    directory = Path(root) / key.replace(":", "_").replace("^", "index_")
+    old = json.loads((directory / "manifest.json").read_text())
+    if old["source_key"] != key or old["version"] not in (1, 2):
+        raise ValueError("Cache manifest source/version mismatch")
+    for item in old["payloads"]:
+        _checked_blob(directory, item, "raw", "bin")
+    for item in old.get("partitions", []):
+        _checked_blob(directory, item, "processed", "csv")
+    raw = _checked_blob(directory, old["processed"], "processed", "csv")
+    old_a, old_b = dates(old["requested_start"], old["requested_end_exclusive"])
+    cached, _ = validate(pd.read_csv(io.BytesIO(raw), index_col="timestamp"), SOURCES[key], old_a, old_b, allow_gaps)
+    a, b = dates(start or old["requested_start"], end or old["requested_end_exclusive"])
+    if a < old_a or b > old_b:
+        raise ValueError("Requested coverage not cached")
+    frame, _ = validate(cached, SOURCES[key], a, b, allow_gaps)
+    return frame, old
+
+
 def sync(key, start, end, root, *, allow_gaps=False, refresh=False, fetch=download):
     source = SOURCES[key]
     a, b = dates(start, end)
@@ -237,23 +278,8 @@ def sync(key, start, end, root, *, allow_gaps=False, refresh=False, fetch=downlo
     old = None
     old_frame = None
     if manifest_path.exists():
-        old = json.loads(manifest_path.read_text())
-        if old["source_key"] != key or old["version"] != 1:
-            raise ValueError("Cache manifest source/version mismatch")
-        for payload in old["payloads"]:
-            if payload["path"] != f'raw/{payload["sha256"]}.bin' or len(payload["sha256"]) != 64:
-                raise ValueError("Invalid raw payload path")
-            if sha((directory / payload["path"]).read_bytes()) != payload["sha256"]:
-                raise ValueError("Raw payload checksum mismatch")
-        if old["processed"]["path"] != f'processed/{old["processed"]["sha256"]}.csv' or len(old["processed"]["sha256"]) != 64:
-            raise ValueError("Invalid processed path")
-        cached = directory / old["processed"]["path"]
-        raw = cached.read_bytes()
-        if sha(raw) != old["processed"]["sha256"]:
-            raise ValueError("Cache checksum mismatch")
-        old_frame = pd.read_csv(io.BytesIO(raw), index_col="timestamp")
+        old_frame, old = load_cached(key, root, allow_gaps=allow_gaps)
         old_a, old_b = dates(old["requested_start"], old["requested_end_exclusive"])
-        old_frame, _ = validate(old_frame, source, old_a, old_b, allow_gaps)
         if not refresh and old_a <= a and b <= old_b:
             validate(old_frame, source, a, b, allow_gaps)
             return old
@@ -262,20 +288,23 @@ def sync(key, start, end, root, *, allow_gaps=False, refresh=False, fetch=downlo
         if not refresh:
             spans = [(a, min(b, old_a)), (max(a, old_b), b)]
             a, b = min(a, old_a), max(b, old_b)
-            if (b-a).days > 370:
-                raise ValueError("Combined cache exceeds 370 day bound; use another cache directory")
+            if (b-a).days > 366 * 20:
+                raise ValueError("Combined cache exceeds 20 year bound")
         else:
             spans = [(a,b)]
     else:
         spans = [(a,b)]
     frames = [] if old_frame is None or refresh else [old_frame]
     payloads = [] if old is None or refresh else old["payloads"]
-    for lo, hi in spans:
-        if lo >= hi:
-            continue
+    for lo, hi in (part for start_, end_ in spans if start_ < end_ for part in request_partitions(source,start_,end_)):
         frame, raws = fetch(source, lo, hi)
-        valid, _ = validate(frame, source, lo, hi, allow_gaps)
-        frames.append(valid)
+        if frame.empty and source.calendar == "sessions" and (allow_gaps or
+                not any(d.dayofweek < 5 for d in pd.date_range(lo,hi-DAY))):
+            valid = frame
+        else:
+            valid, _ = validate(frame, source, lo, hi, allow_gaps)
+        if not valid.empty:
+            frames.append(valid)
         when = datetime.now(timezone.utc).isoformat()
         for url, data in raws:
             digest = sha(data)
@@ -284,19 +313,29 @@ def sync(key, start, end, root, *, allow_gaps=False, refresh=False, fetch=downlo
             payloads.append({"url":url, "path":path, "sha256":digest, "retrieved_at":when,
                              "requested_start":lo.date().isoformat(), "requested_end_exclusive":hi.date().isoformat(),
                              "representation":"decoded CSV" if source.provider == "yahoo" else "HTTP response"})
+    if not frames:
+        raise ValueError("No observations in requested span")
     frame, gaps = validate(pd.concat(frames), source, a, b, allow_gaps)
     data = frame.to_csv().encode()
     digest = sha(data)
     path = f"processed/{digest}.csv"
     atomic(directory / path, data)
-    result = {"version":1, "source_key":key, "source":{**asdict(source), "fields":list(source.fields)},
+    partitions = []
+    for year, partition in frame.groupby(frame.index.year):
+        block = partition.to_csv().encode()
+        block_digest = sha(block)
+        block_path = f"processed/{block_digest}.csv"
+        atomic(directory / block_path, block)
+        partitions.append({"year":int(year),"path":block_path,"sha256":block_digest,"rows":len(partition),
+                           "first_timestamp":partition.index[0].isoformat(),"last_timestamp":partition.index[-1].isoformat()})
+    result = {"version":2, "source_key":key, "source":{**asdict(source), "fields":list(source.fields)},
               "requested_start":a.date().isoformat(), "requested_end_exclusive":b.date().isoformat(),
               "available_start":frame.index[0].isoformat(), "available_end":frame.index[-1].isoformat(),
               "timestamp_convention":"UTC event timestamps or UTC-midnight observation/session labels, not proof of availability",
               "retrieved_at":datetime.now(timezone.utc).isoformat(), "missing_weekdays":gaps,
               "coverage_status":"session gaps require manual verification" if gaps else "complete date coverage",
               "processed":{"path":path, "sha256":digest, "rows":len(frame), "schema":["timestamp", *source.fields]},
-              "payloads":payloads}
+              "payloads":payloads,"partitions":partitions}
     atomic(manifest_path, (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())
     return result
 

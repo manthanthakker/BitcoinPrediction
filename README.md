@@ -201,8 +201,8 @@ List available adapters and review each source's terms before a private research
 download. These commands store provider payloads, validated CSV and manifests
 under the already gitignored `.cache/` directory; **do not commit or publish any
 provider data or derived dataset**. The project's code license does not license
-provider data. Use another ignored cache directory or a private disk for more
-than 370 days of history.
+provider data. Multi-year histories up to 20 years are split into bounded provider
+requests and content-addressed yearly partitions, with a verified combined view.
 
 ```sh
 python -m btc_forecast.external_data list
@@ -215,7 +215,9 @@ python -m btc_forecast.external_data sync yahoo:BTC-USD --start 2024-01-01 --end
 
 All date ranges are start-inclusive/end-exclusive, only completed UTC days.
 Extending a contiguous cached range fetches only the uncovered endpoints; an
-identical request verifies both raw and processed checksums without networking.
+identical request verifies raw, yearly shard and combined CSV checksums without
+networking. Version-1 snapshots remain readable; extensions/refresh write a
+version-2 manifest. The Python reader `load_cached` is strictly offline.
 Use `--refresh` to explicitly replace the selected range. A failed fetch or
 validation does not replace the previous manifest; content-addressed payloads
 and processed files retain the older snapshot. The manifest lists source
@@ -225,8 +227,8 @@ coverage, schema, file paths, SHA-256 and row counts. Provider failures,
 unavailable data, incomplete daily ranges, duplicate times, and invalid numeric
 observations fail with a nonzero exit. Market/economic series can omit exchange
 holidays; inspect and explicitly allow reported missing weekdays with
-`--allow-calendar-gaps` rather than imputing them. Requests are bounded to 370
-days, 24 MiB per payload, and daily Binance archives to 31 days. Use only
+`--allow-calendar-gaps` rather than imputing them. Requests are split at UTC year boundaries (at most 366 days each), 24 MiB
+per payload, and daily Binance archive requests to 31 days each. Use only
 authorized network access; do not work around outages or regional restrictions.
 
 - Yahoo Finance (BTC, ETH, SOL, SPY, QQQ, gold futures, dollar index, VIX):

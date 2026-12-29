@@ -15,7 +15,7 @@ def validate_ohlcv(raw: pd.DataFrame) -> pd.DataFrame:
     if not set(COLUMNS).issubset(raw.columns):
         raise ValueError("Missing required OHLCV columns")
     frame = raw[COLUMNS].copy()
-    timestamps = pd.to_datetime(frame.index, utc=True, errors="raise")
+    timestamps = pd.to_datetime(frame.index, utc=True, errors="raise", format="mixed")
     if timestamps.isna().any() or timestamps.has_duplicates:
         raise ValueError("Invalid or duplicate UTC timestamps")
     if not (timestamps == timestamps.normalize()).all():

@@ -26,3 +26,9 @@ class DataTests(unittest.TestCase):
         result=validate_ohlcv(bars(5).iloc[::-1])
         self.assertTrue(result.index.is_monotonic_increasing)
         self.assertEqual(str(result.index.tz), "UTC")
+
+    def test_mixed_iso_date_labels(self):
+        from tests.fixtures import bars
+        frame=bars(4)
+        frame.index=[d.strftime("%Y-%m-%d") if i%2 else d.isoformat() for i,d in enumerate(frame.index)]
+        self.assertEqual(len(validate_ohlcv(frame)),4)
