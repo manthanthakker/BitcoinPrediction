@@ -56,6 +56,36 @@ def _chart(rows):
 </svg><figcaption>USD · <span class="blue">Actual</span> · <span class="orange">Predicted</span> {("· shaded reported model interval" if interval else "· no interval reported")}</figcaption></figure>"""
 
 
+
+def _training_chart(records,model,horizon):
+    entries=[r for r in records if r.get("model")==model and r.get("horizon")==horizon and
+             r.get("metadata",{}).get("training_log") and not r.get("prospective")]
+    if not entries: return "<p>No iterative training curve recorded for this model.</p>"
+    entry=entries[-1]
+    meta=entry["metadata"];logs=meta["training_log"]
+    series={}
+    for key in ("loss","eval_loss"):
+        values=[(float(r["step"]),float(r[key])) for r in logs if key in r and "step" in r and np.isfinite(r[key])]
+        if values: series[key]=np.asarray(values)
+    if not series:return "<p>No finite training/validation loss recorded.</p>"
+    xs=np.concatenate([v[:,0] for v in series.values()]);ys=np.concatenate([v[:,1] for v in series.values()])
+    xmin,xmax=xs.min(),xs.max();ymin,ymax=ys.min(),ys.max()
+    if xmax==xmin:xmax+=1
+    if ymax==ymin:ymax+=1
+    colors={"loss":"#2563eb","eval_loss":"#ea580c"}
+    curves=[]
+    for key,arr in series.items():
+        x=70+730*(arr[:,0]-xmin)/(xmax-xmin);y=20+240*(ymax-arr[:,1])/(ymax-ymin)
+        points=" ".join(f"{a:.2f},{b:.2f}" for a,b in zip(x,y))
+        curves.append(f'<polyline fill="none" stroke="{colors[key]}" stroke-width="2.4" points="{points}"/>')
+        curves.extend(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="2" fill="{colors[key]}"/>' for a,b in zip(x,y))
+    return f"""<figure><svg viewBox="0 0 830 305" role="img" aria-label="Training and validation loss">
+<text x="3" y="28">{ymax:.3g}</text><text x="3" y="260">{ymin:.3g}</text>
+<line x1="70" y1="20" x2="70" y2="260" stroke="#94a3b8"/><line x1="70" y1="260" x2="800" y2="260" stroke="#94a3b8"/>
+{''.join(curves)}<text x="70" y="286">{xmin:g}</text><text x="800" y="286" text-anchor="end">{xmax:g}</text>
+</svg><figcaption>Step · normalized training objective (not USD error) · blue training loss · orange chronological validation loss</figcaption></figure>
+<p>Checkpoint cutoff {escape(str(entry.get('cutoff')))} · rank {escape(str(meta.get('rank')))} · trainable {escape(str(meta.get('trainable_parameters')))} / {escape(str(meta.get('total_parameters')))} parameters.</p>"""
+
 def attach_experiment_routes(app,root):
     root=Path(root)
     def runs():
@@ -129,6 +159,10 @@ button{background:#2563eb;color:white}table{border-collapse:collapse;width:100%;
         body=f"<p>Target dates: {escape(manifest['holdout_target_start'][:10])} – {escape(manifest['holdout_target_end'][:10])} ({manifest['holdout_days']} days)</p>"
         body+=f"<h2>Actual vs predicted · {escape(model)} · {horizon} days</h2>"+_chart(forecast)
         body+="<h2>Model metrics</h2>"+_table(comparison,["model","feature_set","scorer",metric] if metric else ["model","scorer"])
+        body+="<h2>Training curves</h2>"+_training_chart(tables.get("training",[]),model,horizon)
+        paired=[p for p in tables.get("paired",[]) if p.get("horizon")==horizon]
+        if paired: body+="<h2>Paired MAE change (negative is lower error)</h2>"+_table(paired,["model","reference","delta_mae_usd","ci95_low","ci95_high","block_days"])
+        body+="<h2>Artifact provenance</h2>"+_table([manifest],["run_id","bars_sha256","config_sha256","code_sha256"])
         body+="<h2>Prospective forecast (no observed outcome)</h2>"+_table(_records(future),["origin","target_date","forecast","probability_up","lower","upper","interval_level","generated_at","target_status"])
         body+="<h2>Hypothetical net-cost simulation</h2>"+_table(paper,["model","feature_set","strategy_return","buy_hold_return","strategy_max_drawdown","strategy_sharpe_365"])
         return head+form+body+"</body></html>"

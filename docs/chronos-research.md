@@ -71,3 +71,10 @@ The validated private historical experiment uses the same source cache and
 target dates as the earlier baseline. Metrics, forecasts, training logs and
 weights are private artifacts rather than Git files; interpret small changes
 relative to strong price-only baselines and paired uncertainty.
+
+## Dashboard
+
+Open the existing experiment dashboard at `/experiments` and select a matched
+comparison. Training and validation loss are shown per horizon alongside
+actual/predicted prices, uncertainty bands, paired MAE intervals and provenance.
+Training artifacts are read-only and never retrieved from an external service.
