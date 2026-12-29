@@ -111,3 +111,16 @@ regressor's predicted log return. The top eight contributions are shown on the
 dashboard; they explain model output, not market causality. Correlated features
 can shift attribution between indicators. Classification probabilities are
 calibrated separately rather than inferred from a price estimate.
+
+## GARCH volatility and risk ranges
+
+Add `garch` to the research model list for 1- and 7-day GARCH(1,1)
+forecasts on daily percent log returns. Parameters use only data through the
+fit cutoff; subsequent origin forecasts filter only known history with the
+fixed parameters. Summed conditional daily variances yield horizon log-return
+volatility. A zero-mean normal scenario produces a nominal 90% USD risk range
+around persistence. This is not a direction classifier, so up probability is
+unavailable. Heavy tails, nonstationarity, and convergence failures may
+invalidate these assumptions. `risk_metrics` evaluates realized-volatility
+MAE/RMSE and empirical interval coverage. Failed fits stop rather than silently
+return fabricated forecasts.

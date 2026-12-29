@@ -11,3 +11,4 @@ httpx==0.28.1
 xgboost==2.1.4
 lightgbm==4.6.0
 shap==0.46.0
+arch==7.2.0

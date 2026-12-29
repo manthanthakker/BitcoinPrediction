@@ -10,11 +10,15 @@ from .data import read_cache
 from .technical import make_research_dataset,HORIZONS
 from .xgboost_model import fit_xgboost
 
-def fit_model(name,dataset,as_of,horizon):
+def fit_model(name,dataset,as_of,horizon,bars=None):
     if name=="xgboost": return fit_xgboost(dataset,as_of,horizon)
     if name=="lightgbm":
         from .lightgbm_model import fit_lightgbm
         return fit_lightgbm(dataset,as_of,horizon)
+    if name=="garch":
+        from .garch_model import fit_garch
+        if bars is None: raise ValueError("GARCH needs validated bars")
+        return fit_garch(bars,as_of,horizon)
     raise ValueError(f"Unknown research model: {name}")
 
 def save_json(path,payload):
@@ -33,7 +37,7 @@ def latest_research_forecasts(bars,models,horizons):
         dataset=make_research_dataset(bars,horizon)
         latest=dataset.features.iloc[[-1]]
         for name in models:
-            fitted=fit_model(name,dataset,as_of,horizon)
+            fitted=fit_model(name,dataset,as_of,horizon,bars)
             row=fitted.predict(latest,dataset.close.loc[latest.index]).iloc[0].to_dict()
             row["generated_at"]=datetime.now(timezone.utc).isoformat()
             row["training"]=fitted.metadata
@@ -49,7 +53,7 @@ def main():
     forecast=sub.add_parser("forecast",help="Fit historical models and publish current research estimates")
     forecast.add_argument("--cache",required=True)
     forecast.add_argument("--out",required=True)
-    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm"],default=["xgboost","lightgbm"])
+    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm","garch"],default=["xgboost","lightgbm","garch"])
     forecast.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
     args=parser.parse_args()
     bars=read_cache(args.cache)
