@@ -139,6 +139,8 @@ def default_registries():
     result.models.add("chronos2",Chronos2Adapter("chronos2",False))
     result.models.add("chronos2_lora",Chronos2LoRAAdapter("chronos2_lora",False))
     result.models.add("chronos2_lora_multivariate",Chronos2MultivariateAdapter("chronos2_lora_multivariate",True))
+    from .models.chronos3 import Chronos3Adapter
+    result.models.add("chronos3",Chronos3Adapter("chronos3",False))
     result.scorers.add("forecast",_forecast_scorer)
     result.scorers.add("paper",_paper_scorer)
     return result

@@ -93,3 +93,16 @@ size proportional to those variates to approximately match the number of
 training windows per update. Source publication/vintage assumptions must be
 disclosed. Compare only dates with complete source coverage; lag assumptions
 do not prove historical availability.
+
+## Chronos-3 Mini
+
+Use a separate environment (`requirements-chronos3.txt`) and prepare the pinned
+checkpoint with `python -m btc_forecast.research prepare-chronos3`. Set the
+experiment registry adapter to `chronos3`, with an optional verified local
+`checkpoint` directory. This uses CPU only, no text or paid inference, and
+independent univariate contexts (`cross_learning=False`). The official
+[training data card](https://huggingface.co/amazon/chronos-3-mini/blob/main/TRAINING_DATA.md)
+discloses January 15, 2025 as its pretraining cutoff; no synthetic-only Mini
+checkpoint is established. Historical source overlap before the cutoff is not
+excluded. Evaluation before the published cutoff is rejected. Do not mix
+Chronos-2 and Chronos-3 dependency locks in one environment.

@@ -68,6 +68,7 @@ class FittedChronos2:
     name: str="chronos2"
     version: str=f"chronos2-synth-{REVISION[:12]}-{VERSION}"
     covariates: pd.DataFrame | None=None
+    uncertainty_method: str="Chronos-2 rolling h-day return q10/q50/q90; nominal 80%"
 
     def contexts(self,origins):
         items=[]
@@ -103,7 +104,7 @@ class FittedChronos2:
                 rows.append(dict(model=self.name,model_version=self.version,horizon=self.horizon,
                     origin=origin,target_date=origin+pd.Timedelta(days=self.horizon),origin_close=price,
                     forecast=forecast,forecast_log_return=med,probability_up=None,lower=low,upper=high,
-                    interval_level=.8,uncertainty_method="Chronos-2 rolling h-day return q10/q50/q90; nominal 80%",
+                    interval_level=.8,uncertainty_method=self.uncertainty_method,
                     probability_method="Unavailable: quantiles are not direction probabilities",
                     inference_seconds_per_origin=elapsed/len(batch)))
         return pd.DataFrame(rows)
