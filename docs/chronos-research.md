@@ -78,3 +78,18 @@ Open the existing experiment dashboard at `/experiments` and select a matched
 comparison. Training and validation loss are shown per horizon alongside
 actual/predicted prices, uncertainty bands, paired MAE intervals and provenance.
 Training artifacts are read-only and never retrieved from an external service.
+
+## Multivariate LoRA
+
+The `chronos2_lora_multivariate` registry adapter accepts explicitly named
+point-in-time feature-store columns via `covariate_columns` (e.g.
+`chain__active_change`, `chain__tx_change`, `market__spy_return`). Set publication
+lags and maximum ages in the feature provider configuration, use only private
+legally available caches, and match univariate and multivariate target dates.
+Training and validation windows redact all covariate values after their origin;
+forecast contexts use only past covariates and never supply future covariates.
+A multivariate input expands the number of variates per sample; use a batch
+size proportional to those variates to approximately match the number of
+training windows per update. Source publication/vintage assumptions must be
+disclosed. Compare only dates with complete source coverage; lag assumptions
+do not prove historical availability.

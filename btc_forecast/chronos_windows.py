@@ -62,8 +62,14 @@ def build_windows(bars,cutoff,horizon,context_length=CONTEXT,validation_days=180
                 values=returns.loc[dates].to_numpy(dtype=np.float32)
                 if covariates is None: item=values
                 else:
-                    item={"target":values,"past_covariates":{
-                        key:covariates.loc[dates,key].to_numpy(dtype=np.float32) for key in covariates.columns}}
+                    past={}
+                    for key in covariates.columns:
+                        data=covariates.loc[dates,key].to_numpy(dtype=np.float32,copy=True)
+                        # Explicitly redact covariates in the target segment, even
+                        # though the official API also masks past-only covariates.
+                        data[-horizon:]=np.nan
+                        past[key]=data
+                    item={"target":values,"past_covariates":past}
                 assert dates[context_length]>=start and dates[-1]<=end
                 arrays.append(item);origins.append(origin)
             origin-=horizon*DAY

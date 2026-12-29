@@ -135,9 +135,10 @@ def default_registries():
     result.features.add("external-cache",_cached_features)
     for name in MODELS:
         result.models.add(name,BuiltinAdapter(name,name in {"random_forest","xgboost","lightgbm"}))
-    from .models.chronos2_lora import Chronos2Adapter,Chronos2LoRAAdapter
+    from .models.chronos2_lora import Chronos2Adapter,Chronos2LoRAAdapter,Chronos2MultivariateAdapter
     result.models.add("chronos2",Chronos2Adapter("chronos2",False))
     result.models.add("chronos2_lora",Chronos2LoRAAdapter("chronos2_lora",False))
+    result.models.add("chronos2_lora_multivariate",Chronos2MultivariateAdapter("chronos2_lora_multivariate",True))
     result.scorers.add("forecast",_forecast_scorer)
     result.scorers.add("paper",_paper_scorer)
     return result
