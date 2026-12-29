@@ -10,6 +10,7 @@ class RandomForest:
     version="random-forest-v1"
     def __init__(self,seed=42):
         self.seed=seed
+        self.version=f'random-forest-v1-seed{seed}'
     def forecast(self,history,features=None):
         data=features if features is not None else make_dataset(history)
         model=RandomForestRegressor(n_estimators=50,min_samples_leaf=3,

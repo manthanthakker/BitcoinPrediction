@@ -22,6 +22,7 @@ class LSTMForecaster:
         self.epochs=epochs
         self.units=units
         self.seed=seed
+        self.version=f'lstm-v1-lb{lookback}-epochs{epochs}-units{units}-seed{seed}'
 
     def forecast(self, history, features=None):
         # Caller passes only data known at origin. No fitting on holdout.

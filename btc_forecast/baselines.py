@@ -12,6 +12,7 @@ class MovingAverage:
         if window<1:
             raise ValueError("Window must be positive")
         self.window=window
+        self.version=f'moving-average-v1-window{window}'
     def forecast(self,history,features=None):
         if len(history)<self.window:
             raise ValueError("Insufficient moving-average history")

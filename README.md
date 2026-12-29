@@ -29,3 +29,23 @@ Use a previously cached CSV for an entirely offline run. The end date is exclusi
 The maintained pipeline fits all selected models only on bars known at the forecast origin. It evaluates the next UTC day's close on shared dates using expanding windows, USD MAE/RMSE and directional accuracy (ties are their own class). Persistence and moving-average baselines provide a sanity check. RF predicts a return, ARIMA uses log prices, and LSTM uses chronological sequences and train-only normalization. Deep-model refitting is slow; select lighter models with `--models persistence moving_average random_forest arima` for an exploratory run. No results imply profitability.
 
 Artifacts: `predictions.csv` (one row per model and target date), `metrics.csv` (same dates for each model). Model version labels identify algorithm revisions. 
+
+## Local read-only API
+
+Run a new backtest after changing model versions/options. The latest forecast has
+a UTC origin bar label, next-day target, generation timestamp, USD estimate and
+algorithm/configuration version. Run the forecast command with matching model
+options and the same cache:
+
+```sh
+python -m btc_forecast forecast --cache .cache/btc.csv --out artifacts/run
+BTC_ARTIFACT_DIR=artifacts/run uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
+curl http://127.0.0.1:8000/forecast/persistence
+```
+
+An empirical 90% absolute-error band uses only settled same-version walk-forward
+residuals (minimum 20). Insufficient history yields null bounds. This is not a
+guaranteed confidence interval; Bitcoin regimes change. The API serves a cached
+artifact and reports the forecast's timestamp rather than implying real-time data.
+No training occurs during HTTP requests. Do not expose publicly without authentication,
+rate limits and a production review.
