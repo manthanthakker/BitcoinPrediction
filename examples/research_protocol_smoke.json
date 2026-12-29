@@ -1,0 +1,49 @@
+{
+  "protocol_id": "btc-research-smoke",
+  "purpose": "smoke",
+  "retrospective_origin_start": "2026-11-01",
+  "retrospective_origin_end": "2026-11-28",
+  "prospective_origin_start": "2027-01-01",
+  "prospective_origins": 180,
+  "outer_days": 28,
+  "inner_days": 7,
+  "inner_folds": 2,
+  "minimum_train_days": 365,
+  "horizons": [
+    1,
+    7
+  ],
+  "seeds": [
+    42,
+    101
+  ],
+  "candidates": {
+    "persistence": [
+      "A"
+    ],
+    "xgboost": [
+      "A",
+      "B"
+    ],
+    "chronos2": [
+      "A"
+    ],
+    "chronos2_lora": [
+      "A"
+    ]
+  },
+  "prospective_candidates": {
+    "persistence": "A",
+    "xgboost": "B",
+    "chronos2": "A",
+    "chronos2_lora": "A"
+  },
+  "lora_steps": 2,
+  "lora_validation_days": 60,
+  "fee_bps": 10.0,
+  "slippage_bps": 5.0,
+  "block_days": 14,
+  "bootstrap_repeats": 100,
+  "alpha": 0.05,
+  "minimum_effect": 0.01
+}
