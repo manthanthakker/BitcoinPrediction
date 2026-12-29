@@ -72,3 +72,14 @@ include daily equity curves, returns, transaction count and daily drawdown.
 These are simulated fills with simplified costs; actual spreads, taxes,
 liquidity and intraday risks are omitted. No broker, credentials, orders or
 live trading are implemented.
+
+## Causal multi-horizon technical features
+
+`btc_forecast.technical.feature_frame` calculates 1/3/7/14/30-day lagged log returns,
+moving-average ratios, trailing volatility, volume changes, RSI, MACD, ATR and
+range/body ratios from completed UTC daily bars. Warm-up rows are dropped, never
+backfilled. `make_research_dataset(bars, horizon=1|7)` returns separate feature and
+label tables, explicit origin and target dates, target close/log return/direction,
+next-open price, and realized horizon volatility. Seven-day targets overlap:
+purge by target date when splitting training, tuning, calibration and holdouts.
+The original one-day CLI is unchanged.
