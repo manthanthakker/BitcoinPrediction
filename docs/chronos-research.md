@@ -50,3 +50,24 @@ logs incrementally in the private ignored directory. Best model selection
 uses validation loss only; no final holdout targets are passed to training.
 A two-step real BTC CPU smoke verified 294,912 trainable / 119,280,800 total
 parameters (0.2472%). This establishes functionality, not forecast quality.
+
+## Matched evaluation
+
+    python -m btc_forecast.chronos_evaluation --run <private-run-dir> --cache .cache/btc.csv --out artifacts/experiments
+
+Optional `--prior` accepts a previously produced forecast-only CSV;
+`--prior-sha256` is required and `--prior-models chronos` selects prior
+Chronos-Bolt forecasts. Source price cache hash, every model's target dates,
+origin-to-target horizon, and actual close prices are verified. New
+comparison artifacts are immutable and use the same standard dashboard format.
+Point MAE/RMSE/direction and nominal interval coverage are reported; explicit
+Chronos q10/q50/q90 forecasts additionally report their mean USD pinball loss.
+The 14-day circular paired block bootstrap accommodates correlated overlapping
+weekly outcomes (2,000 resamples, deterministic seed); intervals are descriptive
+and not multiple-comparison adjusted. The paper-only cost simulation remains
+hypothetical and does not place trades or guarantee returns.
+
+The validated private historical experiment uses the same source cache and
+target dates as the earlier baseline. Metrics, forecasts, training logs and
+weights are private artifacts rather than Git files; interpret small changes
+relative to strong price-only baselines and paired uncertainty.
