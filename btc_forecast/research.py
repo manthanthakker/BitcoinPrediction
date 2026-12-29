@@ -1,0 +1,54 @@
+"""Advanced multi-horizon research CLI; original btc_forecast CLI stays intact."""
+import argparse
+from datetime import datetime,timezone
+from pathlib import Path
+import json
+import os
+import tempfile
+import pandas as pd
+from .data import read_cache
+from .technical import make_research_dataset,HORIZONS
+from .xgboost_model import fit_xgboost
+
+def fit_model(name,dataset,as_of,horizon):
+    if name=="xgboost": return fit_xgboost(dataset,as_of,horizon)
+    raise ValueError(f"Unknown research model: {name}")
+
+def save_json(path,payload):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    fd,tmp=tempfile.mkstemp(dir=path.parent,prefix=".research-",suffix=".json")
+    try:
+        with os.fdopen(fd,"w") as handle: json.dump(payload,handle,indent=2,allow_nan=False,default=lambda x:x.isoformat())
+        os.replace(tmp,path)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+
+def latest_research_forecasts(bars,models,horizons):
+    records=[]
+    as_of=bars.index[-1]
+    for horizon in horizons:
+        dataset=make_research_dataset(bars,horizon)
+        latest=dataset.features.iloc[[-1]]
+        for name in models:
+            fitted=fit_model(name,dataset,as_of,horizon)
+            row=fitted.predict(latest,dataset.close.loc[latest.index]).iloc[0].to_dict()
+            row["generated_at"]=datetime.now(timezone.utc).isoformat()
+            row["training"]=fitted.metadata
+            records.append(row)
+    return {"forecasts":records,"notice":"Research only; no financial advice or guaranteed coverage"}
+
+def main():
+    parser=argparse.ArgumentParser(description="Multi-horizon Bitcoin research")
+    sub=parser.add_subparsers(dest="command",required=True)
+    forecast=sub.add_parser("forecast",help="Fit historical models and publish current research estimates")
+    forecast.add_argument("--cache",required=True)
+    forecast.add_argument("--out",required=True)
+    forecast.add_argument("--models",nargs="+",choices=["xgboost"],default=["xgboost"])
+    forecast.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
+    args=parser.parse_args()
+    bars=read_cache(args.cache)
+    payload=latest_research_forecasts(bars,args.models,args.horizons)
+    save_json(Path(args.out)/"research_forecasts.json",payload)
+    print(f"Published {len(payload['forecasts'])} research forecasts")
+
+if __name__=="__main__": main()

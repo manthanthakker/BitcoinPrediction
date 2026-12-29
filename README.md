@@ -83,3 +83,20 @@ label tables, explicit origin and target dates, target close/log return/directio
 next-open price, and realized horizon volatility. Seven-day targets overlap:
 purge by target date when splitting training, tuning, calibration and holdouts.
 The original one-day CLI is unchanged.
+
+## XGBoost 1- and 7-day research forecasts
+
+```sh
+python -m btc_forecast.research forecast --cache .cache/btc.csv --out artifacts/run --models xgboost --horizons 1 7
+BTC_ARTIFACT_DIR=artifacts/run uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
+```
+
+Open `/research` for the model table or `/research/forecasts` for JSON. The
+original API/dashboard are unchanged. XGBoost regression estimates log returns
+and converts them to USD; classification estimates positive-return probability.
+Small complexity grids tune on an earlier chronological validation phase.
+A separate later historical calibration phase fits Platt scaling (if both
+classes are present) and a nominal empirical 90% absolute-log-error interval.
+No fitted label crosses a split boundary, and no label after the forecast
+origin is available. Probability calibration and interval coverage are not
+guaranteed out of sample; model outputs are not trading recommendations.

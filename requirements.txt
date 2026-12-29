@@ -8,3 +8,4 @@ yfinance==0.2.65
 fastapi==0.115.12
 uvicorn==0.34.2
 httpx==0.28.1
+xgboost==2.1.4
