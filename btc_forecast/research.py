@@ -19,6 +19,10 @@ def fit_model(name,dataset,as_of,horizon,bars=None):
         from .models.garch import fit_garch
         if bars is None: raise ValueError("GARCH needs validated bars")
         return fit_garch(bars,as_of,horizon)
+    if name=="chronos2":
+        from .models.chronos2 import fit_chronos2
+        if bars is None: raise ValueError("Chronos-2 needs validated bars")
+        return fit_chronos2(bars,as_of,horizon)
     if name=="chronos":
         from .models.chronos import fit_chronos
         if bars is None: raise ValueError("Chronos needs validated bars")
@@ -57,7 +61,7 @@ def main():
     forecast=sub.add_parser("forecast",help="Fit historical models and publish current research estimates")
     forecast.add_argument("--cache",required=True)
     forecast.add_argument("--out",required=True)
-    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm","garch","chronos"],default=["xgboost","lightgbm","garch"])
+    forecast.add_argument("--models",nargs="+",choices=["xgboost","lightgbm","garch","chronos","chronos2"],default=["xgboost","lightgbm","garch"])
     forecast.add_argument("--horizons",nargs="+",type=int,choices=HORIZONS,default=[1,7])
     benchmark=sub.add_parser("benchmark",help="Frozen latest-12-month historical holdout")
     from .benchmark import MODELS
@@ -69,8 +73,14 @@ def main():
     benchmark.add_argument("--holdout-months",type=int,default=12)
     benchmark.add_argument("--fee-bps",type=float,default=10.)
     benchmark.add_argument("--slippage-bps",type=float,default=5.)
+    sub.add_parser("prepare-chronos2",help="Explicitly cache the pinned synthetic-only Chronos-2 model")
     sub.add_parser("prepare-chronos",help="Explicitly download the pinned public CPU model into local cache")
     args=parser.parse_args()
+    if args.command=="prepare-chronos2":
+        from .models.chronos2 import LocalChronos2,REVISION
+        model=LocalChronos2(download=True)
+        print(f"Downloaded/loaded pinned checkpoint {REVISION} in {model.load_seconds:.2f}s")
+        return
     if args.command=="prepare-chronos":
         from .models.chronos import LocalChronos,REVISION
         model=LocalChronos(download=True)
