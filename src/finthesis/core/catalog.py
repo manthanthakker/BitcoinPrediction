@@ -54,6 +54,14 @@ _LOG_RETURN = Compatibility(task_outputs=("point",),
                             horizon_units=("utc_day", "session"))
 _DIRECTION = Compatibility(task_outputs=("probability",),
                            horizon_units=("utc_day", "session"))
+_CHRONOS_TASKS = ("finthesis/log-return", "finthesis/log-return-quantiles")
+_CHRONOS_DEPS = ("chronos-forecasting==2.3.2", "torch==2.6.0", "transformers==4.57.6",
+                 "safetensors==0.6.2", "peft==0.18.1")
+_CHRONOS_PARAMS = (
+    _required("checkpoint_path", "Explicit local pinned checkpoint directory; no auto-download"),
+    Parameter("context_length", "integer", default=32, minimum=16, maximum=128),
+    Parameter("price_field", "string", default="close"),
+)
 
 
 
@@ -99,6 +107,9 @@ BUILTIN_CATALOG: tuple[ComponentDescriptor, ...] = (
            compatibility=Compatibility(required_fields=("volume",), provided_fields=("volume", "volume_sma"))),
     _entry("finthesis/log-return", "task", "Close-to-close log-price return", "returns", "LogReturnTask",
            ("point", "utc_day", "session"), compatibility=_LOG_RETURN),
+    _entry("finthesis/log-return-quantiles", "task", "Quantiles of close-to-close log-price return",
+           "returns", "QuantileLogReturnTask", ("quantile", "utc_day", "session"),
+           compatibility=Compatibility(task_outputs=("quantile",), horizon_units=("utc_day", "session"))),
     _entry("finthesis/direction-up", "task", "Probability of a strictly positive close-to-close price return",
            "direction", "DirectionUpTask", ("probability", "utc_day", "session"), compatibility=_DIRECTION),
     _entry("finthesis/persistence", "model", "Zero log-return or neutral direction baseline",
@@ -114,6 +125,22 @@ BUILTIN_CATALOG: tuple[ComponentDescriptor, ...] = (
            dependencies=("scikit-learn==1.6.1",),
            compatibility=Compatibility(task_outputs=("point", "probability"), supported_tasks=_MODEL_TASKS,
                                        fields_parameter="feature_fields", checkpoint="required")),
+    _entry("finthesis/chronos2-zero-shot", "model", "Pinned local Chronos-2-Synth zero-shot returns",
+           "chronos", "Chronos2ZeroShot", ("point", "quantile", "inference-only", "sequence-context"),
+           _CHRONOS_PARAMS, dependencies=_CHRONOS_DEPS, resources=ResourceHints(memory_mb=2048, local_files_required=True),
+           compatibility=Compatibility(required_fields=("close",), task_outputs=("point", "quantile"),
+                                       supported_tasks=_CHRONOS_TASKS, horizon_units=("utc_day",), checkpoint="forbidden")),
+    _entry("finthesis/chronos2-lora", "model", "Pinned local Chronos-2-Synth train-only CPU LoRA",
+           "chronos", "Chronos2LoRA", ("point", "quantile", "trainable", "sequence-context"),
+           _CHRONOS_PARAMS + (
+               Parameter("steps", "integer", default=4, minimum=1, maximum=64),
+               Parameter("batch_size", "integer", default=1, minimum=1, maximum=4),
+               Parameter("learning_rate", "number", default=1e-5, exclusive_minimum=0, maximum=.001),
+               Parameter("seed", "integer", default=42, minimum=0, maximum=2**32-1),
+               Parameter("max_seconds", "integer", default=120, minimum=1, maximum=600),
+           ), dependencies=_CHRONOS_DEPS, resources=ResourceHints(memory_mb=4096, local_files_required=True),
+           compatibility=Compatibility(required_fields=("close",), task_outputs=("point", "quantile"),
+                                       supported_tasks=_CHRONOS_TASKS, horizon_units=("utc_day",), checkpoint="required")),
     _entry("reference/cash", "strategy", "Always target cash", "reference", "Cash",
            _STRATEGY_CAPS, (_ASSET_PARAM,), compatibility=Compatibility(asset_parameter="asset")),
     _entry("reference/buy-and-hold", "strategy", "Always target a long position", "reference", "BuyAndHold",

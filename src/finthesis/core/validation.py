@@ -357,6 +357,8 @@ class _Validator:
         comp = desc.compatibility
         supported = comp.task_outputs or tuple(cap for cap in desc.manifest.capabilities
                                                 if cap in ("point", "probability", "quantile"))
+        if comp.horizon_units and task.horizon_unit not in comp.horizon_units:
+            self.error("horizon_mismatch", path, "Component does not support the task horizon unit")
         if comp.supported_tasks and task.component.id not in comp.supported_tasks:
             self.error("task_mismatch", path, "Component does not support the selected task")
         if outputs and supported and not set(outputs) <= set(supported):
