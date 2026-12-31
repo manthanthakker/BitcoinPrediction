@@ -13,3 +13,6 @@ artifacts/
 /build/
 /dist/
 /src/*.egg-info/
+
+# Local restricted vendor snapshots (use a private path outside this checkout)
+.market-data-cache/
