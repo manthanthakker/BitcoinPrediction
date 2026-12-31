@@ -1,6 +1,7 @@
 """Offline public benchmark publication preparation contract."""
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -58,10 +59,38 @@ class BenchmarkCatalogTests(unittest.TestCase):
 
 class AuditTests(unittest.TestCase):
     def test_tracked_public_files(self):
-        report = audit(ROOT)
-        self.assertEqual(report["findings"], [])
-        self.assertGreater(report["tracked_file_count"], 0)
-        self.assertTrue(report["manual_review"])
+        # CI executes from git archive, so construct an independent checkout
+        # and verify that only tracked files are considered.
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "readme.md").write_text("Synthetic demo only")
+            (root / "report.ipynb").write_text("{}")
+            (root / ".env").write_text("ignored, not an audit target")
+            subprocess.run(["git", "add", "readme.md", "report.ipynb"], cwd=root, check=True)
+            report = audit(root)
+            self.assertEqual(report["findings"], [])
+            self.assertEqual(report["tracked_file_count"], 2)
+            self.assertEqual(report["manual_review"], [
+                {"path": "report.ipynb", "categories": ["historical_report_or_notebook_review"]},
+            ])
+            subprocess.run(["git", "add", "-f", ".env"], cwd=root, check=True)
+            flagged = audit(root)
+            self.assertEqual(flagged["findings"], [{"path": ".env", "categories": ["credential_file_path"]}])
+
+    def test_audit_without_own_git_metadata_fails_closed(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            archive = root / "archive"
+            archive.mkdir()
+            (archive / "source.py").write_text("synthetic example")
+            # A nested archive must not accidentally inherit the enclosing index.
+            with self.assertRaisesRegex(RuntimeError, "root of the intended Git checkout"):
+                audit(archive)
+        with TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError, "readable Git checkout"):
+                audit(Path(folder))
 
     def test_audit_never_returns_secret_values(self):
         with TemporaryDirectory() as folder:

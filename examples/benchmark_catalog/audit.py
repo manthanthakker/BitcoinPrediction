@@ -69,7 +69,17 @@ def audit_path(name, root):
 
 
 def audit(root=ROOT):
-    output = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+    root = Path(root).resolve()
+    try:
+        top = subprocess.check_output(
+            ["git", "rev-parse", "--show-toplevel"], cwd=root, stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if Path(top).resolve() != root:
+            raise RuntimeError("Audit requires the root of the intended Git checkout")
+        output = subprocess.check_output(["git", "ls-files", "-z"], cwd=root, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError("Audit requires a readable Git checkout; archived source is not an audit target") from exc
     names = sorted(set(name.decode("utf-8", errors="surrogateescape") for name in output.split(b"\x00") if name))
     findings = []
     manual_review = []
@@ -86,7 +96,11 @@ def audit(root=ROOT):
 
 def main(argv=None):
     argparse.ArgumentParser(description=__doc__).parse_args(argv)
-    findings = audit()
+    try:
+        findings = audit()
+    except RuntimeError as exc:
+        print(json.dumps({"status": "audit_unavailable", "reason": str(exc)}))
+        return 2
     print(json.dumps(findings, indent=2, sort_keys=True))
     return int(bool(findings["findings"]))
 
