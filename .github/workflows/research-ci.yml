@@ -61,7 +61,7 @@ jobs:
           chmod -R a+rX "$source" "$review"
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --read-only --user 65534:65534 --pids-limit 512 --memory 5g --cpus 2 \
-            --tmpfs /tmp:rw,nosuid,nodev,size=2g,mode=1777 \
+            --tmpfs /tmp:rw,exec,nosuid,nodev,size=2g,mode=1777 \
             --mount "type=bind,src=$source,dst=/source,readonly" \
             --mount "type=bind,src=$review,dst=/review,readonly" \
             -e HOME=/tmp -e PYTHONHASHSEED=42 -e PYTHONPATH=/tmp/work/src \

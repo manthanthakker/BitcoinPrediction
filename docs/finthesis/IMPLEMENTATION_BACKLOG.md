@@ -534,7 +534,7 @@ Initialize real components and minimal contracts together. The goal is not to wr
 
 #### F08.2 — Governance and review gates
 **Status:** Review · **Depends on:** F02.4,F08.1 · **Target:** `docs/ governance, CI`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** PR/RFC templates, structural protected-path routing and migration metadata gate, reviewed base dependency/gate provisioning; read-only token, pinned checkout without credentials, nonroot bounded offline container execution. Focused simulated governance and contributor tests, YAML/shell validation and independent review passed; hosted Docker CI required, no branch protection changes; PR CI pending.
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** PR/RFC templates, structural protected-path routing and migration metadata gate, reviewed base dependency/gate provisioning; read-only token, pinned checkout without credentials, nonroot bounded offline container execution. Focused simulated governance and contributor tests, YAML/shell validation and independent review passed; hosted Docker CI required, no branch protection changes; Initial hosted package CI found a non-executable temporary mount; explicitly permit temporary venv executables while retaining other container isolation; targeted tests reverified; PR CI pending.
 
 - [x] F08.2.T01 — Define component PR template with ownership and conformance tests.
 - [x] F08.2.T02 — Define core RFC, compatibility/deprecation/migration rules.
