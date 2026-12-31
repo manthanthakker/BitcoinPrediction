@@ -1,0 +1,843 @@
+{
+  "author": {
+    "descriptor_sha256": "24fd3e83b956d48ca6c52a4f39f9350a2d976a7d00d9cc166dde1d2df2616dc8",
+    "discovery": [
+      "sdk",
+      "cli",
+      "dashboard"
+    ],
+    "evidence": {
+      "code_sha256": "d373a2cd875909b78fa7e4433052a975cf4db565259067ef3b276fa61900b664",
+      "comparison_sha256": "1220c4d6b20df3ec4dae9e9c64ea52eb5adcbff09619d8b19bb287ee21e17439",
+      "datasets": [
+        {
+          "as_of": "2024-01-09T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "1e4ef097fd38c3381e270092bae9bb68bcc88b040167de404a97511665d7b2dd",
+          "snapshot_sha256": "f517db4acac1bc5721afd450aeaf6945f9ddd28866aee6548ee82c229d20b95b",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-11T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "267bab16473dc02336eedbb81d92216c56becb29322ae5dd0b423194509d6576",
+          "snapshot_sha256": "d271351bf84493cc13e53a6a2a82b0efa1ccd82c8484c2a428c3ed091c0952e5",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-07T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "3d142e350ddd23450478960069de82eff0a43453648f121a64c30e5dff6bd259",
+          "snapshot_sha256": "4fd30960f8e0fde52729611b35db481244dfc668a6e0d38babc342e4912e2894",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-06T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "9422c7e6745092bccd0a4830440f53b47d34299d0e14c070e310c5048adc4364",
+          "snapshot_sha256": "c3a3b17bc09c08d76ca2b488ecafe2cc51b21c2d6752f582bfe8bb8ede40f050",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-10T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "b807616f985d5518955a065774da5ff3cce601a31b65884693e4f3a1d870c4c2",
+          "snapshot_sha256": "2ba85c7fea7de18b6b7598f4db68933858987368bf02f54806510750665e2ae8",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-08T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "c3e6ff37a83557dcecd6d28866b69a94516b7f28bf72486d658fd13c98fe553e",
+          "snapshot_sha256": "2b6d53956567eca1618c3d172c3533cb63b990552f0ba47c6573f0cabfba2ddb",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-05T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "d7871698b287cdb99ef720ac910cf95a4b53dce1cd358640b21dcd23b771fdc2",
+          "snapshot_sha256": "bc4a4c68129809143c81a4e6ff8f443e819fe307ff47b831080b5432084a4920",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-09T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "1e4ef097fd38c3381e270092bae9bb68bcc88b040167de404a97511665d7b2dd",
+          "snapshot_sha256": "f517db4acac1bc5721afd450aeaf6945f9ddd28866aee6548ee82c229d20b95b",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-11T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "267bab16473dc02336eedbb81d92216c56becb29322ae5dd0b423194509d6576",
+          "snapshot_sha256": "d271351bf84493cc13e53a6a2a82b0efa1ccd82c8484c2a428c3ed091c0952e5",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-07T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "3d142e350ddd23450478960069de82eff0a43453648f121a64c30e5dff6bd259",
+          "snapshot_sha256": "4fd30960f8e0fde52729611b35db481244dfc668a6e0d38babc342e4912e2894",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-06T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "9422c7e6745092bccd0a4830440f53b47d34299d0e14c070e310c5048adc4364",
+          "snapshot_sha256": "c3a3b17bc09c08d76ca2b488ecafe2cc51b21c2d6752f582bfe8bb8ede40f050",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-10T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "b807616f985d5518955a065774da5ff3cce601a31b65884693e4f3a1d870c4c2",
+          "snapshot_sha256": "2ba85c7fea7de18b6b7598f4db68933858987368bf02f54806510750665e2ae8",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-08T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "c3e6ff37a83557dcecd6d28866b69a94516b7f28bf72486d658fd13c98fe553e",
+          "snapshot_sha256": "2b6d53956567eca1618c3d172c3533cb63b990552f0ba47c6573f0cabfba2ddb",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-05T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "d7871698b287cdb99ef720ac910cf95a4b53dce1cd358640b21dcd23b771fdc2",
+          "snapshot_sha256": "bc4a4c68129809143c81a4e6ff8f443e819fe307ff47b831080b5432084a4920",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        }
+      ],
+      "inputs": [
+        [
+          "dataset:arm-000.bind-data",
+          {
+            "digest": "46feb2cdca564f9abbecc31c484314ac52a99ba11544c83c8a3d1875829b92a3",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          }
+        ],
+        [
+          "dataset:arm-001.bind-data",
+          {
+            "digest": "ec75d0bc5f40d52a2fcdc467fc2efff8fd748c737e45efe0873026e64984b0f7",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          }
+        ],
+        [
+          "external:close_marks:3f17b307acab37788b4681ae5cdd288cd9b1d4fe98b57db36ab33814f4dcf1ce",
+          {
+            "digest": "3f17b307acab37788b4681ae5cdd288cd9b1d4fe98b57db36ab33814f4dcf1ce",
+            "kind": "close_marks",
+            "schema_version": 1,
+            "size_bytes": 753
+          }
+        ],
+        [
+          "external:open_quotes:0abe5271f58c902b3e20e8203c7c3fabb047388486c4e8356afe7aef0c624a2a",
+          {
+            "digest": "0abe5271f58c902b3e20e8203c7c3fabb047388486c4e8356afe7aef0c624a2a",
+            "kind": "open_quotes",
+            "schema_version": 1,
+            "size_bytes": 753
+          }
+        ]
+      ],
+      "metrics": [
+        {
+          "cohort": 7,
+          "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+          "stage": "arm-000.portfolio-metrics",
+          "values": {
+            "annualized_volatility": 0.0855406958380534,
+            "cagr": 9.673829493894523,
+            "cash_yield": 0.0,
+            "costs": 15.74976,
+            "dividend_income": 0.0,
+            "fees": 9.98976,
+            "max_drawdown": 0.0,
+            "mean_close_exposure": 0.714268310690114,
+            "period_volatility": 0.004477404655665028,
+            "sharpe": 27.788326352781112,
+            "slippage": 5.76,
+            "total_return": 0.046425023999999926,
+            "turnover": 0.998976,
+            "volatility": 0.004477404655665028
+          }
+        },
+        {
+          "cohort": 7,
+          "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+          "stage": "arm-001.portfolio-metrics",
+          "values": {
+            "annualized_volatility": 0.0855406958380534,
+            "cagr": 9.673829493894523,
+            "cash_yield": 0.0,
+            "costs": 15.74976,
+            "dividend_income": 0.0,
+            "fees": 9.98976,
+            "max_drawdown": 0.0,
+            "mean_close_exposure": 0.714268310690114,
+            "period_volatility": 0.004477404655665028,
+            "sharpe": 27.788326352781112,
+            "slippage": 5.76,
+            "total_return": 0.046425023999999926,
+            "turnover": 0.998976,
+            "volatility": 0.004477404655665028
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "artifact": {
+            "digest": "46feb2cdca564f9abbecc31c484314ac52a99ba11544c83c8a3d1875829b92a3",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.bind-data"
+        },
+        {
+          "artifact": {
+            "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+            "kind": "metrics",
+            "schema_version": 1,
+            "size_bytes": 4158
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.portfolio-metrics"
+        },
+        {
+          "artifact": {
+            "digest": "97f5e2dab3b7e2a9b5ed433dbf4a57a4ae608db168b448823937c7464751104e",
+            "kind": "scheduled_intents",
+            "schema_version": 1,
+            "size_bytes": 1084
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.replay-intents"
+        },
+        {
+          "artifact": {
+            "digest": "07c9168007c95c90a04ce77c0124e6c655aa2b59374d96bc75b4a5042f51129e",
+            "kind": "equity_ledger",
+            "schema_version": 1,
+            "size_bytes": 5269
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.simulate-accounting"
+        },
+        {
+          "artifact": {
+            "digest": "ec75d0bc5f40d52a2fcdc467fc2efff8fd748c737e45efe0873026e64984b0f7",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.bind-data"
+        },
+        {
+          "artifact": {
+            "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+            "kind": "metrics",
+            "schema_version": 1,
+            "size_bytes": 4158
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.portfolio-metrics"
+        },
+        {
+          "artifact": {
+            "digest": "a64cc5f9f2e058a908f9f6ae1ded264e0d4911417d0092de4ddb5a932d17947a",
+            "kind": "scheduled_intents",
+            "schema_version": 1,
+            "size_bytes": 1084
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.replay-intents"
+        },
+        {
+          "artifact": {
+            "digest": "07c9168007c95c90a04ce77c0124e6c655aa2b59374d96bc75b4a5042f51129e",
+            "kind": "equity_ledger",
+            "schema_version": 1,
+            "size_bytes": 5269
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.simulate-accounting"
+        },
+        {
+          "artifact": {
+            "digest": "4099833651f548ec5fdec98cbaa23396ed2b63d43d3aa42cb7299f8ff43451b0",
+            "kind": "comparison",
+            "schema_version": 1,
+            "size_bytes": 502
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "root.benchmark-collect"
+        }
+      ],
+      "plan_sha256": "12e7a2a175b3ac21590625da4a1c5f91a84598bc3851221d141d3173c9842314",
+      "plugins": [
+        {
+          "descriptor_sha256": "1d3d7b82fab63b0fde4ea31fe52d1dd9ea10e64c22449508dee833df0faafae1",
+          "id": "finthesis/synthetic-bars",
+          "kind": "dataset",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "716fb5afe47ec72128408a600e0040e8dd9eda412a2b595c7539980b5c2d48a4",
+          "id": "reference/portfolio-scores",
+          "kind": "evaluator",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "24fd3e83b956d48ca6c52a4f39f9350a2d976a7d00d9cc166dde1d2df2616dc8",
+          "id": "pilot/window-mean",
+          "kind": "feature",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "d3d80640008f7d2d710cabd31a214dbf503df3ce817565d05c8349bbacb1f320",
+          "id": "technical/sma",
+          "kind": "feature",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "4a9b2310c58e4a65592bd8e22047d7c2bf0a7c979cedd61f5bbbc872f1d34b5a",
+          "id": "reference/sma-long-cash",
+          "kind": "strategy",
+          "version": "0.1.0"
+        }
+      ],
+      "run_id": "00269a9cad252dae247d89f030fba423a2eebe71cc5fcef77e1479a35cd267c3",
+      "spec_sha256": "80eccf8cd36a030f0876d9af1efc7e728acde4053eb07dd09d565b01ef1a14cb"
+    },
+    "transport": "sdk"
+  },
+  "discrepancies": [],
+  "frozen_inputs": {
+    "annotated_types-0.9.0-py3-none-any.whl": "aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0",
+    "anyio-4.17.0-py3-none-any.whl": "211f4001d0faeb9c51acbb0555f063aa074a1b19f93ae577af258c1a4b6db765",
+    "attrs-26.1.0-py3-none-any.whl": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+    "certifi-2026.11.20-py3-none-any.whl": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+    "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+    "click-8.5.1-py3-none-any.whl": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+    "cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl": "17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54",
+    "finthesis_research-0.1.0-py3-none-any.whl": "c6d914030eb640d6b110490e8bd66e806bab8ecd7516fbd9e4db3d032f82f3d3",
+    "h11-0.16.0-py3-none-any.whl": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+    "httpcore-1.0.9-py3-none-any.whl": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+    "httpx-0.29.0-py3-none-any.whl": "6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1",
+    "httpx_sse-0.4.3-py3-none-any.whl": "0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc",
+    "idna-3.22-py3-none-any.whl": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+    "jsonschema-4.26.0-py3-none-any.whl": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+    "jsonschema_specifications-2025.9.1-py3-none-any.whl": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+    "mcp-1.30.0-py3-none-any.whl": "666edb5009503e1047c9d60346a756f94b261f05cc2625f23d41c728ffc484d0",
+    "pycparser-3.12-py3-none-any.whl": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+    "pydantic-2.14.4-py3-none-any.whl": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+    "pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d",
+    "pydantic_settings-2.16.4-py3-none-any.whl": "4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75",
+    "pyjwt-2.15.1-py3-none-any.whl": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+    "python_dotenv-1.2.5-py3-none-any.whl": "073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300",
+    "python_multipart-0.0.37-py3-none-any.whl": "d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd",
+    "referencing-0.37.0-py3-none-any.whl": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+    "rpds_py-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "766949b55603920e450a9f38025af80cedd35d0af0237162067d929efa82aa9f",
+    "sse_starlette-5.0.1-py3-none-any.whl": "1304e33a72c74c4f226f8dd14a4954906689d0e634c56d9a047f53b0096e3dd3",
+    "starlette-1.11.2-py3-none-any.whl": "90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1",
+    "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "typing_inspection-0.4.5-py3-none-any.whl": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+    "uvicorn-0.58.0-py3-none-any.whl": "438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e",
+    "window_mean.py": "60959a41cbb63cf183a809bfb9894ce055d1ffb5148fd8b78cd9a937d84c667c",
+    "worker.py": "7f5f82e7c26e2e037b2694a044c9beccb98f972427e3c0affa18465d98c291fa"
+  },
+  "qualified": true,
+  "reviewer": {
+    "descriptor_sha256": "24fd3e83b956d48ca6c52a4f39f9350a2d976a7d00d9cc166dde1d2df2616dc8",
+    "discovery": [
+      "sdk",
+      "cli",
+      "dashboard",
+      "mcp"
+    ],
+    "evidence": {
+      "code_sha256": "d373a2cd875909b78fa7e4433052a975cf4db565259067ef3b276fa61900b664",
+      "comparison_sha256": "1220c4d6b20df3ec4dae9e9c64ea52eb5adcbff09619d8b19bb287ee21e17439",
+      "datasets": [
+        {
+          "as_of": "2024-01-09T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "1e4ef097fd38c3381e270092bae9bb68bcc88b040167de404a97511665d7b2dd",
+          "snapshot_sha256": "f517db4acac1bc5721afd450aeaf6945f9ddd28866aee6548ee82c229d20b95b",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-11T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "267bab16473dc02336eedbb81d92216c56becb29322ae5dd0b423194509d6576",
+          "snapshot_sha256": "d271351bf84493cc13e53a6a2a82b0efa1ccd82c8484c2a428c3ed091c0952e5",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-07T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "3d142e350ddd23450478960069de82eff0a43453648f121a64c30e5dff6bd259",
+          "snapshot_sha256": "4fd30960f8e0fde52729611b35db481244dfc668a6e0d38babc342e4912e2894",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-06T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "9422c7e6745092bccd0a4830440f53b47d34299d0e14c070e310c5048adc4364",
+          "snapshot_sha256": "c3a3b17bc09c08d76ca2b488ecafe2cc51b21c2d6752f582bfe8bb8ede40f050",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-10T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "b807616f985d5518955a065774da5ff3cce601a31b65884693e4f3a1d870c4c2",
+          "snapshot_sha256": "2ba85c7fea7de18b6b7598f4db68933858987368bf02f54806510750665e2ae8",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-08T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "c3e6ff37a83557dcecd6d28866b69a94516b7f28bf72486d658fd13c98fe553e",
+          "snapshot_sha256": "2b6d53956567eca1618c3d172c3533cb63b990552f0ba47c6573f0cabfba2ddb",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-05T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-000.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "d7871698b287cdb99ef720ac910cf95a4b53dce1cd358640b21dcd23b771fdc2",
+          "snapshot_sha256": "bc4a4c68129809143c81a4e6ff8f443e819fe307ff47b831080b5432084a4920",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-09T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "1e4ef097fd38c3381e270092bae9bb68bcc88b040167de404a97511665d7b2dd",
+          "snapshot_sha256": "f517db4acac1bc5721afd450aeaf6945f9ddd28866aee6548ee82c229d20b95b",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-11T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "267bab16473dc02336eedbb81d92216c56becb29322ae5dd0b423194509d6576",
+          "snapshot_sha256": "d271351bf84493cc13e53a6a2a82b0efa1ccd82c8484c2a428c3ed091c0952e5",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-07T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "3d142e350ddd23450478960069de82eff0a43453648f121a64c30e5dff6bd259",
+          "snapshot_sha256": "4fd30960f8e0fde52729611b35db481244dfc668a6e0d38babc342e4912e2894",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-06T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "9422c7e6745092bccd0a4830440f53b47d34299d0e14c070e310c5048adc4364",
+          "snapshot_sha256": "c3a3b17bc09c08d76ca2b488ecafe2cc51b21c2d6752f582bfe8bb8ede40f050",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-10T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "b807616f985d5518955a065774da5ff3cce601a31b65884693e4f3a1d870c4c2",
+          "snapshot_sha256": "2ba85c7fea7de18b6b7598f4db68933858987368bf02f54806510750665e2ae8",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-08T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "c3e6ff37a83557dcecd6d28866b69a94516b7f28bf72486d658fd13c98fe553e",
+          "snapshot_sha256": "2b6d53956567eca1618c3d172c3533cb63b990552f0ba47c6573f0cabfba2ddb",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        },
+        {
+          "as_of": "2024-01-05T00:00:00Z",
+          "calendar": "utc_daily",
+          "input_key": "dataset:arm-001.bind-data",
+          "license": "MIT",
+          "provider_id": "finthesis/synthetic-bars",
+          "provider_version": "0.1.0",
+          "request_sha256": "d7871698b287cdb99ef720ac910cf95a4b53dce1cd358640b21dcd23b771fdc2",
+          "snapshot_sha256": "bc4a4c68129809143c81a4e6ff8f443e819fe307ff47b831080b5432084a4920",
+          "source_revision": "synthetic-85-v1",
+          "source_sha256": "49a424ffa6c09b30ddf7724f936472f8483f32e41aa5e7d15015d120cb0ea99e"
+        }
+      ],
+      "inputs": [
+        [
+          "dataset:arm-000.bind-data",
+          {
+            "digest": "46feb2cdca564f9abbecc31c484314ac52a99ba11544c83c8a3d1875829b92a3",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          }
+        ],
+        [
+          "dataset:arm-001.bind-data",
+          {
+            "digest": "ec75d0bc5f40d52a2fcdc467fc2efff8fd748c737e45efe0873026e64984b0f7",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          }
+        ],
+        [
+          "external:close_marks:3f17b307acab37788b4681ae5cdd288cd9b1d4fe98b57db36ab33814f4dcf1ce",
+          {
+            "digest": "3f17b307acab37788b4681ae5cdd288cd9b1d4fe98b57db36ab33814f4dcf1ce",
+            "kind": "close_marks",
+            "schema_version": 1,
+            "size_bytes": 753
+          }
+        ],
+        [
+          "external:open_quotes:0abe5271f58c902b3e20e8203c7c3fabb047388486c4e8356afe7aef0c624a2a",
+          {
+            "digest": "0abe5271f58c902b3e20e8203c7c3fabb047388486c4e8356afe7aef0c624a2a",
+            "kind": "open_quotes",
+            "schema_version": 1,
+            "size_bytes": 753
+          }
+        ]
+      ],
+      "metrics": [
+        {
+          "cohort": 7,
+          "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+          "stage": "arm-000.portfolio-metrics",
+          "values": {
+            "annualized_volatility": 0.0855406958380534,
+            "cagr": 9.673829493894523,
+            "cash_yield": 0.0,
+            "costs": 15.74976,
+            "dividend_income": 0.0,
+            "fees": 9.98976,
+            "max_drawdown": 0.0,
+            "mean_close_exposure": 0.714268310690114,
+            "period_volatility": 0.004477404655665028,
+            "sharpe": 27.788326352781112,
+            "slippage": 5.76,
+            "total_return": 0.046425023999999926,
+            "turnover": 0.998976,
+            "volatility": 0.004477404655665028
+          }
+        },
+        {
+          "cohort": 7,
+          "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+          "stage": "arm-001.portfolio-metrics",
+          "values": {
+            "annualized_volatility": 0.0855406958380534,
+            "cagr": 9.673829493894523,
+            "cash_yield": 0.0,
+            "costs": 15.74976,
+            "dividend_income": 0.0,
+            "fees": 9.98976,
+            "max_drawdown": 0.0,
+            "mean_close_exposure": 0.714268310690114,
+            "period_volatility": 0.004477404655665028,
+            "sharpe": 27.788326352781112,
+            "slippage": 5.76,
+            "total_return": 0.046425023999999926,
+            "turnover": 0.998976,
+            "volatility": 0.004477404655665028
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "artifact": {
+            "digest": "46feb2cdca564f9abbecc31c484314ac52a99ba11544c83c8a3d1875829b92a3",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.bind-data"
+        },
+        {
+          "artifact": {
+            "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+            "kind": "metrics",
+            "schema_version": 1,
+            "size_bytes": 4158
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.portfolio-metrics"
+        },
+        {
+          "artifact": {
+            "digest": "97f5e2dab3b7e2a9b5ed433dbf4a57a4ae608db168b448823937c7464751104e",
+            "kind": "scheduled_intents",
+            "schema_version": 1,
+            "size_bytes": 1084
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.replay-intents"
+        },
+        {
+          "artifact": {
+            "digest": "07c9168007c95c90a04ce77c0124e6c655aa2b59374d96bc75b4a5042f51129e",
+            "kind": "equity_ledger",
+            "schema_version": 1,
+            "size_bytes": 5269
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-000.simulate-accounting"
+        },
+        {
+          "artifact": {
+            "digest": "ec75d0bc5f40d52a2fcdc467fc2efff8fd748c737e45efe0873026e64984b0f7",
+            "kind": "dataset_binding",
+            "schema_version": 1,
+            "size_bytes": 17083
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.bind-data"
+        },
+        {
+          "artifact": {
+            "digest": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+            "kind": "metrics",
+            "schema_version": 1,
+            "size_bytes": 4158
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.portfolio-metrics"
+        },
+        {
+          "artifact": {
+            "digest": "a64cc5f9f2e058a908f9f6ae1ded264e0d4911417d0092de4ddb5a932d17947a",
+            "kind": "scheduled_intents",
+            "schema_version": 1,
+            "size_bytes": 1084
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.replay-intents"
+        },
+        {
+          "artifact": {
+            "digest": "07c9168007c95c90a04ce77c0124e6c655aa2b59374d96bc75b4a5042f51129e",
+            "kind": "equity_ledger",
+            "schema_version": 1,
+            "size_bytes": 5269
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "arm-001.simulate-accounting"
+        },
+        {
+          "artifact": {
+            "digest": "4099833651f548ec5fdec98cbaa23396ed2b63d43d3aa42cb7299f8ff43451b0",
+            "kind": "comparison",
+            "schema_version": 1,
+            "size_bytes": 502
+          },
+          "attempt": 1,
+          "port": "result",
+          "stage_id": "root.benchmark-collect"
+        }
+      ],
+      "plan_sha256": "12e7a2a175b3ac21590625da4a1c5f91a84598bc3851221d141d3173c9842314",
+      "plugins": [
+        {
+          "descriptor_sha256": "1d3d7b82fab63b0fde4ea31fe52d1dd9ea10e64c22449508dee833df0faafae1",
+          "id": "finthesis/synthetic-bars",
+          "kind": "dataset",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "716fb5afe47ec72128408a600e0040e8dd9eda412a2b595c7539980b5c2d48a4",
+          "id": "reference/portfolio-scores",
+          "kind": "evaluator",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "24fd3e83b956d48ca6c52a4f39f9350a2d976a7d00d9cc166dde1d2df2616dc8",
+          "id": "pilot/window-mean",
+          "kind": "feature",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "d3d80640008f7d2d710cabd31a214dbf503df3ce817565d05c8349bbacb1f320",
+          "id": "technical/sma",
+          "kind": "feature",
+          "version": "0.1.0"
+        },
+        {
+          "descriptor_sha256": "4a9b2310c58e4a65592bd8e22047d7c2bf0a7c979cedd61f5bbbc872f1d34b5a",
+          "id": "reference/sma-long-cash",
+          "kind": "strategy",
+          "version": "0.1.0"
+        }
+      ],
+      "run_id": "00269a9cad252dae247d89f030fba423a2eebe71cc5fcef77e1479a35cd267c3",
+      "spec_sha256": "80eccf8cd36a030f0876d9af1efc7e728acde4053eb07dd09d565b01ef1a14cb"
+    },
+    "transport": "mcp-stdio"
+  },
+  "schema_version": 1,
+  "scope": "Simulated contributor; synthetic data only; no external authorship or market-accuracy claim"
+}
