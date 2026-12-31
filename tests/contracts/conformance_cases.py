@@ -194,12 +194,16 @@ class UniversalConformanceTests(unittest.TestCase):
         report = tested_catalog()
         # Heavy optional adapters are explicitly untested here; separate
         # mocked contract tests do not certify actual model execution.
-        optional = {"finthesis/chronos2-zero-shot", "finthesis/chronos2-lora"}
+        optional = {"finthesis/chronos2-zero-shot", "finthesis/chronos2-lora", "finthesis/chronos-bolt-tiny"}
         self.assertEqual(set(CHECKS) | optional, {entry["id"] for entry in report})
         for entry in report:
             with self.subTest(entry=entry["id"]):
                 expected = "untested" if entry["id"] in optional else "passed"
                 self.assertEqual(entry["conformance"]["status"], expected, entry["conformance"]["evidence"])
+
+    def test_optional_bolt_is_not_certified_by_mock_backend(self):
+        report = {entry["id"]: entry["conformance"]["status"] for entry in tested_catalog()}
+        self.assertEqual(report["finthesis/chronos-bolt-tiny"], "untested")
 
     def test_custom_feature_has_no_engine_ui_changes(self):
         registry = builtin_registry()

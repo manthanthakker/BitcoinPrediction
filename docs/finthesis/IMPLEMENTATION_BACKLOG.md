@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **34/40 features complete; 171/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **35/40 features complete; 175/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 8/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 13/14 | In progress |
+| M3 — Execution engine | 14/14 | Done |
 | M4 — Experiences | 7/7 | Done |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Optional receipt-time provider F07.5 merged; access remains unverified. F07.6 generic prospective inference and settlement in review; existing independent private research study untouched.
+**Current wave:** Prospective inference F07.6 merged. F07.7 optional model plugin in review; mocked contract tests only, genuine model comparison pending. Contributor readiness gates next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -166,14 +166,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Explicit point-in-time snapshots; offline test fixtures; no redistribution without rights.
 
 #### F07.7 — Optional model ecosystem expansion (P1 extension)
-**Status:** Not started · **Depends on:** F01.5,F05.4 · **Target:** `components/models/optional/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.5,F05.4 · **Target:** `components/models/optional/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Pinned Apache-2.0 local-only Chronos-Bolt Tiny adapter, checked publisher safetensors/config hashes and optional source API; causal contiguous UTC daily sequence and exact target, model/mock distinction, catalog integration and matched six-origin mock fixture tests passed. True model checkpoint/backend absent: actual comparison unverified, conformance explicitly lists optional model untested; independent review approved; PR CI pending.
 
-- [ ] F07.7.T01 — Choose one optional foundation/LLM/diffusion adapter with rights and benchmark rationale.
-- [ ] F07.7.T02 — Implement compatible input/output wrapper and dependency-extra declaration.
-- [ ] F07.7.T03 — Add pinned version, license, compute budget and data-cutoff metadata.
+- [x] F07.7.T01 — Choose one optional foundation/LLM/diffusion adapter with rights and benchmark rationale.
+- [x] F07.7.T02 — Implement compatible input/output wrapper and dependency-extra declaration.
+- [x] F07.7.T03 — Add pinned version, license, compute budget and data-cutoff metadata.
 - [ ] F07.7.T04 — Run contract tests and controlled matched baseline comparison.
-- [ ] F07.7.T05 — Record next additional model as separately approved feature, not a bundled unreviewed PR.
+- [x] F07.7.T05 — Record next additional model as separately approved feature, not a bundled unreviewed PR.
 
 **Acceptance:** Each separate reviewed feature PR with license and comparable baseline experiment; no forced dependencies.
 
@@ -408,8 +408,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Reproducible result card; no automatic promotion based on hindsight or sealed labels.
 
 #### F07.6 — Live inference and prospective evaluation (P1 extension)
-**Status:** Review · **Depends on:** F04.3,F05.2,F05.4,F07.5 · **Target:** `engine/inference/live.py, engine/evaluation/settlement.py`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Generic opt-in prospective protocol tested with mock captured provider and trusted clock: frozen actual-time registration/issue slots, immutable pretarget predictions, no retroactive live backfill, sealed final cutoff, exact receipt/target/metric verification without refresh; shared PIT parser integration and independent review passed; no live calls/orders or private study changes; PR CI pending.
+**Status:** Done · **Depends on:** F04.3,F05.2,F05.4,F07.5 · **Target:** `engine/inference/live.py, engine/evaluation/settlement.py`
+**Owner:** Agent 2 · **PR/commit:** [#72](https://github.com/manthanthakker/BitcoinPrediction/pull/72) (merged 62bd89e) · **Test evidence:** Generic opt-in prospective protocol tested with mock captured provider and trusted clock: frozen actual-time registration/issue slots, immutable pretarget predictions, no retroactive live backfill, sealed final cutoff, exact receipt/target/metric verification without refresh; shared PIT parser integration and independent review passed; no live calls/orders or private study changes; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52916951745); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52916951806).
 
 - [x] F07.6.T01 — Create authorized as-of-live inference context from provider snapshot.
 - [x] F07.6.T02 — Commit timestamped predictions and pinned weights before future outcomes.
