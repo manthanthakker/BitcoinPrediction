@@ -8,3 +8,8 @@ artifacts/
 
 # Source package, not generated research output.
 !src/finthesis/engine/artifacts/
+
+# Local Finthesis wheel builds (never commit generated distributions).
+/build/
+/dist/
+/src/*.egg-info/

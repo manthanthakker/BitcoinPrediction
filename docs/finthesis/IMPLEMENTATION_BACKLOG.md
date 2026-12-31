@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **27/40 features complete; 137/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **28/40 features complete; 142/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 1/7 | In progress |
+| M4 — Experiences | 2/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Executable Python SDK F06.1 merged. F06.2 CLI and config files in review; package installation and MCP next.
+**Current wave:** SDK and CLI merged. F06.3 installable offline package and dedicated wheel CI in review; no external package publication.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -439,8 +439,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** SDK invokes engine only; no reimplementation of logic.
 
 #### F06.2 — CLI & config files
-**Status:** Review · **Depends on:** F06.1 · **Target:** `experiences/cli/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Actual clean-checkout CLI prepare-demo/run and SDK independent parity for exact run/artifact IDs; strict versioned JSON and safe optional YAML, structured errors, source-bound code identity, no hidden network/model loading; tests and independent review passed; PR CI pending.
+**Status:** Done · **Depends on:** F06.1 · **Target:** `experiences/cli/`
+**Owner:** Agent 3 · **PR/commit:** [#65](https://github.com/manthanthakker/BitcoinPrediction/pull/65) (merged 584b9bd) · **Test evidence:** Actual clean-checkout CLI prepare-demo/run and SDK independent parity for exact run/artifact IDs; strict versioned JSON and safe optional YAML, structured errors, source-bound code identity, no hidden network/model loading; tests and independent review passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52912109036).
 
 - [x] F06.2.T01 — Create CLI commands for catalog, describe, validate, run and status.
 - [x] F06.2.T02 — Add inspect, cancel, compare/report commands and output/error behavior.
@@ -451,14 +451,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** CLI and SDK execute equivalent specs with same metrics and deterministic artifact fingerprint.
 
 #### F06.3 — Packaging and offline quickstart
-**Status:** Not started · **Depends on:** F06.1,F06.2 · **Target:** `pyproject.toml, examples/quickstart`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F06.1,F06.2 · **Target:** `pyproject.toml, examples/quickstart`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Actual zero-dependency local wheel installed no-index/no-deps into two fresh isolated Python 3.12 environments outside checkout; offline backtest and forecast train/infer/eval ran (about 1s/3s, 25–27MB peak); optional pinned extras, installed CLI/source hash parity, legacy compatibility and independent review passed; no package publication; PR CI pending.
 
-- [ ] F06.3.T01 — Define CPU-only base dependency and optional model/MCP/dashboard extras.
-- [ ] F06.3.T02 — Write minimal offline installation and two runnable examples.
-- [ ] F06.3.T03 — Add package/import, fresh-venv smoke and legacy compatibility CI tests.
-- [ ] F06.3.T04 — Measure quickstart time and record resource limits.
-- [ ] F06.3.T05 — Verify no paid LLM, data credentials or GPU required for baseline.
+- [x] F06.3.T01 — Define CPU-only base dependency and optional model/MCP/dashboard extras.
+- [x] F06.3.T02 — Write minimal offline installation and two runnable examples.
+- [x] F06.3.T03 — Add package/import, fresh-venv smoke and legacy compatibility CI tests.
+- [x] F06.3.T04 — Measure quickstart time and record resource limits.
+- [x] F06.3.T05 — Verify no paid LLM, data credentials or GPU required for baseline.
 
 **Acceptance:** Fresh environment runs offline starter without data keys or paid LLM; measure quickstart latency.
 

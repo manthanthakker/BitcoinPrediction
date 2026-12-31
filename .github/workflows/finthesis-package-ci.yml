@@ -1,0 +1,22 @@
+name: Finthesis offline package
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  wheel-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install setuptools==84.2.1 wheel==0.48.0
+      - run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$RUNNER_TEMP/finthesis-wheels" .
+      - run: python tests/packaging_smoke.py "$RUNNER_TEMP"/finthesis-wheels/finthesis_research-*.whl

@@ -1,12 +1,13 @@
-"""Additive Finthesis component foundation.
+"""Finthesis, a local agent-native financial research framework.
 
-The existing btc_forecast application is unchanged. This source package is a
-prototype for the component-first architecture, not a second research engine.
+The additive source package does not change the legacy btc_forecast API.
+Use finthesis.sdk for executable local research; components implement public
+contracts in finthesis.core.contracts. Catalog discovery is metadata-only;
+optional dependencies are imported only by explicit reviewed adapters.
 
-From the repository root, import the public contracts via
-`PYTHONPATH=src python` (no vendor packages are required). Packaging and CLI
-integration arrive later. Each components/<family>/example.py illustrates
-its public method signature and declarative manifest, but deliberately raises
-NotImplementedError and is not auto-discovered or registered. Real providers,
-algorithms and evaluation metrics belong to their own subsequent features.
+Install locally with pip install . (no base runtime dependencies). Run
+finthesis-quickstart --help for synthetic, reproducible offline examples.
+Optional CPU-model dependencies require a separate environment and explicitly
+installed CPU PyTorch wheels. No LLM, network service, or paid API is required.
 """
+__version__ = "0.1.0"
