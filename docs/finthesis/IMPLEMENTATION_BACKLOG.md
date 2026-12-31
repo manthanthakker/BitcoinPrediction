@@ -522,7 +522,7 @@ Initialize real components and minimal contracts together. The goal is not to wr
 
 #### F08.1 — Contributor scaffolds and docs
 **Status:** Review · **Depends on:** M1,M2,M4 · **Target:** `docs/contributing, templates/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** All six plugin-family scaffolds and concise contribution guide, typed manifest/fixture/rights/optional-dependency requirements, independent custom feature registered and actual SDK execution without core changes; golden fail-closed tests and independent review passed; PR CI pending.
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** All six plugin-family scaffolds and concise contribution guide, typed manifest/fixture/rights/optional-dependency requirements, independent custom feature registered and actual SDK execution without core changes; golden fail-closed tests and independent review passed; Initial hosted discovery found an import-path issue in the standalone template; fixed source-checkout discovery, reverified without PYTHONPATH; PR CI pending.
 
 - [x] F08.1.T01 — Create plugin scaffold per supported component family.
 - [x] F08.1.T02 — Document manifest/schema, fixture/test conventions and capability examples.

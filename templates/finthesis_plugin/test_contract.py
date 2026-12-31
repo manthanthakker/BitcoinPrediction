@@ -4,7 +4,14 @@ from datetime import datetime,timedelta,timezone
 from math import log
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import sys
 import unittest
+
+# Source checkout discovery runs from the repository root without an
+# installed wheel. A copied template instead uses the installed package.
+source = Path(__file__).resolve().parents[2] / 'src'
+if (source / 'finthesis' / '__init__.py').is_file():
+    sys.path.insert(0, str(source))
 
 from finthesis.components.datasets.local import SyntheticBars
 from finthesis.core.catalog import builtin_registry
