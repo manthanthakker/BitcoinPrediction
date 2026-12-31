@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **5/40 features complete; 28/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **6/40 features complete; 33/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 3/9 | In progress |
+| M1 — Component ecosystem | 4/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** G0 merged via PRs #38 and #39. F01.1 component skeleton passed cross-review after UTC/DST correction. Dataset, feature, task and strategy implementations in isolated branches; dependency-ordered merge only.
+**Current wave:** G0 and F01.1–F01.4 merged with green CI. F01.5 baseline models in review; strategy, evaluator and core contract features prepared in isolated branches. Dependency-ordered merge only.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -106,8 +106,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Feature output matches hand-calculated fixtures; future data injection test fails safely.
 
 #### F01.4 — Tasks and targets
-**Status:** Review · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** 27 focused task/core cases + 8 pinned integrated groups passed, independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
+**Owner:** Agent 1 · **PR/commit:** [#43](https://github.com/manthanthakker/BitcoinPrediction/pull/43) (merged 6f83e1d) · **Test evidence:** 27 focused task/core cases + 8 pinned integrated groups passed, independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52902265120).
 
 - [x] F01.4.T01 — Define return target and direction probability task IDs.
 - [x] F01.4.T02 — Specify horizon type (UTC vs exchange sessions) and target/settlement timestamp.
@@ -118,14 +118,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** BTC day vs equity session alignment correct; labels are unavailable before settlement.
 
 #### F01.5 — Baseline model adapters
-**Status:** In progress · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** 37 focused pinned cases and 9 integrated groups passed; independent review approved; PR CI pending.
 
-- [ ] F01.5.T01 — Implement persistence and historical mean/simple baseline with pinned semantics.
-- [ ] F01.5.T02 — Wrap rather than rewrite existing tree model behind fit/predict API.
-- [ ] F01.5.T03 — Declare feature requirements, supported tasks, output types and optional extras.
-- [ ] F01.5.T04 — Ensure prediction indexed by origin/horizon with explicit failure reason.
-- [ ] F01.5.T05 — Test deterministic tiny train/infer runs including unsupported and nonfinite output.
+- [x] F01.5.T01 — Implement persistence and historical mean/simple baseline with pinned semantics.
+- [x] F01.5.T02 — Wrap rather than rewrite existing tree model behind fit/predict API.
+- [x] F01.5.T03 — Declare feature requirements, supported tasks, output types and optional extras.
+- [x] F01.5.T04 — Ensure prediction indexed by origin/horizon with explicit failure reason.
+- [x] F01.5.T05 — Test deterministic tiny train/infer runs including unsupported and nonfinite output.
 
 **Acceptance:** Each runs against tiny fixtures; prediction types and missing/failed values explicit.
 
