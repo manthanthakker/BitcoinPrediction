@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **10/40 features complete; 53/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **11/40 features complete; 58/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
-| M2 — Core contracts | 1/4 | In progress |
+| M2 — Core contracts | 2/4 | In progress |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** M1 essential components and F02.1 registry merged. F02.2 research specifications in review; composition and conformance next.
+**Current wave:** F02.2 typed research specifications merged. F02.3 compatibility validation in review; conformance next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -197,8 +197,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Duplicate/incompatible plugins rejected; discovery requires no execution of arbitrary code.
 
 #### F02.2 — Typed ResearchSpec
-**Status:** Review · **Depends on:** F01.1 · **Target:** `core/research_spec.py`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Canonical research spec tests, exact SemVer and numeric fingerprint regression plus catalog integration passed; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.1 · **Target:** `core/research_spec.py`
+**Owner:** Agent 1 · **PR/commit:** [#48](https://github.com/manthanthakker/BitcoinPrediction/pull/48) (merged 54398e4) · **Test evidence:** Canonical research spec tests, exact SemVer and numeric fingerprint regression plus catalog integration passed; independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52904358942).
 
 - [x] F02.2.T01 — Define common versioned JSON-serializable envelope, as-of/timezone/seed/budget.
 - [x] F02.2.T02 — Create discriminator-specific backtest/train/infer/evaluate/benchmark/hypothesis fields.
@@ -209,14 +209,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Invalid combinations and time ranges fail; identical specs serialize/hash consistently.
 
 #### F02.3 — Composition validation
-**Status:** Not started · **Depends on:** F02.1,F02.2 · **Target:** `core/validation.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F02.1,F02.2 · **Target:** `core/validation.py`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Composition and registry tests, exact task cohort/default normalization, explicit calendar/license/metric compatibility and negative regressions passed; independent review approved; PR CI pending.
 
-- [ ] F02.3.T01 — Resolve exact component versions, data snapshots and task/output compatibility.
-- [ ] F02.3.T02 — Validate required params, dates/calendar, data rights and resource/network declarations.
-- [ ] F02.3.T03 — Return canonical validated spec with actionable errors/warnings and requirements.
-- [ ] F02.3.T04 — Implement validate-only dry run without model fit or data downloads.
-- [ ] F02.3.T05 — Test incompatible model/task, malformed ranges and missing components.
+- [x] F02.3.T01 — Resolve exact component versions, data snapshots and task/output compatibility.
+- [x] F02.3.T02 — Validate required params, dates/calendar, data rights and resource/network declarations.
+- [x] F02.3.T03 — Return canonical validated spec with actionable errors/warnings and requirements.
+- [x] F02.3.T04 — Implement validate-only dry run without model fit or data downloads.
+- [x] F02.3.T05 — Test incompatible model/task, malformed ranges and missing components.
 
 **Acceptance:** Custom plugin becomes composable without code changes in engine or interfaces.
 

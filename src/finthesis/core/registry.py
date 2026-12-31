@@ -152,6 +152,97 @@ class ResourceHints:
 
 
 @dataclass(frozen=True)
+class Compatibility:
+    """Declarative composition hints, never executable callbacks.
+
+    Empty declarations mean unspecified. Providers with dynamic fields or
+    calendars require runtime verification; static discovery cannot certify
+    data availability, rights, or a component's actual behavior.
+    """
+
+    required_fields: tuple[str, ...] = ()
+    provided_fields: tuple[str, ...] = ()
+    fields_parameter: str | None = None
+    task_outputs: tuple[str, ...] = ()
+    supported_tasks: tuple[str, ...] = ()
+    evidence_kinds: tuple[str, ...] = ()
+    horizon_units: tuple[str, ...] = ()
+    asset_parameter: str | None = None
+    supported_assets: tuple[str, ...] = ()
+    calendar_parameter: str | None = None
+    delivery_delay_parameter: str | None = None
+    calendars: tuple[str, ...] = ()
+    data_license_parameter: str | None = None
+    data_license: str | None = None
+    currency_parameter: str | None = None
+    checkpoint: Literal["required", "forbidden", "optional"] | None = None
+    # (left, right) requires left < right after parameter defaults.
+    parameter_less_than: tuple[tuple[str, str], ...] = ()
+    # (required feature output field, own parameter, producing feature parameter).
+    feature_parameter_matches: tuple[tuple[str, str, str], ...] = ()
+    metrics: tuple[tuple[str, Literal["lower", "higher"]], ...] = ()
+
+    def __post_init__(self) -> None:
+        for name in ("required_fields", "provided_fields", "task_outputs", "supported_tasks", "evidence_kinds",
+                     "horizon_units", "supported_assets", "calendars"):
+            values = tuple(getattr(self, name))
+            _token_list(values, name)
+            object.__setattr__(self, name, values)
+        for name, allowed in (("task_outputs", ("point", "probability", "quantile")),
+                              ("evidence_kinds", ("forecast", "portfolio")),
+                              ("horizon_units", ("utc_day", "session"))):
+            if not set(getattr(self, name)) <= set(allowed):
+                raise ValueError(f"Unknown {name} declaration")
+        for name in ("fields_parameter", "asset_parameter", "calendar_parameter", "delivery_delay_parameter",
+                     "data_license_parameter", "currency_parameter"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not _NAME.fullmatch(value)):
+                raise ValueError(f"Invalid {name}")
+        if self.checkpoint not in (None, "required", "forbidden", "optional"):
+            raise ValueError("Invalid checkpoint requirement")
+        if self.data_license is not None and (
+                not isinstance(self.data_license, str) or not self.data_license.strip()
+                or self.data_license_parameter is not None):
+            raise ValueError("Expected one explicit data license declaration")
+        for name, length in (("parameter_less_than", 2), ("feature_parameter_matches", 3),
+                             ("metrics", 2)):
+            pairs = tuple(tuple(pair) for pair in getattr(self, name))
+            if any(len(pair) != length or any(not isinstance(v, str) or not v.strip()
+                                             for v in pair) for pair in pairs):
+                raise ValueError(f"Invalid {name} declaration")
+            if len(set(pairs)) != len(pairs):
+                raise ValueError(f"Duplicate {name} declaration")
+            object.__setattr__(self, name, pairs)
+        if any(direction not in ("higher", "lower") for _, direction in self.metrics):
+            raise ValueError("Invalid metric score direction")
+        if len({name for name, _ in self.metrics}) != len(self.metrics):
+            raise ValueError("Duplicate metric names")
+
+    def payload(self) -> dict[str, object]:
+        return {
+            "required_fields": list(self.required_fields),
+            "provided_fields": list(self.provided_fields),
+            "fields_parameter": self.fields_parameter,
+            "task_outputs": list(self.task_outputs),
+            "supported_tasks": list(self.supported_tasks),
+            "evidence_kinds": list(self.evidence_kinds),
+            "horizon_units": list(self.horizon_units),
+            "asset_parameter": self.asset_parameter,
+            "supported_assets": list(self.supported_assets),
+            "calendar_parameter": self.calendar_parameter,
+            "delivery_delay_parameter": self.delivery_delay_parameter,
+            "calendars": list(self.calendars),
+            "data_license_parameter": self.data_license_parameter,
+            "data_license": self.data_license,
+            "currency_parameter": self.currency_parameter,
+            "checkpoint": self.checkpoint,
+            "parameter_less_than": [list(pair) for pair in self.parameter_less_than],
+            "feature_parameter_matches": [list(match) for match in self.feature_parameter_matches],
+            "metrics": [{"name": name, "direction": direction} for name, direction in self.metrics],
+        }
+
+
+@dataclass(frozen=True)
 class ComponentDescriptor:
     """Manifest plus configuration and runtime compatibility metadata."""
 
@@ -161,6 +252,7 @@ class ComponentDescriptor:
     contract_version: int = CONTRACT_VERSION
     resources: ResourceHints = ResourceHints()
     optional_dependencies: tuple[str, ...] = ()
+    compatibility: Compatibility = Compatibility()
 
     def __post_init__(self) -> None:
         m = self.manifest
@@ -199,6 +291,23 @@ class ComponentDescriptor:
         if len({param.name for param in params}) != len(params):
             raise ValueError("Duplicate parameter names")
         object.__setattr__(self, "parameters", tuple(sorted(params, key=lambda p: p.name)))
+        if not isinstance(self.compatibility, Compatibility):
+            raise ValueError("Expected Compatibility metadata")
+        declared = {p.name: p for p in params}
+        comp = self.compatibility
+        for name, kind in ((comp.fields_parameter, "array"), (comp.asset_parameter, "string"),
+                           (comp.calendar_parameter, "object"), (comp.delivery_delay_parameter, "object"),
+                           (comp.data_license_parameter, "string"),
+                           (comp.currency_parameter, "string")):
+            if name is not None and (name not in declared or declared[name].type != kind):
+                raise ValueError(f"Compatibility references undeclared or incompatible parameter {name!r}")
+        for left, right in comp.parameter_less_than:
+            if any(name not in declared or declared[name].type not in ("integer", "number")
+                   for name in (left, right)):
+                raise ValueError("Parameter relation requires declared numeric parameters")
+        for _, own, _ in comp.feature_parameter_matches:
+            if own not in declared:
+                raise ValueError("Feature relation requires declared own parameter")
 
     def payload(self) -> dict[str, object]:
         """Return a detached, JSON-compatible inspection/discovery value."""
@@ -210,6 +319,7 @@ class ComponentDescriptor:
             "optional_dependencies": sorted(self.optional_dependencies),
             "network_required": m.network_required, "contract_version": self.contract_version,
             "entry_point": self.entry_point,
+            "compatibility": self.compatibility.payload(),
             "parameters": {"type": "object", "additionalProperties": False,
                            "properties": {p.name: p.schema() for p in self.parameters},
                            "required": [p.name for p in self.parameters if p.required]},
