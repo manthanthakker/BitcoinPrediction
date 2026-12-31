@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **31/40 features complete; 157/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **32/40 features complete; 162/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 5/7 | In progress |
+| M4 — Experiences | 6/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Provider-neutral external agent example F07.2 merged. F07.3 research notebooks in review; shared read-only diagnostics dashboard next.
+**Current wave:** Research notebooks F07.3 merged. F07.4 shared diagnostics dashboard in review; optional provider/prospective/model extensions and contributor readiness gates follow.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -490,8 +490,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Nontechnical test user asks backtest, sees assumptions and evidence; no hosted LLM.
 
 #### F07.3 — Research notebooks and evidence reports
-**Status:** Review · **Depends on:** F06.1,F05.5 · **Target:** `experiences/notebooks/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Two genuine notebooks, offline synthetic custom CSV and feature/model/JSON codec, SDK train/checkpoint+infer/eval, persistence/ablation and prereg negative result, saved JSON/SVG. Every actual notebook code cell executed in fresh subprocess/workspace and independently re-run; Jupyter UI not installed/rendered; PR CI pending.
+**Status:** Done · **Depends on:** F06.1,F05.5 · **Target:** `experiences/notebooks/`
+**Owner:** Agent 3 · **PR/commit:** [#69](https://github.com/manthanthakker/BitcoinPrediction/pull/69) (merged 53258ad) · **Test evidence:** Two genuine notebooks, offline synthetic custom CSV and feature/model/JSON codec, SDK train/checkpoint+infer/eval, persistence/ablation and prereg negative result, saved JSON/SVG. Every actual notebook code cell executed in fresh subprocess/workspace and independently re-run; Jupyter UI not installed/rendered; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52914646928); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52914646937).
 
 - [x] F07.3.T01 — Create notebook for custom data/model training and baseline comparison.
 - [x] F07.3.T02 — Create feature ablation and hypothesis preregistration example.
@@ -502,14 +502,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Researcher uses same registry/runtime without building an agent.
 
 #### F07.4 — Shared diagnostics dashboard
-**Status:** Not started · **Depends on:** F04.3,F02.4,F06.1,F07.1 · **Target:** `experiences/dashboard/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F04.3,F02.4,F06.1,F07.1 · **Target:** `experiences/dashboard/`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Static read-only local dashboard from verified catalog/run/manifest/evidence, cost/exposure/drawdown, prediction/label charts, saved comparison/hypothesis and allowlisted redacted operator trace; actual QQQ 15-call trace, zero writes/network, fresh installed wheel entrypoint, integration tests and independent review passed; PR CI pending.
 
-- [ ] F07.4.T01 — Implement shared catalog and conformance status view.
-- [ ] F07.4.T02 — Add runtime/job status and backtest diagnostics (costs/exposure/drawdown).
-- [ ] F07.4.T03 — Add prediction, baseline comparison and hypothesis views from artifacts.
-- [ ] F07.4.T04 — Add SDK/CLI and MCP tool status/trace with credential redaction.
-- [ ] F07.4.T05 — Test read-only dashboard against same run IDs, errors and incomplete results.
+- [x] F07.4.T01 — Implement shared catalog and conformance status view.
+- [x] F07.4.T02 — Add runtime/job status and backtest diagnostics (costs/exposure/drawdown).
+- [x] F07.4.T03 — Add prediction, baseline comparison and hypothesis views from artifacts.
+- [x] F07.4.T04 — Add SDK/CLI and MCP tool status/trace with credential redaction.
+- [x] F07.4.T05 — Test read-only dashboard against same run IDs, errors and incomplete results.
 
 **Acceptance:** Same source of truth across views; failures, assumptions and provenance visible.
 

@@ -95,8 +95,8 @@ def _mkdir(path: Path):
 
 
 def _read_bytes(path: Path) -> bytes:
-    if path.is_symlink():
-        raise ArtifactError("Artifact file cannot be a symbolic link")
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ArtifactError("Artifact must be an ordinary file")
     try:
         return path.read_bytes()
     except FileNotFoundError as error:
@@ -227,16 +227,28 @@ class RunIndexEntry:
 class ArtifactStore:
     """Explicit local artifact root; relative names derive from validated hashes."""
 
-    def __init__(self,root: str|Path):
+    def __init__(self,root: str|Path, *, read_only: bool=False):
         root=Path(root)
         if root.is_symlink():
             raise ArtifactError("Artifact root cannot be a symbolic link")
-        root.mkdir(parents=True,exist_ok=True)
+        if type(read_only) is not bool:
+            raise ArtifactError("Explicit read-only mode must be boolean")
+        self.read_only=read_only
+        if not read_only:
+            root.mkdir(parents=True,exist_ok=True)
         self.root=root.resolve()
         self.content=self.root/"content"
         self.runs=self.root/"runs"
-        _mkdir(self.content)
-        _mkdir(self.runs)
+        if read_only:
+            if any(path.is_symlink() or not path.is_dir() for path in (self.root,self.content,self.runs)):
+                raise ArtifactError("Read-only artifact store requires an existing trusted workspace")
+        else:
+            _mkdir(self.content)
+            _mkdir(self.runs)
+
+    def _writable(self):
+        if self.read_only:
+            raise ArtifactError("Artifact store is read-only")
 
     def _artifact_path(self,kind:ArtifactKind,checksum:str,*,create=False) -> Path:
         if kind not in ArtifactKind.__args__ or not digest(checksum):
@@ -244,7 +256,9 @@ class ArtifactStore:
         folder=self.content/kind
         if self.content.is_symlink() or folder.is_symlink():
             raise ArtifactError("Artifact directory cannot be a symbolic link")
-        if create: _mkdir(folder)
+        if create:
+            self._writable()
+            _mkdir(folder)
         return folder/f"{checksum}.json"
 
     def _payload(self,kind,payload):
@@ -258,6 +272,7 @@ class ArtifactStore:
             raise ArtifactError("Invalid typed artifact payload") from error
 
     def put(self,kind:ArtifactKind,payload) -> ArtifactRef:
+        self._writable()
         if kind not in ArtifactKind.__args__:
             raise ArtifactError("Unknown artifact kind")
         normalized=self._payload(kind,payload)
@@ -361,7 +376,9 @@ class ArtifactStore:
         folder=self.runs/run_id
         if self.runs.is_symlink() or folder.is_symlink():
             raise ArtifactError("Run directory cannot be a symbolic link")
-        if create: _mkdir(folder)
+        if create:
+            self._writable()
+            _mkdir(folder)
         return folder
 
     @staticmethod

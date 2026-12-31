@@ -317,9 +317,13 @@ def finalize_hypothesis(store: ArtifactStore, protocol_ref: ArtifactRef, links) 
     return _finalize(store,protocol_ref,links,verify_numeric=True)
 
 
-def _decision_path(store,protocol_ref):
+def _decision_path(store,protocol_ref,*,create=False):
     folder=store.root/"hypothesis-decisions"
-    _mkdir(folder)
+    if create:
+        store._writable()
+        _mkdir(folder)
+    elif folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Missing or unsafe hypothesis decision directory")
     return folder/f"{protocol_ref.digest}.json"
 
 
@@ -327,7 +331,7 @@ def persist_hypothesis_result(store,protocol_ref,links):
     """Publish one immutable decision per protocol; identical retries idempotent."""
     result=finalize_hypothesis(store,protocol_ref,links)
     ref=store.put("hypothesis_report",{"record_kind":"hypothesis_result","result":plain(result)})
-    _publish(_decision_path(store,protocol_ref),canonical({"protocol":plain(protocol_ref),"result":plain(ref)}))
+    _publish(_decision_path(store,protocol_ref,create=True),canonical({"protocol":plain(protocol_ref),"result":plain(ref)}))
     return ref
 
 
