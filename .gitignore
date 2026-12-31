@@ -5,3 +5,6 @@ __pycache__/
 .cache/
 artifacts/
 .pytest_cache/
+
+# Source package, not generated research output.
+!src/finthesis/engine/artifacts/
