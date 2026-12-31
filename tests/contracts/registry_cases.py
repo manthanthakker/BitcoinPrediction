@@ -23,7 +23,7 @@ class RegistryTests(unittest.TestCase):
         before = {name for name in sys.modules if name.startswith("finthesis.components")}
         registry = builtin_registry()
         discovered = registry.discover()
-        self.assertEqual(len(discovered), 23)
+        self.assertEqual(len(discovered), len(BUILTIN_CATALOG))
         self.assertEqual({item["family"] for item in discovered},
                          {"dataset", "feature", "task", "model", "strategy", "evaluator"})
         self.assertEqual([item["id"] for item in discovered],

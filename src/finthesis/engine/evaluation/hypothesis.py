@@ -14,7 +14,7 @@ from ...core.research_spec import HypothesisPlan
 from ..artifacts.records import ArtifactRef, canonical, plain
 from ..artifacts.store import ArtifactStore, _mkdir, _publish, _read_bytes, _json
 from ..runtime.planner import ExecutionPlan
-from .comparison import RunSelection, _load, compare_runs
+from .comparison import RunSelection, _load, _compare_loaded
 from .independent import EvaluationPolicy, persist_paired_report, read_paired_report
 
 
@@ -89,6 +89,30 @@ def freeze_protocol(store: ArtifactStore, binding: ExecutionBinding, roles, coho
     if evaluation_policy is not None and evaluation_policy.as_of!=plan.spec.as_of:
         raise ValueError("Evaluation policy cutoff differs from hypothesis")
     children=plan.spec.plan.benchmark.experiments
+    from ...core.research_spec import BacktestPlan,EvaluatePlan
+    from .policies import portfolio_metric_policy_sha256
+    from ..backtest.metrics import valuation_sessions
+    cohort=tuple(cohort)
+    metric_policy_sha256=evaluation_policy.fingerprint() if evaluation_policy else None
+    if all(isinstance(child.plan,BacktestPlan) or
+           isinstance(child.plan,EvaluatePlan) and child.plan.evidence_kind=="portfolio" for child in children):
+        if evaluation_policy is not None:
+            raise ValueError("Forecast evaluation policy cannot be used for portfolio hypothesis")
+        policies=dict(plan.backtest_policies)
+        hashes={portfolio_metric_policy_sha256(child.plan,policies.get(f"arm-{i:03d}"))
+                for i,child in enumerate(children)}
+        if len(hashes)!=1:
+            raise ValueError("Portfolio hypothesis metric policies differ")
+        metric_policy_sha256=next(iter(hashes))
+        # The declared backtest roster is knowable before execution; do not
+        # allow preregistration to silently drop any scheduled period.
+        if all(isinstance(child.plan,BacktestPlan) for child in children):
+            policy=policies["arm-000"]
+            sessions=valuation_sessions(policy.replay)
+            instants=(sessions[0].open_at,*(session.close_at for session in sessions))
+            expected={CohortKey(policy.accounting.asset,left,right) for left,right in zip(instants,instants[1:])}
+            if set(cohort)!=expected or len(cohort)!=len(expected):
+                raise ValueError("Hypothesis cohort differs from complete frozen backtest roster")
     group_id=plan.idempotency_key(binding.input_digests,code_sha256=binding.code_sha256)
     if separate_bindings is not None and set(separate_bindings)!={child.fingerprint() for child in children}:
         raise ValueError("Separate bindings must cover all declared arms")
@@ -116,7 +140,7 @@ def freeze_protocol(store: ArtifactStore, binding: ExecutionBinding, roles, coho
                                            item.plan.fingerprint(),item.code_sha256,"root"))
     protocol=HypothesisProtocol(plan.spec,plan.fingerprint(),tuple(roles),tuple(executions),tuple(cohort),
                                 datetime.now(timezone.utc),
-                                evaluation_policy.fingerprint() if evaluation_policy else None,
+                                metric_policy_sha256,
                                 minimum_matched_fraction,require_interval)
     return store.put("hypothesis_report",{"record_kind":"hypothesis_protocol","protocol":protocol.to_dict(),
                                           "protocol_sha256":protocol.fingerprint()})
@@ -165,7 +189,8 @@ def _finalize(store: ArtifactStore, protocol_ref: ArtifactRef, links, *, verify_
     for execution in protocol.executions:
         link=links[execution.spec_sha256]
         selection=RunSelection(execution.run_id,link.attempt,execution.scope,execution.spec_sha256)
-        item=_load(store,selection)
+        manifest=manifests.get(selection.run_id)
+        item=_load(store,selection,manifest=manifest)
         manifest=item.manifest
         if (item.spec.fingerprint()!=execution.spec_sha256
                 or manifest.record.plan_sha256!=execution.plan_sha256
@@ -212,7 +237,7 @@ def _finalize(store: ArtifactStore, protocol_ref: ArtifactRef, links, *, verify_
         elif metric and baseline.metric:
             # Reuse the saved comparison's exact task/label/evaluator and
             # policy compatibility checks even if scored sets differ.
-            report=compare_runs(store,baseline.selection,(item.selection,))
+            report=_compare_loaded((baseline,item))
             warnings.extend(report.warnings)
             if link.paired_report is not None:
                 paired=read_paired_report(store,link.paired_report)

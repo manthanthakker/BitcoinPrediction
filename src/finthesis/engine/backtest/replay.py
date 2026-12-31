@@ -163,6 +163,18 @@ def _compute_features(rows: dict[tuple[str, datetime], Observation],
     return compose_features(rows, features, decision, error_type=ReplayDataError)
 
 
+def replay_requests(config: ReplayConfig) -> tuple[tuple[DataRequest, tuple[datetime, ...]], ...]:
+    """Exact causal requests shared by replay and explicit dataset binding."""
+    closes = tuple(s.close_at for s in config.sessions if config.warmup_start <= s.close_at < config.end)
+    requests = []
+    for i, close in enumerate(closes):
+        decision = close + config.decision_delay
+        if close >= config.start and decision < config.end:
+            requests.append((DataRequest(config.assets, config.warmup_start, close+timedelta(microseconds=1),
+                                         decision, config.calendar), closes[:i+1]))
+    return tuple(requests)
+
+
 def replay(provider: DatasetProvider, features: Iterable[Feature], strategy: Strategy,
            config: ReplayConfig) -> tuple[ScheduledIntent, ...]:
     """Run chronological, no-fill long/cash replay against explicit sessions.
@@ -172,24 +184,14 @@ def replay(provider: DatasetProvider, features: Iterable[Feature], strategy: Str
     external plugin code remains outside the scope of this data-path guarantee.
     """
     features = tuple(features)
-    closes = tuple(s.close_at for s in config.sessions if config.warmup_start <= s.close_at < config.end)
     # A fill must belong to a complete valuation session. An open before
     # end with a close at/after end cannot be settled in this research
     # interval and is not a tradable opportunity for this replay.
     opens = tuple(s.open_at for s in config.sessions if config.start <= s.close_at < config.end)
     intents = []
-    for i, close in enumerate(closes):
-        if close < config.start:
-            continue
-        decision = close + config.decision_delay
-        if decision >= config.end:
-            continue
-        # Include the exact bar close under the provider's [start, end) API,
-        # while excluding all observations from later sessions even if the
-        # decision delay is large.
-        request = DataRequest(config.assets, config.warmup_start, close + timedelta(microseconds=1),
-                              decision, config.calendar)
-        rows = _raw_snapshot(provider, request, closes[:i+1])
+    for request, closes in replay_requests(config):
+        decision = request.as_of
+        rows = _raw_snapshot(provider, request, closes)
         batch = _compute_features(rows, features, decision)
         signals = strategy.signal(DecisionContext(decision, batch))
         if not isinstance(signals, tuple):

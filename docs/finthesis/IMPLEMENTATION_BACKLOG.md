@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **25/40 features complete; 127/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **26/40 features complete; 132/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 12/14 | In progress |
-| M4 — Experiences | 0/7 | Not started |
+| M3 — Execution engine | 13/14 | In progress |
+| M4 — Experiences | 0/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** F05.4 independent settled evaluation merged. F05.5 preregistration and hypothesis groups in review; experience layer SDK/CLI/MCP next. P1 extensions remain separately tracked.
+**Current wave:** Hypothesis groups F05.5 merged. Essential execution-engine features complete; P1 prospective extension deferred in dependency order. F06.1 executable Python SDK in review; CLI and MCP next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -396,8 +396,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Report uncertainty, sample sizes, missing forecasts, negative results and comparable baselines.
 
 #### F05.5 — Hypothesis group & ablations
-**Status:** Review · **Depends on:** F05.4,F04.4 · **Target:** `core/hypothesis.py, engine/evaluation/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Immutable prereg protocol freezes roles, seed, budgets, exact plan/code/binding and expected cohort; first-terminal attempt policy, atomic official decision pointer, verify numerical paired evidence at finalization, preserve failed/null/negative outcomes; independent review and tests passed; PR CI pending.
+**Status:** Done · **Depends on:** F05.4,F04.4 · **Target:** `core/hypothesis.py, engine/evaluation/`
+**Owner:** Agent 3 · **PR/commit:** [#63](https://github.com/manthanthakker/BitcoinPrediction/pull/63) (merged 47ba976) · **Test evidence:** Immutable prereg protocol freezes roles, seed, budgets, exact plan/code/binding and expected cohort; first-terminal attempt policy, atomic official decision pointer, verify numerical paired evidence at finalization, preserve failed/null/negative outcomes; independent review and tests passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52910550595).
 
 - [x] F05.5.T01 — Define hypothesis group manifest and versioned protocol with baseline/candidates.
 - [x] F05.5.T02 — Add ablation/placebo, seeds, primary outcome and budget.
@@ -427,14 +427,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E6 · Python SDK and CLI
 
 #### F06.1 — Public Python facade
-**Status:** Not started · **Depends on:** F04.4,F05.5,F02.4 · **Target:** `sdk/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F04.4,F05.5,F02.4 · **Target:** `sdk/`
+**Owner:** Agents 1 and 2 · **PR/commit:** — · **Test evidence:** Actual QQQ three-arm SDK runtime parity with direct reference, preregistered portfolio hypothesis, train/checkpoint/infer/independent evaluate workflows, typed refs/errors and saved reports; registered quantile path and complete policy/cohort reviewed; pinned SDK and integration tests passed; PR CI pending.
 
-- [ ] F06.1.T01 — Expose typed discover, describe, validate and plan methods.
-- [ ] F06.1.T02 — Expose submit/status/cancel, list/get artifacts and compare/report methods.
-- [ ] F06.1.T03 — Add consistent public errors and capability serialization.
-- [ ] F06.1.T04 — Document stable extension and research spec import paths.
-- [ ] F06.1.T05 — Test end-to-end Python facade delegates to same runtime without duplicate code.
+- [x] F06.1.T01 — Expose typed discover, describe, validate and plan methods.
+- [x] F06.1.T02 — Expose submit/status/cancel, list/get artifacts and compare/report methods.
+- [x] F06.1.T03 — Add consistent public errors and capability serialization.
+- [x] F06.1.T04 — Document stable extension and research spec import paths.
+- [x] F06.1.T05 — Test end-to-end Python facade delegates to same runtime without duplicate code.
 
 **Acceptance:** SDK invokes engine only; no reimplementation of logic.
 

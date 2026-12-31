@@ -1,11 +1,11 @@
 """Shared fail-closed point-in-time snapshot and feature composition helpers."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from math import isfinite
 
 from ..core.contracts import (
     DataRequest, DatasetProvider, DatasetSnapshot, Feature, FeatureBatch,
-    Observation, ObservationContext,
+    Observation, ObservationContext, SnapshotMetadata,
 )
 
 
@@ -101,3 +101,33 @@ def compose_features(rows: dict[tuple[str, datetime], Observation],
             rows[key] = Observation(source.asset, source.observed_at,
                                     max(source.available_at, derived.available_at), combined)
     return FeatureBatch(_ordered(rows))
+
+
+def _snapshot_object(value, keys):
+    from collections.abc import Mapping
+    if not isinstance(value, Mapping) or set(value) != keys:
+        raise ValueError("Invalid frozen snapshot payload")
+    return value
+
+
+def _snapshot_time(value):
+    if not isinstance(value, str):
+        raise ValueError("Expected timestamp string")
+    result = datetime.fromisoformat(value)
+    if result.utcoffset() is None:
+        raise ValueError("Expected timezone-aware snapshot timestamp")
+    return result.astimezone(timezone.utc)
+
+
+def parse_snapshot(value: object) -> DatasetSnapshot:
+    raw = _snapshot_object(value, {"request", "observations", "metadata"})
+    request = _snapshot_object(raw["request"], {"assets", "start", "end", "as_of", "calendar"})
+    query = DataRequest(tuple(request["assets"]), _snapshot_time(request["start"]), _snapshot_time(request["end"]),
+                        _snapshot_time(request["as_of"]), request["calendar"])
+    rows = []
+    for item in raw["observations"]:
+        item = _snapshot_object(item, {"asset", "observed_at", "available_at", "values"})
+        rows.append(Observation(item["asset"], _snapshot_time(item["observed_at"]),
+                                _snapshot_time(item["available_at"]), item["values"]))
+    metadata = SnapshotMetadata(**raw["metadata"]) if raw["metadata"] is not None else None
+    return DatasetSnapshot(query, tuple(rows), metadata)

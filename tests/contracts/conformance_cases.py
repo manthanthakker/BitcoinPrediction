@@ -15,7 +15,7 @@ import unittest
 
 from finthesis.components.datasets.legacy_btc import LegacyBTCBars, MANIFEST as LEGACY
 from finthesis.components.datasets.local import FileBars, MANIFEST as FILE_BARS, SyntheticBars
-from finthesis.components.evaluators import DirectionScores, PortfolioScores, ReturnErrors
+from finthesis.components.evaluators import DirectionScores, PortfolioScores, ReturnErrors, QuantileScores
 from finthesis.components.features import EMA, MACD, RSI, SMA, LaggedReturn, VolumeSMA
 from finthesis.components.models.baselines import HistoricalMean, Persistence
 from finthesis.components.models.random_forest import RandomForest
@@ -117,6 +117,12 @@ def run_evaluator(descriptor, component):
         equity = tuple(EquityPoint(START + i * DAY, value, 0, 0)
                        for i, value in enumerate((100, 110, 99)))
         context = EvaluationContext(data[-1].available_at, equity=equity)
+    elif isinstance(component, QuantileScores):
+        labels=QuantileLogReturnTask().labels(TaskRequest(QUANTILE_MANIFEST.id,1,"utc_day","utc_daily"),
+                                               data,data[-1].available_at)
+        predictions=PredictionBatch(tuple(Prediction(label.asset,label.origin_at,label.target_end,
+                            quantiles=dict(zip(component.quantile_levels,(-.1,0.,.1)))) for label in labels))
+        context=EvaluationContext(data[-1].available_at,predictions,labels)
     else:
         task = DirectionUpTask() if isinstance(component, DirectionScores) else LogReturnTask()
         target = DIRECTION if isinstance(component, DirectionScores) else RETURN
@@ -150,6 +156,7 @@ CHECKS = {
     "reference/sma-long-cash": lambda d: run_strategy(d, SMALongCash(ASSET, window=2)),
     "reference/return-errors": lambda d: run_evaluator(d, ReturnErrors()),
     "reference/direction-scores": lambda d: run_evaluator(d, DirectionScores()),
+    "reference/quantile-scores": lambda d: run_evaluator(d, QuantileScores((.1,.5,.9),(.1,.9))),
     "reference/portfolio-scores": lambda d: run_evaluator(d, PortfolioScores("UTC day", "USD")),
 }
 
