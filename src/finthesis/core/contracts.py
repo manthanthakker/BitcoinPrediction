@@ -235,10 +235,16 @@ class InferenceContext:
     origin_at: datetime
     task: TaskDefinition
     features: FeatureBatch
+    # Resolved by the caller using the task's calendar, never guessed by a model.
+    target_ends: Mapping[str, datetime] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         _normalize_times(self, "origin_at")
         _require_available(self.features.rows, self.origin_at)
+        ends = {asset: _utc(end, "target_end") for asset, end in self.target_ends.items()}
+        if any(not asset or end <= self.origin_at for asset, end in ends.items()):
+            raise ValueError("Expected nonempty asset and target_end after origin")
+        object.__setattr__(self, "target_ends", MappingProxyType(ends))
 
 
 @dataclass(frozen=True)
