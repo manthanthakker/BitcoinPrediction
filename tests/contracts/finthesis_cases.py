@@ -267,7 +267,7 @@ def component_import_allowed(target: str, family: str | None) -> bool:
         return False  # Noncanonical import must not bypass the boundary.
     if not inside(target, "finthesis"):
         return True  # A model/provider may use its own external dependencies.
-    return target == "finthesis.core.contracts" or (
+    return target in ("finthesis.core.contracts", "finthesis.core.label_contracts") or (
         family is not None and inside(target, family)
     )
 
@@ -301,6 +301,7 @@ class ImportBoundaryTests(unittest.TestCase):
             "from datetime import datetime",
             "from ...core.contracts import Model",
             "from finthesis.core import contracts",
+            "from finthesis.core.label_contracts import LabelTask",
             "from .helpers import state",
             "from .. import models",
         )
