@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **32/40 features complete; 162/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **33/40 features complete; 166/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 6/7 | In progress |
+| M4 — Experiences | 7/7 | Done |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Research notebooks F07.3 merged. F07.4 shared diagnostics dashboard in review; optional provider/prospective/model extensions and contributor readiness gates follow.
+**Current wave:** All essential experience features merged. F07.5 optional provider adapter in review; provider-specific credentials/entitlements and live smoke remain unverified. No external data redistribution.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -154,14 +154,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Matches hand-calculated fixtures; invalid/mismatched cohort rejected.
 
 #### F07.5 — Live market provider adapter (P1 extension)
-**Status:** Not started · **Depends on:** F01.2,F02.4 · **Target:** `components/datasets/market_provider.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.2,F02.4 · **Target:** `components/datasets/market_provider.py`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Provider primary documentation verified, opt-in raw Alpaca capture and private receipt-time vintage cache, credential separation, bounded timeout/pages, no symlinks or corrupt cache collisions, offline snapshots and DST/civil-day semantics tested by mock transport. Actual user entitlements/rights/access not confirmed; no live request or credential access; independent review approved; PR CI pending.
 
 - [ ] F07.5.T01 — Confirm provider terms, access and applicable price-adjustment rules.
-- [ ] F07.5.T02 — Implement one authorized provider adapter with scoped credentials and timeout handling.
-- [ ] F07.5.T03 — Cache versioned as-of snapshots and validate coverage, timestamps and corporate actions.
-- [ ] F07.5.T04 — Document usage restrictions and opt-in network configuration.
-- [ ] F07.5.T05 — Mock provider in offline fixtures; real network smoke only with authorization.
+- [x] F07.5.T02 — Implement one authorized provider adapter with scoped credentials and timeout handling.
+- [x] F07.5.T03 — Cache versioned as-of snapshots and validate coverage, timestamps and corporate actions.
+- [x] F07.5.T04 — Document usage restrictions and opt-in network configuration.
+- [x] F07.5.T05 — Mock provider in offline fixtures; real network smoke only with authorization.
 
 **Acceptance:** Explicit point-in-time snapshots; offline test fixtures; no redistribution without rights.
 
@@ -502,8 +502,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Researcher uses same registry/runtime without building an agent.
 
 #### F07.4 — Shared diagnostics dashboard
-**Status:** Review · **Depends on:** F04.3,F02.4,F06.1,F07.1 · **Target:** `experiences/dashboard/`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Static read-only local dashboard from verified catalog/run/manifest/evidence, cost/exposure/drawdown, prediction/label charts, saved comparison/hypothesis and allowlisted redacted operator trace; actual QQQ 15-call trace, zero writes/network, fresh installed wheel entrypoint, integration tests and independent review passed; PR CI pending.
+**Status:** Done · **Depends on:** F04.3,F02.4,F06.1,F07.1 · **Target:** `experiences/dashboard/`
+**Owner:** Agent 1 · **PR/commit:** [#70](https://github.com/manthanthakker/BitcoinPrediction/pull/70) (merged a17977a) · **Test evidence:** Static read-only local dashboard from verified catalog/run/manifest/evidence, cost/exposure/drawdown, prediction/label charts, saved comparison/hypothesis and allowlisted redacted operator trace; actual QQQ 15-call trace, zero writes/network, fresh installed wheel entrypoint, integration tests and independent review passed; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52915547363); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52915547244).
 
 - [x] F07.4.T01 — Implement shared catalog and conformance status view.
 - [x] F07.4.T02 — Add runtime/job status and backtest diagnostics (costs/exposure/drawdown).

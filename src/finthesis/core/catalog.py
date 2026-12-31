@@ -178,6 +178,29 @@ BUILTIN_CATALOG: tuple[ComponentDescriptor, ...] = (
 )
 
 
+# Opt-in external-data extension. Keep default offline catalog unchanged.
+# This declaration contains no credentials and discovery cannot initiate capture.
+ALPACA_CAPTURED_BARS = ComponentDescriptor(
+    ComponentManifest("finthesis/alpaca-captured-bars", "dataset", "0.1.0",
+                      "Locally captured Alpaca raw daily bars, not historical vintages",
+                      "MIT", ("snapshot", "ohlcv", "explicit-network-capture"), network_required=False),
+    "finthesis.components.datasets.market_provider:AlpacaCapturedBars",
+    (_required("cache_dir", "Private local cache, excluded from public repositories"),
+     _required("account_namespace", "Opaque nonsecret account-specific cache namespace"),
+     _required("feed", "Explicit entitlement: iex or sip"),
+     Parameter("calendar", "object", required=True),
+     Parameter("rights_confirmed", "boolean", default=False),
+     Parameter("network_enabled", "boolean", default=False),
+     Parameter("corporate_action_policy", "string", default="raw_price_only"),
+     Parameter("timeout_seconds", "number", default=10, exclusive_minimum=0, maximum=60),
+     Parameter("max_pages", "integer", default=100, minimum=1, maximum=1000)),
+    resources=ResourceHints(local_files_required=True),
+    compatibility=Compatibility(provided_fields=_OHLCV, calendar_parameter="calendar",
+                                calendars=("alpaca_ny_day_end",),
+                                data_license="LicenseRef-Alpaca-Restricted"),
+)
+
+
 def builtin_registry() -> Registry:
     """Create an independent registry of reviewed, static reference entries."""
     return Registry(BUILTIN_CATALOG)
