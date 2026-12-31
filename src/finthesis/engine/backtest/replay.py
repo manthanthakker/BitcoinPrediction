@@ -16,9 +16,11 @@ from datetime import datetime, timedelta, timezone
 from math import fsum, isfinite
 from typing import Iterable
 
+from ..pit import compose_features, fetch_snapshot
+
 from ...core.contracts import (
-    DataRequest, DatasetProvider, DatasetSnapshot, DecisionContext, Feature, FeatureBatch,
-    Observation, ObservationContext, Signal, Strategy,
+    DataRequest, DatasetProvider, DecisionContext, Feature, FeatureBatch,
+    Observation, Signal, Strategy,
 )
 
 UTC_DAILY = "utc_daily"
@@ -151,84 +153,14 @@ class ReplayDataError(ValueError):
     """Point-in-time evidence cannot support the requested replay decision."""
 
 
-def _validate_values(row: Observation) -> None:
-    if not row.values:
-        raise ReplayDataError("Observation values cannot be empty")
-    for name, value in row.values.items():
-        try:
-            valid = (isinstance(name, str) and bool(name.strip())
-                     and type(value) in (int, float) and isfinite(value))
-        except OverflowError:
-            valid = False
-        if not valid:
-            raise ReplayDataError("Expected finite numeric observation/feature fields")
-
-
 def _raw_snapshot(provider: DatasetProvider, request: DataRequest,
                   closes: tuple[datetime, ...]) -> dict[tuple[str, datetime], Observation]:
-    try:
-        snapshot = provider.snapshot(request)
-    except ValueError as error:
-        raise ReplayDataError(f"Dataset snapshot rejected at {request.as_of.isoformat()}: {error}") from error
-    if not isinstance(snapshot, DatasetSnapshot):
-        raise ReplayDataError("Expected DatasetSnapshot")
-    returned = snapshot.request
-    if (set(returned.assets), returned.start, returned.end, returned.as_of, returned.calendar) != (
-        set(request.assets), request.start, request.end, request.as_of, request.calendar,
-    ):
-        raise ReplayDataError("Dataset snapshot request differs from requested cutoff or scope")
-    expected = {(asset, close) for asset in request.assets for close in closes}
-    rows: dict[tuple[str, datetime], Observation] = {}
-    for row in snapshot.observations:
-        key = (row.asset, row.observed_at)
-        if key not in expected:
-            raise ReplayDataError("Observation outside requested trading schedule")
-        if key in rows:
-            raise ReplayDataError("Duplicate observation")
-        if row.available_at > request.as_of:
-            raise ReplayDataError("Observation unavailable at decision")
-        _validate_values(row)
-        rows[key] = row
-    missing = sorted(expected - rows.keys())
-    if missing:
-        asset, close = missing[0]
-        raise ReplayDataError(f"Missing or unavailable scheduled observation: {asset} {close.isoformat()}")
-    return rows
-
-
-def _ordered(rows: dict[tuple[str, datetime], Observation]) -> tuple[Observation, ...]:
-    return tuple(row for _, row in sorted(rows.items(), key=lambda pair: (pair[0][1], pair[0][0])))
+    return fetch_snapshot(provider, request, closes, error_type=ReplayDataError)[1]
 
 
 def _compute_features(rows: dict[tuple[str, datetime], Observation],
                       features: tuple[Feature, ...], decision: datetime) -> FeatureBatch:
-    """Compose feature rows on identical observation keys; no silent overwrite."""
-    for feature in features:
-        batch = feature.transform(ObservationContext(decision, _ordered(rows)))
-        if not isinstance(batch, FeatureBatch):
-            raise ReplayDataError("Expected FeatureBatch")
-        seen: set[tuple[str, datetime]] = set()
-        for derived in batch.rows:
-            key = (derived.asset, derived.observed_at)
-            if key not in rows:
-                raise ReplayDataError("Feature emitted unknown asset or observation timestamp")
-            if key in seen:
-                raise ReplayDataError("Feature emitted duplicate observation key")
-            seen.add(key)
-            source = rows[key]
-            if not source.available_at <= derived.available_at <= decision:
-                raise ReplayDataError("Feature availability precedes input or follows decision")
-            _validate_values(derived)
-            combined = dict(source.values)
-            for field, value in derived.values.items():
-                if field in combined and combined[field] != value:
-                    raise ReplayDataError(f"Conflicting feature field {field!r}")
-                # Exact repeated raw values (e.g. VolumeSMA includes volume)
-                # are safe and collapse to one row/field.
-                combined[field] = value
-            rows[key] = Observation(source.asset, source.observed_at,
-                                    max(source.available_at, derived.available_at), combined)
-    return FeatureBatch(_ordered(rows))
+    return compose_features(rows, features, decision, error_type=ReplayDataError)
 
 
 def replay(provider: DatasetProvider, features: Iterable[Feature], strategy: Strategy,
