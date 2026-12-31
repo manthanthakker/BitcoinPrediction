@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **35/40 features complete; 175/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **36/40 features complete; 180/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 8/9 | In progress |
+| M1 — Component ecosystem | 9/9 | Done |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 14/14 | Done |
 | M4 — Experiences | 7/7 | Done |
-| G1 — Contributor & publication readiness | 0/4 | Not started |
+| G1 — Contributor & publication readiness | 0/4 | In progress |
 
-**Current wave:** Prospective inference F07.6 merged. F07.7 optional model plugin in review; mocked contract tests only, genuine model comparison pending. Contributor readiness gates next.
+**Current wave:** All architecture and optional extension PRs merged; historical data rights and genuine optional model benchmark pending. F08.1 contributor scaffolds in review; governance/reproduction/catalog gates next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -166,8 +166,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Explicit point-in-time snapshots; offline test fixtures; no redistribution without rights.
 
 #### F07.7 — Optional model ecosystem expansion (P1 extension)
-**Status:** Review · **Depends on:** F01.5,F05.4 · **Target:** `components/models/optional/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Pinned Apache-2.0 local-only Chronos-Bolt Tiny adapter, checked publisher safetensors/config hashes and optional source API; causal contiguous UTC daily sequence and exact target, model/mock distinction, catalog integration and matched six-origin mock fixture tests passed. True model checkpoint/backend absent: actual comparison unverified, conformance explicitly lists optional model untested; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.5,F05.4 · **Target:** `components/models/optional/`
+**Owner:** Agent 3 · **PR/commit:** [#73](https://github.com/manthanthakker/BitcoinPrediction/pull/73) (merged 5fb65d4) · **Test evidence:** Pinned Apache-2.0 local-only Chronos-Bolt Tiny adapter, checked publisher safetensors/config hashes and optional source API; causal contiguous UTC daily sequence and exact target, model/mock distinction, catalog integration and matched six-origin mock fixture tests passed. True model checkpoint/backend absent: actual comparison unverified, conformance explicitly lists optional model untested; independent review approved; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52917707808); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52917707755).
 
 - [x] F07.7.T01 — Choose one optional foundation/LLM/diffusion adapter with rights and benchmark rationale.
 - [x] F07.7.T02 — Implement compatible input/output wrapper and dependency-extra declaration.
@@ -521,14 +521,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E8 · Contributor ecosystem and launch readiness
 
 #### F08.1 — Contributor scaffolds and docs
-**Status:** Not started · **Depends on:** M1,M2,M4 · **Target:** `docs/contributing, templates/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** M1,M2,M4 · **Target:** `docs/contributing, templates/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** All six plugin-family scaffolds and concise contribution guide, typed manifest/fixture/rights/optional-dependency requirements, independent custom feature registered and actual SDK execution without core changes; golden fail-closed tests and independent review passed; PR CI pending.
 
-- [ ] F08.1.T01 — Create plugin scaffold per supported component family.
-- [ ] F08.1.T02 — Document manifest/schema, fixture/test conventions and capability examples.
-- [ ] F08.1.T03 — Add model/data licensing and optional-dependency checklist.
-- [ ] F08.1.T04 — Write one-feature contribution guide and sample custom feature.
-- [ ] F08.1.T05 — Verify clean contributor can register feature without engine changes.
+- [x] F08.1.T01 — Create plugin scaffold per supported component family.
+- [x] F08.1.T02 — Document manifest/schema, fixture/test conventions and capability examples.
+- [x] F08.1.T03 — Add model/data licensing and optional-dependency checklist.
+- [x] F08.1.T04 — Write one-feature contribution guide and sample custom feature.
+- [x] F08.1.T05 — Verify clean contributor can register feature without engine changes.
 
 **Acceptance:** First-time contributor registers a new feature with no core changes.
 
