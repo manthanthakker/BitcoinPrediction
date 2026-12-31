@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **12/40 features complete; 63/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **13/40 features complete; 68/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
-| M2 — Core contracts | 3/4 | In progress |
-| M3 — Execution engine | 0/14 | Not started |
+| M2 — Core contracts | 4/4 | Done |
+| M3 — Execution engine | 0/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** F02.3 composition validation merged. F02.4 conformance and catalog health in review. Historical replay and accounting prepared for M3.
+**Current wave:** M2 core contracts complete. F03.1 historical replay in review; accounting, metrics and synthetic QQQ workflow prepared in isolated branches.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -221,8 +221,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Custom plugin becomes composable without code changes in engine or interfaces.
 
 #### F02.4 — Component conformance kit
-**Status:** Review · **Depends on:** F02.1,F02.3 · **Target:** `tests/contracts, core/catalog.py`
-**Owner:** Agent 1 + Agent 3 · **PR/commit:** — · **Test evidence:** All 20 built-ins plus a custom model passed fixture-driven conformance; exact version and provider scope negatives passed; pinned optional backend skip intentional, separate real timezone-aware Parquet/CSV parity passed; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F02.1,F02.3 · **Target:** `tests/contracts, core/catalog.py`
+**Owner:** Agent 1 + Agent 3 · **PR/commit:** [#50](https://github.com/manthanthakker/BitcoinPrediction/pull/50) (merged 9ea7965) · **Test evidence:** All 20 built-ins plus a custom model passed fixture-driven conformance; exact version and provider scope negatives passed; pinned optional backend skip intentional, separate real timezone-aware Parquet/CSV parity passed; independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52905112886).
 
 - [x] F02.4.T01 — Create universal manifest and schema tests for each component kind.
 - [x] F02.4.T02 — Conformance-check shape/index, finite values, time safety and declared determinism.
@@ -242,14 +242,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E3 · Backtest and strategy evaluation
 
 #### F03.1 — Historical replay
-**Status:** Not started · **Depends on:** F01.2,F01.6,F02.3 · **Target:** `engine/backtest/replay.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.2,F01.6,F02.3 · **Target:** `engine/backtest/replay.py`
+**Owner:** Agent 2 + Agent 3 · **PR/commit:** — · **Test evidence:** Chronological replay, as-of isolation, next tradable open and complete-session terminal boundary tests passed; independently reviewed with accounting integration smoke, pinned combined preview 88 groups with one expected optional skip; PR CI pending.
 
-- [ ] F03.1.T01 — Implement chronological session/UTC iteration and warm-up window.
-- [ ] F03.1.T02 — Create as-of feature/decision slice at each origin.
-- [ ] F03.1.T03 — Separate decision from future tradable execution timestamps.
-- [ ] F03.1.T04 — Handle holidays, data gaps and unavailable features without accidental forward fill.
-- [ ] F03.1.T05 — Test replay invariance to future rows and no execution on closed sessions.
+- [x] F03.1.T01 — Implement chronological session/UTC iteration and warm-up window.
+- [x] F03.1.T02 — Create as-of feature/decision slice at each origin.
+- [x] F03.1.T03 — Separate decision from future tradable execution timestamps.
+- [x] F03.1.T04 — Handle holidays, data gaps and unavailable features without accidental forward fill.
+- [x] F03.1.T05 — Test replay invariance to future rows and no execution on closed sessions.
 
 **Acceptance:** No peek into future; next tradable session behavior on holidays and gaps.
 
