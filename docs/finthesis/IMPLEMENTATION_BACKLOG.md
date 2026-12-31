@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **17/40 features complete; 87/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **18/40 features complete; 92/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 4/14 | In progress |
+| M3 — Execution engine | 5/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Offline QQQ reference F03.4 merged; historical licensed T05 remains deferred. F04.1 compiler in review; runtime executor, artifact and report features prepared.
+**Current wave:** Typed plan compiler F04.1 merged. F04.2 local executor in review; artifact/provenance and read-only report next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -295,8 +295,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E4 · Shared execution runtime and evidence
 
 #### F04.1 — Plan compiler
-**Status:** Review · **Depends on:** F02.3,F03.4 · **Target:** `engine/runtime/planner.py`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Canonical typed stage DAG, exact normalized bindings, trusted registry recompilation, code+input-bound reuse identity, matched hypothesis policy; QQQ reference plan has no fit/labels stages; focused and integrated tests plus independent review passed; PR CI pending.
+**Status:** Done · **Depends on:** F02.3,F03.4 · **Target:** `engine/runtime/planner.py`
+**Owner:** Agent 1 · **PR/commit:** [#55](https://github.com/manthanthakker/BitcoinPrediction/pull/55) (merged 5fa83ad) · **Test evidence:** Canonical typed stage DAG, exact normalized bindings, trusted registry recompilation, code+input-bound reuse identity, matched hypothesis policy; QQQ reference plan has no fit/labels stages; focused and integrated tests plus independent review passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52907090361).
 
 - [x] F04.1.T01 — Map each research kind to typed stage DAG with explicit inputs/outputs.
 - [x] F04.1.T02 — Resolve versioned plugin IDs, data snapshot and budgets.
@@ -307,14 +307,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Canonical immutable plan; backtest workflow no training stage.
 
 #### F04.2 — Local executor and job lifecycle
-**Status:** Not started · **Depends on:** F04.1 · **Target:** `engine/runtime/executor.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F04.1 · **Target:** `engine/runtime/executor.py`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Trusted registry/code/input identity, atomic durable lifecycle, exact stage kinds/ports, cooperative cancellation/time and cost, cumulative per-run and arm retry budgets, provenance and scoped dataset identity verified; focused and integrated regressions and independent reviews passed; PR CI pending.
 
-- [ ] F04.2.T01 — Implement local synchronous executor with durable run IDs and lifecycle.
-- [ ] F04.2.T02 — Record queued/running/succeeded/failed/cancelled transitions.
-- [ ] F04.2.T03 — Add bounded resource/time budgets and cancellation checks.
-- [ ] F04.2.T04 — Handle retries/idempotency and preserve failures without silently rerunning.
-- [ ] F04.2.T05 — Test cancellation, timeout, error propagation and duplicate submission.
+- [x] F04.2.T01 — Implement local synchronous executor with durable run IDs and lifecycle.
+- [x] F04.2.T02 — Record queued/running/succeeded/failed/cancelled transitions.
+- [x] F04.2.T03 — Add bounded resource/time budgets and cancellation checks.
+- [x] F04.2.T04 — Handle retries/idempotency and preserve failures without silently rerunning.
+- [x] F04.2.T05 — Test cancellation, timeout, error propagation and duplicate submission.
 
 **Acceptance:** Retry does not duplicate run or erase failure; timeout/cancel fixtures.
 
