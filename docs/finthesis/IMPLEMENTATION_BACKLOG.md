@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **19/40 features complete; 97/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **20/40 features complete; 102/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 6/14 | In progress |
+| M3 — Execution engine | 7/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Local executor F04.2 merged. F04.3 immutable artifact/provenance store in review; verified saved comparison reports next.
+**Current wave:** Artifact/provenance F04.3 merged. F04.4 saved comparison/report in review; chronological split and train/infer pipeline next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -319,8 +319,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Retry does not duplicate run or erase failure; timeout/cancel fixtures.
 
 #### F04.3 — Artifact/provenance store
-**Status:** Review · **Depends on:** F04.1,F04.2 · **Target:** `engine/artifacts/`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Strict typed immutable artifact checksums, terminal per-attempt manifests and rebuildable index, checkpoint/data/code/source provenance, exact stage graph and metric source validation on write and load, corruption/secret/collision/retry tests; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F04.1,F04.2 · **Target:** `engine/artifacts/`
+**Owner:** Agent 2 · **PR/commit:** [#57](https://github.com/manthanthakker/BitcoinPrediction/pull/57) (merged cffb3e0) · **Test evidence:** Strict typed immutable artifact checksums, terminal per-attempt manifests and rebuildable index, checkpoint/data/code/source provenance, exact stage graph and metric source validation on write and load, corruption/secret/collision/retry tests; independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52907915409).
 
 - [x] F04.3.T01 — Define typed RunManifest, PredictionRecord, metric and evidence schemas.
 - [x] F04.3.T02 — Persist atomic immutable artifacts with checksums and code/data/model/spec versions.
@@ -331,14 +331,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Run can be audited/reproduced; invalid/nonfinite predictions rejected.
 
 #### F04.4 — Comparison/report API
-**Status:** Not started · **Depends on:** F04.3,F03.3 · **Target:** `engine/evaluation/comparison.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F04.3,F03.3 · **Target:** `engine/evaluation/comparison.py`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Read-only verified immutable saved artifacts, exact task/evaluator/label/portfolio policy and cohort, explicit failure outcomes and unavailable deltas, reproducible plots without rerun; negative and regression tests plus independent review passed; PR CI pending.
 
-- [ ] F04.4.T01 — Load existing result artifacts and verify task/horizon/calendar alignment.
-- [ ] F04.4.T02 — Join matched cohorts and preserve skipped/failed predictions.
-- [ ] F04.4.T03 — Produce comparative metrics, uncertainty placeholders and explanatory warnings.
-- [ ] F04.4.T04 — Generate data-backed report card, equity and prediction plots from saved evidence.
-- [ ] F04.4.T05 — Reject incompatible run IDs and verify no hidden training on read.
+- [x] F04.4.T01 — Load existing result artifacts and verify task/horizon/calendar alignment.
+- [x] F04.4.T02 — Join matched cohorts and preserve skipped/failed predictions.
+- [x] F04.4.T03 — Produce comparative metrics, uncertainty placeholders and explanatory warnings.
+- [x] F04.4.T04 — Generate data-backed report card, equity and prediction plots from saved evidence.
+- [x] F04.4.T05 — Reject incompatible run IDs and verify no hidden training on read.
 
 **Acceptance:** Reads existing artifacts without recomputation; incompatible runs fail with typed errors.
 
