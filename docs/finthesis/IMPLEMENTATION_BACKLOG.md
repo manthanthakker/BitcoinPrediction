@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **0/40 features complete; 4/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **1/40 features complete; 8/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
-| G0 — Preflight | 0/2 | In progress |
+| G0 — Preflight | 1/2 | In progress |
 | M1 — Component ecosystem | 0/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** G0 (F00.1/F00.2), followed by M1 foundation F01.1; review and merge in dependency order.
+**Current wave:** F00.1 merged via PR #38; F00.2 fixture compatibility review, F01.1 cross-review corrected a timezone/DST availability issue. Review and merge in dependency order.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -41,8 +41,8 @@ There are **four primary implementation milestones, one per design layer**, in c
 ## E0 · Baseline and boundaries (G0 — Preflight)
 
 #### F00.1 — Map existing repository
-**Status:** Review · **Depends on:** None · **Target:** `existing repo, test commands`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** synthetic CLI/API smoke passed; local preliminary discovery 59/64 passed, five dependency-related errors (arch/TensorFlow missing or incomplete); clean CI pending.
+**Status:** Done · **Depends on:** None · **Target:** `existing repo, test commands`
+**Owner:** Agent 1 · **PR/commit:** [#38](https://github.com/manthanthakker/BitcoinPrediction/pull/38) (merged 9a53ede) · **Test evidence:** synthetic CLI/API smoke passed; local preliminary discovery 59/64 passed, five dependency-related errors (arch/TensorFlow missing or incomplete); clean GitHub CI [passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52900087876).
 
 - [x] F00.1.T01 — Inventory current data loaders, features, models, scorers and CLI/API entry points.
 - [x] F00.1.T02 — Trace module imports and identify dependencies that tie components together.
@@ -52,13 +52,13 @@ There are **four primary implementation milestones, one per design layer**, in c
 **Acceptance:** Baseline documented; current commands and tests run without changes.
 
 #### F00.2 — Fixture and compatibility harness
-**Status:** In progress · **Depends on:** F00.1 · **Target:** `tests/fixtures, tests/integration`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F00.1 · **Target:** `tests/fixtures, tests/integration`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** 3 targeted integration tests passed in pinned dependency env; independent cross-review approved; 14 adjacent regressions passed on host env; PR CI pending.
 
-- [ ] F00.2.T01 — Create tiny deterministic UTC-crypto and exchange-session fixtures with known prices.
-- [ ] F00.2.T02 — Add calendar gaps, missing inputs and corporate-action case.
-- [ ] F00.2.T03 — Capture current legacy behavior as automated comparison.
-- [ ] F00.2.T04 — Implement offline smoke test and verify no API keys/network/GPU needed.
+- [x] F00.2.T01 — Create tiny deterministic UTC-crypto and exchange-session fixtures with known prices.
+- [x] F00.2.T02 — Add calendar gaps, missing inputs and corporate-action case.
+- [x] F00.2.T03 — Capture current legacy behavior as automated comparison.
+- [x] F00.2.T04 — Implement offline smoke test and verify no API keys/network/GPU needed.
 
 **Acceptance:** Runs locally without API keys/GPU; reproducible output and migration guardrail.
 
