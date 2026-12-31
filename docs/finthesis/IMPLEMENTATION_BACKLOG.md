@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **38/40 features complete; 190/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **39/40 features complete; 194/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -17,9 +17,9 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 14/14 | Done |
 | M4 — Experiences | 7/7 | Done |
-| G1 — Contributor & publication readiness | 2/4 | In progress |
+| G1 — Contributor & publication readiness | 3/4 | In progress |
 
-**Current wave:** F08.2 governance merged with actual hosted offline container CI. F08.3 simulated independent reproduction pilot in review; formal external user pilot remains future work.
+**Current wave:** F08.3 simulated contributor rehearsal merged. F08.4 frozen synthetic evidence catalog and working-name/release gate in review; formal release not authorized and name/licensing/manual review prerequisites remain.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -545,8 +545,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Component PR passes contract CI; breaking changes require migration and maintainer review.
 
 #### F08.3 — Independent reproduction pilot
-**Status:** Review · **Depends on:** F08.1,F08.2,F07.1 · **Target:** `examples/contributor_pilot, evaluation`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Actual simulated source-only contributor pilot: two fresh offline wheel installations, author SDK and reviewer actual MCP 1.30.0 stdio, CLI/dashboard discovery; exact component/source/plan/run/data/artifact hashes and 7 identical synthetic evaluation periods; frozen wheelhouse/source before and after; independent rerun report byte-identical, five targeted tests pass. Real unaffiliated contributor not involved; PR CI pending.
+**Status:** Done · **Depends on:** F08.1,F08.2,F07.1 · **Target:** `examples/contributor_pilot, evaluation`
+**Owner:** Agent 2 · **PR/commit:** [#76](https://github.com/manthanthakker/BitcoinPrediction/pull/76) (merged c802e0e) · **Test evidence:** Actual simulated source-only contributor pilot: two fresh offline wheel installations, author SDK and reviewer actual MCP 1.30.0 stdio, CLI/dashboard discovery; exact component/source/plan/run/data/artifact hashes and 7 identical synthetic evaluation periods; frozen wheelhouse/source before and after; independent rerun report byte-identical, five targeted tests pass. Real unaffiliated contributor not involved; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52922561067); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52922561065).
 
 - [x] F08.3.T01 — Select one independently contributed feature and fixed benchmark protocol.
 - [x] F08.3.T02 — Validate manifests, data/model rights, hashes and baseline assumptions.
@@ -557,13 +557,13 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** One external component independently reproduces; results usable through SDK/CLI/MCP.
 
 #### F08.4 — Public-ready benchmark catalog
-**Status:** Not started · **Depends on:** F08.3 · **Target:** `docs, README, benchmark catalog`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F08.3 · **Target:** `docs, README, benchmark catalog`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Regenerated synthetic-only public benchmark cards: 16-period QQQ-like backtest, 3 held-out synthetic forecast origins, verified recorded 7-period simulated contributor pilot. Exact regeneration/test and tracked-source audit passed with manual legacy output review still needed; existing commercial Finthesis name collision documented; no release, rename, PyPI, private data or investment performance claim. Separate owner release decision pending; PR CI pending.
 
-- [ ] F08.4.T01 — Audit name, licenses, rights and public migration options.
-- [ ] F08.4.T02 — Create frozen benchmark cards with baseline results, cohort, uncertainty and limitations.
-- [ ] F08.4.T03 — Review artifacts for private info, credentials, restricted data/weights and misleading claims.
-- [ ] F08.4.T04 — Prepare publication checklist, rollback/compatibility and contributor docs.
+- [x] F08.4.T01 — Audit name, licenses, rights and public migration options.
+- [x] F08.4.T02 — Create frozen benchmark cards with baseline results, cohort, uncertainty and limitations.
+- [x] F08.4.T03 — Review artifacts for private info, credentials, restricted data/weights and misleading claims.
+- [x] F08.4.T04 — Prepare publication checklist, rollback/compatibility and contributor docs.
 - [ ] F08.4.T05 — Obtain explicit owner approval before any formal release or rename.
 
 **Acceptance:** No private artifacts/credentials, no misleading profitability claims; owner separately approves release.

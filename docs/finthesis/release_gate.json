@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "blocked_pending_separate_owner_approval",
+  "scope": "Pre-release evidence and documentation only. No rename, tag, distribution, package-index publication or live service.",
+  "working_identifier": {
+    "name": "Finthesis",
+    "status": "material_name_collision_not_cleared",
+    "known_existing_uses": [
+      {
+        "source": "https://finthesis.io/en/features/ai",
+        "observation": "Existing commercial financial-analysis software advertises AI and MCP integration; relevant overlap."
+      },
+      {
+        "source": "https://www.visma.com/newsroom/visma-poursuit-son-expansion-en-france-avec-lacquisition-de-finthesis-enrichissant-son-ecosysteme-de-solutions-financieres-9d52e4fc",
+        "observation": "Visma publicly announced its acquisition of the French financial-software provider."
+      },
+      {
+        "source": "https://find-and-update.company-information.service.gov.uk/company/12431685",
+        "observation": "UK Companies House lists an existing FINTHESIS LTD in financial and IT services."
+      }
+    ],
+    "recommendation": "Keep existing public repository and working code identifiers unchanged; seek owner review, appropriate trademark/name clearance and consider an alternative before release. These observations are not a legal determination or clearance."
+  },
+  "rights": {
+    "repository_software_license": "MIT; retain LICENSE and attribution.",
+    "catalog_data": "Generated synthetic fixtures only. No third-party financial data, proprietary checkpoints or weights included.",
+    "third_party_data": "Dataset/provider terms are independent of repository license; verify access, retention, redistribution and attribution rights before any real-data benchmark.",
+    "third_party_models": "Verify model and weight licenses independently of adapter code. No real Chronos, LLM or diffusion weight benchmark implied.",
+    "contributor_requirements": "Follow CONTRIBUTING.md and plugin contracts. Require provenance, licenses, reproducible tests and data-rights review before admitting artifacts."
+  },
+  "migration_options": [
+    "Preferred now: retain BitcoinPrediction, all legacy entry points and local-only development; do not use the working identifier as an official release brand.",
+    "After explicit owner approval and name review, choose a cleared identifier; document compatibility imports, CLI names, package metadata, links and schema/version migration. Stage via review PR and test both prior and new entry points.",
+    "If keeping the existing repository and package identifiers proves incompatible with a cleared name, plan an additive migration and deprecation window rather than silently breaking downstream users."
+  ],
+  "publication_checklist": [
+    {"id": "name", "status": "pending", "action": "Owner chooses cleared public name; seek appropriate legal review and check package/domain namespace."},
+    {"id": "license", "status": "pending", "action": "Human review of existing notices, dependencies, historical reports/notebooks, real-data/model rights, and contributor declarations."},
+    {"id": "security", "status": "pending", "action": "Run tracked source audit; separately review full history and binary outputs with maintained secret scanning. Resolve findings without exposing values."},
+    {"id": "evidence", "status": "pending", "action": "Regenerate synthetic catalog from clean checkout; review matched cohorts, baseline caveats and unreported uncertainty. No financial returns claim."},
+    {"id": "compatibility", "status": "pending", "action": "Verify legacy APIs/CLI alongside local wheel, public contracts and MCP. Document safe upgrade and downgrade paths."},
+    {"id": "approval", "status": "pending", "action": "Obtain separate explicit owner approval for any rename or formal release; no artifact publication until prior gates pass."}
+  ],
+  "rollback": [
+    "For a code regression, revert the individual feature PR through normal review; preserve prior schemas, existing repository name and legacy workflows.",
+    "If an eventual release is authorized, keep the last compatible version/build manifest available, document recovery and rollback before changing identifiers. Do not overwrite existing versioned artifacts or delete history.",
+    "If rights or credentials are discovered, stop distribution, contain access and rotate credentials where applicable; assess history exposure separately and avoid public disclosure of secret values."
+  ]
+}

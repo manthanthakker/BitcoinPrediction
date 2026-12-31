@@ -2,6 +2,8 @@
 
 > **Finthesis development:** This repository is evolving into an agent-native financial research framework. See the [product design and charter](docs/finthesis/ONE_PAGER.md) and [implementation backlog & milestones](docs/finthesis/IMPLEMENTATION_BACKLOG.md). The additive component skeleton is under `src/finthesis/`; existing `btc_forecast` entry points remain supported. Planned features are not yet available unless marked complete in the tracker.
 
+The [synthetic-only benchmark catalog](docs/finthesis/benchmark_catalog.json) provides reproducible offline reference results, matched cohorts and limitations, not evidence of market performance. Regenerate with `PYTHONPATH=src python -m examples.benchmark_catalog.run`. The [release gate](docs/finthesis/release_gate.json) records a material naming collision: Finthesis is a working identifier, not a cleared brand. No formal release or rename is implied. Run the targeted tracked-file preflight with `python -m examples.benchmark_catalog.audit`; it is not an exhaustive security or rights review. See [contributor guidance](CONTRIBUTING.md).
+
 Offline-first Bitcoin forecasting research. No live trading, broker connection, or financial advice. Historical notebooks and scripts remain for reference: their known leakage, horizon and scaling issues make their old results unsuitable for comparison.
 
 ## Environment

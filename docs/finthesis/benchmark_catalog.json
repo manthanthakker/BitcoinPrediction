@@ -1,0 +1,323 @@
+{
+  "cards": [
+    {
+      "assumptions": {
+        "cash_yield": 0,
+        "corporate_actions": "none",
+        "fee_bps": 10,
+        "initial_cash_usd": 10000,
+        "signal_execution": "next eligible synthetic open",
+        "slippage_bps": 5,
+        "sma_window": 150
+      },
+      "baselines": [
+        "Buy and hold",
+        "Cash"
+      ],
+      "cohort": {
+        "partial_session_excluded": {
+          "close_at": "2024-08-28T20:00:00Z",
+          "open_at": "2024-08-28T13:30:00Z"
+        },
+        "valuation_periods": 16,
+        "warmup_sessions": 149
+      },
+      "command": "PYTHONPATH=src python -m examples.qqq_sma.run --output-dir NEW_DIRECTORY",
+      "component_version": "0.1.0",
+      "data_license": "MIT (generated fixture only)",
+      "data_status": "synthetic_only_not_historical_qqq",
+      "evidence_sha256": {
+        "bars.csv": "29b988e98b24ac6679424c93ad79ee57622e625c3b0c06303cea62b43e6377c7",
+        "execution_policy": "a420962e3042b54a22f5c5e8022854a647be2ee7f4501f57c3d03ccc5d41937c",
+        "marks.csv": "97fdaf0d3cbe2aaeb10a9de949283c76a59ea9cb10165bea1389ffbc187efd04",
+        "opens.csv": "5ab15f4f918c4e95001afdc101d660da939ef75ae6f19fa1162e38ec12dbd820",
+        "research_spec": "4df45b3876d13262ac9cf13b8f0ef4ade60285c31be973aab0b06b6d3a3163fc"
+      },
+      "experiment_fingerprint": "2bf941875ae80e2922a74ab1440291f97a10736bfdf78629f3a4c8f0c41db48e",
+      "id": "qqq-sma150-synthetic-v1",
+      "limitations": [
+        "Synthetic QQQ-like prices only; no authorized historical QQQ dataset was used.",
+        "This does not establish strategy profitability or market superiority.",
+        "Historical QQQ benchmark with licensed point-in-time data is not run."
+      ],
+      "results": {
+        "Buy and hold": {
+          "costs": 15.3054,
+          "fill_count": 1,
+          "max_drawdown": 0.2480547318249977,
+          "total_return": 0.17846946000000008
+        },
+        "Cash": {
+          "costs": 0.0,
+          "fill_count": 0,
+          "max_drawdown": 0.0,
+          "total_return": 0.0
+        },
+        "SMA 150": {
+          "costs": 28.8009,
+          "fill_count": 2,
+          "max_drawdown": 0.1666096814512371,
+          "total_return": -0.09288008999999997
+        }
+      },
+      "source_revision": "qqq-synthetic-sma150-v1",
+      "uncertainty": {
+        "reason": "16 illustrative correlated sessions; no statistical inference",
+        "status": "not_estimated"
+      },
+      "workflow": "backtest"
+    },
+    {
+      "assumptions": {
+        "budget": {
+          "max_cost_cents": 0,
+          "max_seconds_per_run": 60,
+          "max_workers": 1,
+          "network": false
+        },
+        "evaluation_policy": {
+          "as_of": "2024-01-22T00:00:00Z",
+          "block_length": 1,
+          "bootstrap_resamples": 1000,
+          "bootstrap_seed": 42,
+          "confidence": 0.95,
+          "coverage_bounds": null,
+          "direction_threshold": 0.5,
+          "log_loss_epsilon": 1e-15,
+          "minimum_origins": 20,
+          "quantile_levels": []
+        },
+        "fit_cutoff": "2024-01-12T00:00:00Z",
+        "seed": 42,
+        "split": "chronological training, validation, calibration and held-out; fixed test origins",
+        "task": {
+          "calendar": "utc_daily",
+          "horizon": 1,
+          "horizon_unit": "utc_day",
+          "id": "finthesis/log-return",
+          "output_kind": "point",
+          "parameters": {},
+          "price_field": "close",
+          "version": "0.1.0"
+        }
+      },
+      "baselines": [
+        "finthesis/persistence",
+        "finthesis/historical-mean"
+      ],
+      "cohort": {
+        "count": 3,
+        "rows": [
+          {
+            "asset": "BTC-USD",
+            "origin_at": "2024-01-17T00:00:00Z",
+            "reason": null,
+            "status": "ok",
+            "target_end": "2024-01-18T00:00:00Z"
+          },
+          {
+            "asset": "BTC-USD",
+            "origin_at": "2024-01-18T00:00:00Z",
+            "reason": null,
+            "status": "ok",
+            "target_end": "2024-01-19T00:00:00Z"
+          },
+          {
+            "asset": "BTC-USD",
+            "origin_at": "2024-01-19T00:00:00Z",
+            "reason": null,
+            "status": "ok",
+            "target_end": "2024-01-20T00:00:00Z"
+          }
+        ]
+      },
+      "command": "PYTHONPATH=src python -m examples.benchmark_catalog.run",
+      "component_version": "0.1.0",
+      "data_license": "MIT (generated fixture only)",
+      "data_status": "synthetic_only",
+      "evidence_sha256": {
+        "checkpoint": "04330b837b12ad1cc9e3781031fda67993b47086e6919f00e2bc4720b631b497",
+        "mean_metrics": "5a7c1172e6f9c8b6227c25334192e0835390e3f20198804570c4239d8c63f1ee",
+        "mean_predictions": "7f9089020dae69d6ab2d7b945f61defb84801045abdd19df66e678d7741bd296",
+        "persistence_metrics": "7afe0320e2d8a62d149d5c81ca418eb84609360cc7cd62765a4f21e716fdaec1",
+        "persistence_predictions": "32c67daa03710b136cae6385a716008b9008fdf21326043af533dd0f9f678534",
+        "settled_labels": "575c1759d010443630254ea9430e9ff0cec2f6897caa4e758052b637e045f399",
+        "training_cohort": "b6170a5509fa2d36fff1c2e3093cc8b3a9a281e83b7501cd3c97a099ebc8cc6b",
+        "training_plan": "dd4aaedb93fe9ac69c15a5dd736f3edeb79f4be8fee490d7640d3dc8dac5c614",
+        "training_spec": "4b657c7d61e205838450e00785c9355aeb2d54267d660ff9e8e03df7ca1d7bcc"
+      },
+      "id": "forecast-log-return-synthetic-v1",
+      "limitations": [
+        "Generated monotonic BTC-like fixture, not actual BTC prices.",
+        "HistoricalMean is a statistical baseline, not a trained LLM or Chronos model.",
+        "Neither forecast accuracy on financial markets nor investment performance is established."
+      ],
+      "results": {
+        "finthesis/historical-mean": {
+          "mae": 0.0008523169657796235,
+          "mae_bps": 8.523169657796235,
+          "rmse": 0.0008544378871186193,
+          "rmse_bps": 8.544378871186193
+        },
+        "finthesis/persistence": {
+          "mae": 0.008584165367471641,
+          "mae_bps": 85.8416536747164,
+          "rmse": 0.008584376211984624,
+          "rmse_bps": 85.84376211984623
+        }
+      },
+      "uncertainty": {
+        "reason": "3 held-out origins below evaluation policy minimum of 20",
+        "status": "not_estimated"
+      },
+      "workflow": "train-infer-evaluate"
+    },
+    {
+      "assumptions": {
+        "author_transport": "sdk",
+        "discrepancies": [],
+        "reviewer_transport": "mcp-stdio",
+        "window": 3
+      },
+      "baselines": [
+        "technical/sma"
+      ],
+      "cohort": {
+        "count": 7,
+        "matched": true
+      },
+      "command": "python examples/contributor_pilot/run.py FINTHESIS_WHEEL --mcp-wheelhouse PRESTAGED_WHEELHOUSE",
+      "component_version": "0.1.0",
+      "data_license": "MIT (generated fixture only)",
+      "data_status": "synthetic_only",
+      "evidence_sha256": {
+        "baseline_metrics": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+        "candidate_metrics": "2af8a7740bed1c43408e1183ade0ab612aba4fd668020b3bdaded3739b9d01f1",
+        "code": "d373a2cd875909b78fa7e4433052a975cf4db565259067ef3b276fa61900b664",
+        "comparison": "1220c4d6b20df3ec4dae9e9c64ea52eb5adcbff09619d8b19bb287ee21e17439",
+        "plan": "12e7a2a175b3ac21590625da4a1c5f91a84598bc3851221d141d3173c9842314",
+        "recorded_report": "82d3edbb0f44a71cff538efb29e0ca807dc064e61a79e3471a154edf3ee141f8",
+        "spec": "80eccf8cd36a030f0876d9af1efc7e728acde4053eb07dd09d565b01ef1a14cb"
+      },
+      "id": "contributor-pilot-synthetic-v1",
+      "limitations": [
+        "Recorded qualifying reproduction on the pilot's frozen wheel; regeneration of this catalog does not re-run it.",
+        "The contributor is simulated, not an independently recruited unaffiliated external author.",
+        "Synthetic parity demonstrates integration and repeatability, not improved performance or real-market returns."
+      ],
+      "recorded_report": "examples/contributor_pilot/reproduction_report.json",
+      "results": {
+        "pilot/window-mean": {
+          "costs": 15.74976,
+          "max_drawdown": 0.0,
+          "total_return": 0.046425023999999926,
+          "turnover": 0.998976
+        },
+        "technical/sma": {
+          "costs": 15.74976,
+          "max_drawdown": 0.0,
+          "total_return": 0.046425023999999926,
+          "turnover": 0.998976
+        }
+      },
+      "uncertainty": {
+        "reason": "7 illustrative correlated periods; parity check only",
+        "status": "not_estimated"
+      },
+      "workflow": "recorded-clean-wheel-sdk-mcp-reproduction"
+    }
+  ],
+  "purpose": "Software behavior, not a financial performance leaderboard",
+  "reference_python": "3.12.16",
+  "reproduction_note": "Exact artifact hashes include runtime identity; use the reference Python for exact checks. Numeric/cohort tests tolerate tiny floating-point variation across supported Python versions.",
+  "schema_version": 1,
+  "source_sha256": {
+    "examples/benchmark_catalog/run.py": "a5267dbb71dadeb7e45bd64bc2f8cc60182bdb010997a894ef489d8139e80aa8",
+    "examples/qqq_sma/run.py": "ed480d037fb071abbd7131163d45d8d7e89998be8016d76d6f7b8dd37506a8e8",
+    "src/finthesis/__init__.py": "a8694bbe3b6c36c369e038a7c008d8654c7137f774feebe6834f2b4a45a5d848",
+    "src/finthesis/components/__init__.py": "772f89cd1368c1499d9090aa659aa86029877865b473e2be5210ab246f3af824",
+    "src/finthesis/components/datasets/__init__.py": "9c01aacfacb5517d67dec4060d7970dc21bc972dac6a8ac17d7b71306cc54d26",
+    "src/finthesis/components/datasets/example.py": "a8da7a93040a3fa189fb0d2ce84f21f11d6f8440ded264aefa0d3a3820c99ab6",
+    "src/finthesis/components/datasets/legacy_btc.py": "68dea5a8f324687b13ab7a0116a0f7ed8861461eda448001440aba4d040b4eb5",
+    "src/finthesis/components/datasets/local.py": "155160b76f9b2fbe230e0dcf84ffedb86dcc1c0fd483cdd11cfbf9ace79269d4",
+    "src/finthesis/components/datasets/market_provider.py": "02a0e9192736c0955355c385657535d86e1e9d6902f53e24c26349cae0d1405f",
+    "src/finthesis/components/evaluators/__init__.py": "8dd92a31493503206887cd6ee10855c1e0b34ebafd7aa44afd320148b5481809",
+    "src/finthesis/components/evaluators/example.py": "b32e1b2f43bc9d7919f5e6a05daf4f2febf0a12e903ea6d4ee9b9d10949eb347",
+    "src/finthesis/components/evaluators/quantile.py": "aecbfea3eed4a7d6a060acbbc510f56f58c9fc0ecfea779909abc71929f876a7",
+    "src/finthesis/components/evaluators/reference.py": "31294d8459e4413e4e703553042e8b7af5ad2efea5aa3f14ab165761330b9256",
+    "src/finthesis/components/features/__init__.py": "a9a2ae39e5533fb438593f5b1275c21c563b1ffbf21367114a8ea9dbb1e0b8d6",
+    "src/finthesis/components/features/example.py": "3664805a8f5135d0de098145add5bd05fb95c8f903e0e83146aa748c09cc02c1",
+    "src/finthesis/components/features/technical.py": "18e51caeaf2b5b0312ef787bbdec1c2fdeb46c9f9e871a19c54919ccff14856e",
+    "src/finthesis/components/models/__init__.py": "af1f74311e3c259843f8a5c79fbbdfc3948fd9536cc9e4b6670ac873232cc908",
+    "src/finthesis/components/models/baselines.py": "075eea00ce31d1459bc8636d05245f59131ce275e4a99df73b02e4e1396c0b5e",
+    "src/finthesis/components/models/chronos.py": "4a74196f1c7504d0e7b3b98d08bed4e7d11bc612be256c7b907b8f23d2799019",
+    "src/finthesis/components/models/example.py": "966d67dfcf86638a847e3a0cfb58b9d17978cfe06965705ac5fb81363af7d52c",
+    "src/finthesis/components/models/optional/__init__.py": "c23396f4a12de8dedaaab8f7d3ae68d8c92cccf15a0e9dd7e59ee475999e026e",
+    "src/finthesis/components/models/optional/chronos_bolt.py": "57bc4e1e08237c15cc3433261b11fa43afaa38b3105958381b5adb6f58ecd02b",
+    "src/finthesis/components/models/random_forest.py": "9e7427a222525c3ddd9c6712c259c319f6230f7fd4ca1982c9fadbcde214a704",
+    "src/finthesis/components/strategies/__init__.py": "cfccca11f313716ef581e72e323f92fcea3e6dcd0938c2e945eae0bf3b6f24a3",
+    "src/finthesis/components/strategies/example.py": "5b4d6fd61d809cda9cd5cd8b8b18604412f41acd068bb193031fe9766fb37061",
+    "src/finthesis/components/strategies/reference.py": "b603d73ea072cc7b9f34d5899ecfae4f09fe2be32552a7824d871b404cfbd769",
+    "src/finthesis/components/tasks/__init__.py": "9994ad1ab9369f3e434992ca98eb6c7cb73a9503081f51f19b01b81001df77b2",
+    "src/finthesis/components/tasks/direction.py": "95f1fcedb6e744a726f3f88075855c4058bd3eb0e2d6cd28bc1b8ddec2a64ee2",
+    "src/finthesis/components/tasks/example.py": "00c1099074a3631c4bbe2bf8b52c793e8e079c049b2a211155ec847f2687f1a6",
+    "src/finthesis/components/tasks/returns.py": "ec99946b17d8ef0fd6539f0f9794970b1f7e528017afb1e8d32cfce3c8221a0b",
+    "src/finthesis/components/tasks/targets.py": "a2aff1d4f5b25862697d1c75eff57a20c6f15c589d1ed4f46105a42ee30de776",
+    "src/finthesis/core/__init__.py": "2bcaca1f6bded3827521b6e719c1c18282d1772e9b7df116c9d3445ca6156c64",
+    "src/finthesis/core/catalog.py": "8f5380f81305ab00220ef309c0c9f5ceeb507aa7d92bb8c9651b15e4709c0506",
+    "src/finthesis/core/contracts.py": "0472b64c3ff655e56d7dcf1b4e4cd9fb6e70c710bedf556b6159d18ef8cde4d8",
+    "src/finthesis/core/hypothesis.py": "d8e867b0f923875b03c89a714590fc2cce30e828fad7d5729d8731eb8bb56167",
+    "src/finthesis/core/label_contracts.py": "4790619a82a20498151bcaabba613d7e7fe82a69c6f88509c5e1eb574095ad57",
+    "src/finthesis/core/registry.py": "062d590b5ed3351f71f2ed8c79a24df3c79abdec7fa9394efc78fad51d54f1c7",
+    "src/finthesis/core/research_spec.py": "5389f5c0ad686b613d8fc386a12eed9b59c11fc88071866136f0bef6e219a72c",
+    "src/finthesis/core/validation.py": "efd9712ad3c50f6fdab89e4e23a3034f2591906c722bf6b2cecc73bf9033b093",
+    "src/finthesis/engine/__init__.py": "3ea7737faa8efd88d1f0721e93c2d31e91ec5a7b6e686fd742693dfa6ca1ba5e",
+    "src/finthesis/engine/artifacts/__init__.py": "28539771017f310b359645605fa164fa49a006d224cbeb9fc0c1a40f4f96c461",
+    "src/finthesis/engine/artifacts/records.py": "bde57395a37b8ce0d69c2558aca6e8235ba9c7953399552709a182d022a4f300",
+    "src/finthesis/engine/artifacts/store.py": "6c9638b8bae0d52a840e77a7b780f9ed9e9a1bb0f85b879cdf44d7406a3cfd21",
+    "src/finthesis/engine/backtest/__init__.py": "6179f6d3562155cee80ada31ff3bc056df006ec67fef98629981b0ed8ef27210",
+    "src/finthesis/engine/backtest/accounting.py": "573a2f4f8d98ac448126bb3576c725e48512f4b2eec11d8765835150d2a4963f",
+    "src/finthesis/engine/backtest/handlers.py": "88ca86416a96dc151320954d1adff65fdefb27b652657e25fabb72453c13aca6",
+    "src/finthesis/engine/backtest/metrics.py": "42c6bcf38fbbeb6d8f95d4d9d1aeebd54af1765007ea923aceb1e602fed7fedd",
+    "src/finthesis/engine/backtest/replay.py": "c0d1687a00e5af4020ec42ccdc2531ce04f5ff8d0ccd4571ef661e9a06a7880e",
+    "src/finthesis/engine/evaluation/__init__.py": "493bf8dc934c05cc1030a45aac2ae8724970f4599edd9c0f3790fdffc97dea39",
+    "src/finthesis/engine/evaluation/comparison.py": "24f08beba21205a4d3d5d8438a7bda8b6817a5e62a581f695130e416fa45a792",
+    "src/finthesis/engine/evaluation/hypothesis.py": "d455ff036f043f7ce7d457aa349c5f80097596f28b95d1d0f919b829c2fcb513",
+    "src/finthesis/engine/evaluation/independent.py": "08d81cf13f76355e19da5fc14e8a82eb1b8c66489432afd6feee5704154accc5",
+    "src/finthesis/engine/evaluation/policies.py": "0ef30d4e2d299cf877fd50a4303128f0d5d62fc9ac04b3dd74333935c4adf167",
+    "src/finthesis/engine/evaluation/settlement.py": "6cfd6ec7b6f913b260533036ff72413a9148a7224b87a6386320c8af0b0922d2",
+    "src/finthesis/engine/inference/__init__.py": "344f3d17af6586b099cb99c43c42bd22e20331c4316ad8ad1a439ae7860f4b0d",
+    "src/finthesis/engine/inference/live.py": "b7377a3be0bd37095d467a2634173488c743affe04af302052e32ca09d54b4bb",
+    "src/finthesis/engine/inference/predict.py": "c47acf580a1cced94354f6a87b9b01668cda762d1b30ca0f6401a7f1906d96de",
+    "src/finthesis/engine/pit.py": "fb8f609963032fe2605886e377509f383a924ec41d20f675cc0c320be46ebb37",
+    "src/finthesis/engine/runtime/__init__.py": "6115295f28adba5cfd2de13d004c76e4e2fa02f9239ed81ad96d8554ec8ec1ff",
+    "src/finthesis/engine/runtime/executor.py": "42618431bf819e71f1aa62463a2fba68e018461d8a085bead346f379828f6f0d",
+    "src/finthesis/engine/runtime/planner.py": "7ee8172f7d3333a908c1a46551d18e81417de10c8c9cea5ab747b06956922f99",
+    "src/finthesis/engine/runtime/reference.py": "bd708a9ed8cce21c2472af20440096d92ab8667b306ffb61aa7c48fa72af0797",
+    "src/finthesis/engine/training/__init__.py": "0380a46adfa8ea8359a08c67ea175b5941dd47d0a23d590adf04961fe5da3b19",
+    "src/finthesis/engine/training/checkpoints.py": "d5f42e6a098d897254926790c30cffc01030864d0c0d11c7f776dc7bc9122f3f",
+    "src/finthesis/engine/training/handlers.py": "b94455252d06684de5004fad4e4bd7a195b9055b02b21878af4049bee4df5bd0",
+    "src/finthesis/engine/training/materialize.py": "54efd1e2c948866cc2c17062d9315739e976bc698b1f7e9656d082de9ab7bb13",
+    "src/finthesis/engine/training/splits.py": "934b406ce836a01051c909c499c8c5ef9c1f2ae355dd80ec9807993d938b6366",
+    "src/finthesis/experiences/__init__.py": "9f75983af1818e408e37eed4d82772491bb914c28ddc588ed2e5bacd9d6557eb",
+    "src/finthesis/experiences/agent_examples/__init__.py": "5abbd63430ac21f0a4a64d4ea3101ed358daf7d9dab73e6e66c4d86fa5f90f16",
+    "src/finthesis/experiences/agent_examples/qqq.py": "bc374427c90189514551583da24181e125acabf316c2bf8f1783d9726e791da2",
+    "src/finthesis/experiences/cli/__init__.py": "72141316cc2aee460decc45416fa5b52ebb996e1aaf63f44d3331c142d8d5b4b",
+    "src/finthesis/experiences/cli/__main__.py": "130acafaef8483625c857235eb995dace14121a5ba10eec2c7464c9f045153a7",
+    "src/finthesis/experiences/cli/config.py": "cbd95f3816d05b6673f1bdf8ba13efef6e3594752d41198ebbae88ff54ce38eb",
+    "src/finthesis/experiences/cli/main.py": "4d977de44c6cd61fa7ae894a8f573c94b430310e659cb5932f33fa915f01af0d",
+    "src/finthesis/experiences/common.py": "d456af82da4d12da18126885b1d4efc0eac7eeb7e6554d49fb910fa6c268f0e5",
+    "src/finthesis/experiences/dashboard/__init__.py": "ec4159acfa6fb688984ad3ff1f62c55ccd550cf43305984376278e5f92fcd2f2",
+    "src/finthesis/experiences/dashboard/__main__.py": "f5f2ebac788124b08c6aed205b5985650604ebea2a4bf9620b45a73613939e0f",
+    "src/finthesis/experiences/dashboard/reader.py": "a8685bf94465f76f4e795b7165d5f79b8bc8c28c102fa0922dd02dc6effce861",
+    "src/finthesis/experiences/dashboard/render.py": "98b1f16df78b29f33bb6077a9f2e2b330e161772926c6fe83632a5e264eb7d8c",
+    "src/finthesis/experiences/mcp/__init__.py": "3e7cf03b0438f5564946e0cd727f72f2cb8ac8a05129b97daa9170c688f03f3b",
+    "src/finthesis/experiences/mcp/__main__.py": "3f5f91ed4b6e92700fcabeafb0fe855d9f7e04599882876ff78f562a9e579f40",
+    "src/finthesis/experiences/mcp/schema.py": "023511af73bde769a7e3c3122f8c35da2e3ff61142f4bbd860d9c9750a76a826",
+    "src/finthesis/experiences/mcp/server.py": "ce87fbe3816e96b3aa4f08d05165c9eb0616902236570de0435d211d13e00afa",
+    "src/finthesis/experiences/mcp/service.py": "642231489391e07613bdab6291536f9f95d0fd1857c07d8d67ba608a532425f8",
+    "src/finthesis/quickstart.py": "96e770351fb18312d8542169e6efd65dd6d5c37ce707ed042bc4a411badb248e",
+    "src/finthesis/sdk/__init__.py": "ecad382fa4a6cc3715f7666b9e49a2c7b4e0330faa946e44c2bccc963afb8dd8"
+  },
+  "status": "pre-release_synthetic_only"
+}
