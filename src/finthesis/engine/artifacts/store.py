@@ -281,6 +281,10 @@ class ArtifactStore:
                 or canonical(envelope)!=data):
             raise ArtifactError("Artifact envelope/version mismatch")
         payload=self._payload(ref.kind,envelope["payload"])
+        # Metric evidence predating explicit policy fields remains readable
+        # as explicitly unknown policy; do not rewrite its immutable digest.
+        if ref.kind=="metrics" and "policy" not in envelope["payload"] and "policy_sha256" not in envelope["payload"]:
+            payload={key:value for key,value in payload.items() if key not in ("policy","policy_sha256")}
         if canonical(payload)!=canonical(envelope["payload"]):
             raise ArtifactError("Artifact payload is not canonical typed evidence")
         if ref.kind=="metrics":
@@ -319,6 +323,13 @@ class ArtifactStore:
             labels=sources["settled_labels"]
             if pred.task!=evidence.task or labels.task!=evidence.task:
                 raise ArtifactError("Metric task differs from stored source evidence")
+            if evidence.policy is not None:
+                try:
+                    cutoff=utc(evidence.policy["as_of"])
+                except (KeyError,TypeError,ValueError) as error:
+                    raise ArtifactError("Frozen forecast policy requires explicit evaluation cutoff") from error
+                if cutoff!=labels.as_of:
+                    raise ArtifactError("Frozen metric policy differs from label settlement cutoff")
             key=lambda r:(r.asset,r.origin_at,r.target_end)
             predictions={key(r):r for r in pred.records}
             actual={key(r) for r in labels.records}

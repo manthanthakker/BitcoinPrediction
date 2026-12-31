@@ -270,6 +270,13 @@ def _compatible(base: _Loaded, arm: _Loaded, warnings: list[str]) -> bool:
     if left.keys()!=right.keys():
         raise IncompatibleRuns("Expected asset/origin/target cohort differs")
     comparable=True
+    if a.policy_sha256!=b.policy_sha256:
+        if a.policy_sha256 is not None and b.policy_sha256 is not None:
+            raise IncompatibleRuns("Frozen metric policies differ")
+        warnings.append(f"{arm.label}: metric policy identity unavailable in one arm; no delta.")
+        comparable=False
+    elif a.policy_sha256 is None:
+        warnings.append("Legacy metric policy identity unavailable in both arms; declared evaluator configuration checked.")
     if a.evidence_kind=="forecast":
         if base.labels is None or arm.labels is None or base.prediction is None or arm.prediction is None:
             raise MissingEvidence("Forecast metrics lack saved prediction/label evidence")
