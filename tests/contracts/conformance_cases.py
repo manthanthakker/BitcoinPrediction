@@ -21,7 +21,7 @@ from finthesis.components.models.baselines import HistoricalMean, Persistence
 from finthesis.components.models.random_forest import RandomForest
 from finthesis.components.strategies import BuyAndHold, Cash, SMALongCash
 from finthesis.components.tasks.direction import DirectionUpTask, MANIFEST as DIRECTION
-from finthesis.components.tasks.returns import LogReturnTask, MANIFEST as RETURN
+from finthesis.components.tasks.returns import LogReturnTask, QUANTILE_MANIFEST, QuantileLogReturnTask, MANIFEST as RETURN
 from finthesis.core.catalog import CatalogCheck, builtin_registry, catalog_health
 from finthesis.core.contracts import (
     ComponentManifest, DataRequest, DecisionContext, EquityPoint, EvaluationContext,
@@ -140,6 +140,7 @@ CHECKS = {
     "technical/rsi": lambda d: run_feature(d, RSI(3)),
     "technical/volume-sma": lambda d: run_feature(d, VolumeSMA(3)),
     "finthesis/log-return": lambda d: run_task(d, LogReturnTask(), RETURN),
+    "finthesis/log-return-quantiles": lambda d: run_task(d, QuantileLogReturnTask(), QUANTILE_MANIFEST),
     "finthesis/direction-up": lambda d: run_task(d, DirectionUpTask(), DIRECTION),
     "finthesis/persistence": lambda d: run_model(d, Persistence()),
     "finthesis/historical-mean": lambda d: run_model(d, HistoricalMean()),
@@ -184,10 +185,14 @@ class CloseTimesTwo:
 class UniversalConformanceTests(unittest.TestCase):
     def test_all_builtins_explicitly_checked(self):
         report = tested_catalog()
-        self.assertEqual(set(CHECKS), {entry["id"] for entry in report})
+        # Heavy optional adapters are explicitly untested here; separate
+        # mocked contract tests do not certify actual model execution.
+        optional = {"finthesis/chronos2-zero-shot", "finthesis/chronos2-lora"}
+        self.assertEqual(set(CHECKS) | optional, {entry["id"] for entry in report})
         for entry in report:
             with self.subTest(entry=entry["id"]):
-                self.assertEqual(entry["conformance"]["status"], "passed", entry["conformance"]["evidence"])
+                expected = "untested" if entry["id"] in optional else "passed"
+                self.assertEqual(entry["conformance"]["status"], expected, entry["conformance"]["evidence"])
 
     def test_custom_feature_has_no_engine_ui_changes(self):
         registry = builtin_registry()

@@ -376,6 +376,25 @@ def materialize_origins(bound: BoundForecastData, features: Iterable[Feature]) -
     return tuple(contexts)
 
 
+def materialize_sequence_origins(bound: BoundForecastData, features: Iterable[Feature]) -> tuple[InferenceContext, ...]:
+    """Preserve full causal history for sequence inference, never for tabular fit."""
+    if bound.policy.split is not None:
+        raise ValueError("Sequence inference requires label-free bound data")
+    plugins = tuple(features)
+    result = []
+    for item in bound.origins:
+        request = _origin_request(bound.data, bound.policy, item.origin)
+        rows = snapshot_rows(item.snapshot, request, bound.policy.closes(request.start, request.end))
+        history = compose_features(rows, plugins, item.origin.decision_at)
+        assets = tuple(sorted(bound.data.assets))
+        ends = {asset: item.target_end for asset in assets}
+        # Validate exact current-close coverage without reducing the sequence.
+        origin_context(bound.definition, item.origin.decision_at, history, ends,
+                       source_closes={asset: item.origin.close_at for asset in assets})
+        result.append(InferenceContext(item.origin.decision_at, bound.definition, history, ends))
+    return tuple(result)
+
+
 def settled_labels(bound: BoundForecastData, task: LabelTask) -> tuple[SettledLabel, ...]:
     """Construct phase-eligible labels independently; no feature or model access.
 

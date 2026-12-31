@@ -11,11 +11,14 @@ from typing import Callable, Mapping
 
 from ...components.features import EMA, MACD, RSI, SMA, LaggedReturn, VolumeSMA
 from ...components.models.baselines import HistoricalMean, Persistence
+from ...components.models.chronos import Chronos2LoRA, Chronos2LoRACodec, Chronos2ZeroShot
 from ...components.models.random_forest import RandomForest
 from ...components.tasks.direction import DirectionUpTask
-from ...components.tasks.returns import LogReturnTask
+from ...components.tasks.returns import LogReturnTask, QuantileLogReturnTask
 from ...core.contracts import Feature, FeatureBatch, InferenceContext, Observation, Task, TaskDefinition, TaskRequest
 from ...core.research_spec import BenchmarkPlan, ComponentRef, HypothesisPlan, InferPlan, TaskPlan, TrainPlan
+from ...core.catalog import builtin_registry
+from ...core.registry import Registry
 from ..artifacts.records import (
     ArtifactRef, CheckpointRecord, DatasetBindingEvidence, DatasetProvenance, LabelEvidence,
     LabelRecord, PredictionEvidence, PredictionRecord, TaskIdentity, canonical,
@@ -25,16 +28,19 @@ from ..inference.predict import check_inference_request, predict_origins
 from ..runtime.executor import ArtifactValue, StageContext
 from ..runtime.planner import ExecutionPlan, Stage
 from .checkpoints import Checkpoint, CheckpointCodec, HistoricalMeanCodec, fit_checkpoint
-from .materialize import BoundForecastData, canonical_json, fingerprint, is_digest, materialize_origins, plain, settled_labels
+from .materialize import (BoundForecastData, canonical_json, fingerprint, is_digest, materialize_origins,
+                          materialize_sequence_origins, plain, settled_labels)
 from .splits import StandardizationState
 
 # Explicit reviewed reference dispatch; never use registry entry_point strings.
 _REFERENCE = {
     "technical/sma": SMA, "technical/ema": EMA, "technical/macd": MACD,
     "technical/rsi": RSI, "technical/lagged-return": LaggedReturn, "technical/volume-sma": VolumeSMA,
-    "finthesis/log-return": LogReturnTask, "finthesis/direction-up": DirectionUpTask,
+    "finthesis/log-return": LogReturnTask, "finthesis/log-return-quantiles": QuantileLogReturnTask,
+    "finthesis/direction-up": DirectionUpTask,
     "finthesis/persistence": Persistence, "finthesis/historical-mean": HistoricalMean,
     "finthesis/random-forest": RandomForest,
+    "finthesis/chronos2-zero-shot": Chronos2ZeroShot, "finthesis/chronos2-lora": Chronos2LoRA,
 }
 
 
@@ -178,14 +184,17 @@ class ForecastHandlers:
 
     def __init__(self, store: ArtifactStore, *, code_sha256: str,
                  resolve_component: Callable[[ComponentRef], object] = reference_component,
-                 codecs: Mapping[tuple[str, str], CheckpointCodec] | None = None):
+                 codecs: Mapping[tuple[str, str], CheckpointCodec] | None = None,
+                 registry: Registry | None = None):
         if not isinstance(store, ArtifactStore) or not is_digest(code_sha256) or not callable(resolve_component):
             raise ValueError("Explicit artifact store, code SHA-256 and trusted resolver required")
         self.store = store
         self.code_sha256 = code_sha256
         self.resolve_component = resolve_component
+        self.registry = registry if registry is not None else builtin_registry()
         self.codecs = dict(codecs) if codecs is not None else {
             ("finthesis/historical-mean", "0.1.0"): HistoricalMeanCodec(),
+            ("finthesis/chronos2-lora", "0.1.0"): Chronos2LoRACodec(),
         }
 
     def handlers(self) -> dict[str, Callable]:
@@ -230,7 +239,18 @@ class ForecastHandlers:
             for key, value in ref.parameters.items():
                 if not hasattr(plugin, key) or canonical_json(getattr(plugin, key)) != canonical_json(value):
                     raise ValueError(f"Trusted feature parameter differs: {key}")
-        rows = materialize_origins(bound, plugins)
+        spec = _leaf(context.plan, stage.scope)
+        ref = spec.plan.model
+        descriptor = self.registry.lookup(ref.id, family="model", version=ref.version)
+        sequence = "sequence-context" in descriptor.manifest.capabilities
+        if sequence:
+            context.plan.verify_registry(self.registry)
+            if ref.parameters.get("price_field", "close") != bound.task.price_field:
+                raise ValueError("Sequence model price field differs from task target")
+            if bound.policy.standardize_fields:
+                raise ValueError("Sequence return model cannot standardize raw price input")
+        rows = (materialize_sequence_origins(bound, plugins) if sequence and isinstance(spec.plan, InferPlan)
+                else materialize_origins(bound, plugins))
         return self._output(stage.outputs[0].kind, {"binding_digest": inputs["dataset"].digest, "contexts": plain(rows)})
 
     def labels(self, stage: Stage, inputs, context: StageContext):
@@ -286,6 +306,8 @@ class ForecastHandlers:
         checkpoint_ref = inputs.get("checkpoint")
         checkpoint = _restore_record(self._read(checkpoint_ref)) if checkpoint_ref is not None else None
         codec = self.codecs.get((model_ref.id, model_ref.version))
+        if checkpoint is not None and "sequence-context" in model.manifest.capabilities and checkpoint.transform_state is not None:
+            raise ValueError("Sequence checkpoint cannot restore a raw-price standardization transform")
         contexts = check_inference_request(model, model_ref, bound.task, contexts,
                                            checkpoint=checkpoint, codec=codec, feature_refs=bound.data.features)
         records = []

@@ -44,3 +44,21 @@ class LogReturnTask:
             request, observations, cutoff, lambda origin, future: log(future) - log(origin),
             calendar=calendar, price_field=price_field,
         )
+
+
+QUANTILE_MANIFEST = ComponentManifest(
+    id="finthesis/log-return-quantiles", family="task", version="0.1.0",
+    description="Quantiles of close-to-close log-price return", license="MIT",
+    capabilities=("quantile", "utc_day", "session"),
+)
+
+
+class QuantileLogReturnTask(LogReturnTask):
+    """Same realized log-return labels, but forecasts are quantile distributions."""
+    manifest = QUANTILE_MANIFEST
+
+    METRICS = ("pinball", "coverage")
+
+    def define(self, request: TaskRequest) -> TaskDefinition:
+        validate_request(request, QUANTILE_MANIFEST.id)
+        return TaskDefinition(request, "quantile")
