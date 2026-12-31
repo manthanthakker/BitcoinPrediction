@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **23/40 features complete; 117/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **24/40 features complete; 122/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 10/14 | In progress |
+| M3 — Execution engine | 11/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Durable training/inference F05.2 merged. F05.3 optional Chronos adapter in review with mock-only model checks clearly labeled; independent evaluation next.
+**Current wave:** Optional Chronos F05.3 merged (mock backend smoke only). F05.4 independent evaluation in review; preregistered hypothesis groups next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -372,8 +372,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Same prediction record schema on historical and offline inference; no future data.
 
 #### F05.3 — Chronos adapter and fine-tune example
-**Status:** Review · **Depends on:** F05.2 · **Target:** `components/models/chronos.py, examples/chronos/`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Pinned Apache-2.0 Chronos-2 model/package source and safe local-only LoRA codec; explicit PIT sequence, optional dependencies and budget. Durable synthetic comparison verified real persistence/tree and clearly labeled mocked Chronos zero-shot/LoRA (real weights/backend not installed, real model quality unverified); focused and integration tests plus independent source/API review passed; PR CI pending.
+**Status:** Done · **Depends on:** F05.2 · **Target:** `components/models/chronos.py, examples/chronos/`
+**Owner:** Agent 1 · **PR/commit:** [#61](https://github.com/manthanthakker/BitcoinPrediction/pull/61) (merged e5e3311) · **Test evidence:** Pinned Apache-2.0 Chronos-2 model/package source and safe local-only LoRA codec; explicit PIT sequence, optional dependencies and budget. Durable synthetic comparison verified real persistence/tree and clearly labeled mocked Chronos zero-shot/LoRA (real weights/backend not installed, real model quality unverified); focused and integration tests plus independent source/API review passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52909706373).
 
 - [x] F05.3.T01 — Verify model/revision licensing and optional dependency installation path.
 - [x] F05.3.T02 — Wrap pinned zero-shot inference with declared quantiles and horizon units.
@@ -384,14 +384,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Small reproducible example; paid/GPU runs not obligatory for CI; explicit failure if unavailable.
 
 #### F05.4 — Independent evaluation
-**Status:** Not started · **Depends on:** F05.2,F01.7,F04.4 · **Target:** `engine/evaluation/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F05.2,F01.7,F04.4 · **Target:** `engine/evaluation/`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Frozen evaluation policy and exact settled labels, point/probability/quantile metrics (approximate CRPS explicitly), paired origin-cluster bootstrap with matched cohort and failure counts; independently verify canonical reports/CI and resource provenance on persistence; constant-effect percentile regression passed; independent review and integration tests passed; PR CI pending.
 
-- [ ] F05.4.T01 — Join prediction records to matured target labels and matched origin/horizon cohort.
-- [ ] F05.4.T02 — Compute task-appropriate MAE bps, Brier, CRPS/pinball and coverage.
-- [ ] F05.4.T03 — Report paired deltas, sample count and uncertainty under frozen metric policy.
-- [ ] F05.4.T04 — Record latency/resource cost, failed fits and missing predictions.
-- [ ] F05.4.T05 — Verify no label access prior to settlement, cohort mismatch and negative results retained.
+- [x] F05.4.T01 — Join prediction records to matured target labels and matched origin/horizon cohort.
+- [x] F05.4.T02 — Compute task-appropriate MAE bps, Brier, CRPS/pinball and coverage.
+- [x] F05.4.T03 — Report paired deltas, sample count and uncertainty under frozen metric policy.
+- [x] F05.4.T04 — Record latency/resource cost, failed fits and missing predictions.
+- [x] F05.4.T05 — Verify no label access prior to settlement, cohort mismatch and negative results retained.
 
 **Acceptance:** Report uncertainty, sample sizes, missing forecasts, negative results and comparable baselines.
 

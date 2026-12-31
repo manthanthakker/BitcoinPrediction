@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import datetime,timedelta,timezone
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -14,7 +15,7 @@ from finthesis.core.research_spec import (
 )
 from finthesis.engine.artifacts.records import (
     CohortRecord,DatasetBindingEvidence,DatasetProvenance,EquityEvidence,EquityRecord,
-    LabelEvidence,LabelRecord,MetricEvidence,MetricRecord,PredictionEvidence,PredictionRecord,TaskIdentity,
+    LabelEvidence,LabelRecord,MetricEvidence,MetricRecord,PredictionEvidence,PredictionRecord,TaskIdentity,canonical,
 )
 from finthesis.engine.artifacts.store import ArtifactStore
 from finthesis.engine.backtest.accounting import AccountingConfig
@@ -62,7 +63,7 @@ class ComparisonTests(unittest.TestCase):
         self.registry=builtin_registry()
 
     def forecast(self,*,failure=False,metric_value=.9,seed=42,task=TASK,
-                 records=None,actual=.01,handler_fail=False):
+                 records=None,actual=.01,handler_fail=False,policy=None):
         records=forecast_rows(failure) if records is None else records
         pred=self.store.put("predictions",PredictionEvidence(task,"finthesis/persistence",VERSION,records))
         labels=self.store.put("settled_labels",LabelEvidence(task,END,(
@@ -77,7 +78,8 @@ class ComparisonTests(unittest.TestCase):
         metric=self.store.put("metrics",MetricEvidence("forecast",cohort,
             (MetricRecord("mae",metric_value,"log return","lower",len(scores),
                           evaluator_id=ERRORS.id,evaluator_version=VERSION),),
-            (pred,labels),CALENDAR,task))
+            (pred,labels),CALENDAR,task,policy_sha256=sha256(canonical(policy)).hexdigest() if policy else None,
+            policy=policy))
         plan_task=TaskPlan(ComponentRef("task",task.id,task.version,task.parameters),
                            task.horizon,task.horizon_unit,task.price_field)
         plan=compile_plan(spec(EvaluatePlan((ERRORS,),"forecast","pred","labels",plan_task),seed),self.registry)
@@ -111,6 +113,19 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn("Saved values only",svg)
         self.assertEqual(render_svg(report),svg)
         self.assertEqual(report.to_dict()["deltas"][0]["baseline_value"],.9)
+
+    def test_frozen_policy_identity_gates_saved_delta(self):
+        policy={"as_of":END,"threshold":.5}
+        baseline=self.forecast(seed=1,policy=policy)
+        same=self.forecast(seed=2,policy=policy)
+        self.assertIsNotNone(compare_runs(self.store,baseline,(same,)).deltas[0].delta)
+        other=self.forecast(seed=3,policy={"as_of":END,"threshold":.7})
+        with self.assertRaisesRegex(IncompatibleRuns,"Frozen metric policies differ"):
+            compare_runs(self.store,baseline,(other,))
+        unknown=self.forecast(seed=4)
+        report=compare_runs(self.store,baseline,(unknown,))
+        self.assertIsNone(report.deltas[0].delta)
+        self.assertTrue(any("policy identity unavailable" in warning for warning in report.warnings))
 
     def test_failed_and_pending_rows_preserved_no_delta_for_unmatched_scored_keys(self):
         baseline=self.forecast(seed=1)

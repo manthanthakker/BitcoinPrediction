@@ -357,8 +357,17 @@ class MetricEvidence:
     calendar: str
     task: TaskIdentity | None=None
     currency: str | None=None
+    policy_sha256: str | None=None
+    policy: Mapping[str,object] | None=None
 
     def __post_init__(self):
+        if (self.policy_sha256 is None)!=(self.policy is None):
+            raise ValueError("Metric policy and exact digest must be supplied together")
+        if self.policy is not None:
+            if (not isinstance(self.policy,Mapping) or not digest(self.policy_sha256)
+                    or sha256(canonical(self.policy)).hexdigest()!=self.policy_sha256):
+                raise ValueError("Metric policy digest mismatch")
+            object.__setattr__(self,"policy",_freeze(self.policy))
         text(self.calendar,"calendar")
         cohort=_records(self.cohort,CohortRecord)
         metrics=_records(self.metrics,MetricRecord,key=lambda r:r.name)
