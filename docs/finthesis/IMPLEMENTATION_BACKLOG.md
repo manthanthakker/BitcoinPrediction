@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **9/40 features complete; 48/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **10/40 features complete; 53/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
-| M2 — Core contracts | 0/4 | In progress |
+| M2 — Core contracts | 1/4 | In progress |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** G0 and seven essential M1 components merged with green CI; two optional M1 expansions remain. F02.1 registry in review; F02.2–F02.4 prepared in isolated branches. No private research or data published.
+**Current wave:** M1 essential components and F02.1 registry merged. F02.2 research specifications in review; composition and conformance next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -185,8 +185,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E2 · Research specification and plugin discovery
 
 #### F02.1 — Manifest & registry
-**Status:** Review · **Depends on:** F01.1 · **Target:** `core/registry.py, core/schemas.py`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Registry and core contract tests, catalog integration for all 20 built-ins and independent SemVer review passed; pinned M1/M2 preview full suite 83/83 passed; PR CI pending.
+**Status:** Done · **Depends on:** F01.1 · **Target:** `core/registry.py, core/schemas.py`
+**Owner:** Agent 2 · **PR/commit:** [#47](https://github.com/manthanthakker/BitcoinPrediction/pull/47) (merged 71bc70d) · **Test evidence:** Registry and core contract tests, catalog integration for all 20 built-ins and independent SemVer review passed; pinned M1/M2 preview full suite 83/83 passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52904005438).
 
 - [x] F02.1.T01 — Define namespaced manifest ID, version, kind, capabilities and parameter schema.
 - [x] F02.1.T02 — Add built-in catalog registration and lookup by kind/ID/version.
@@ -197,14 +197,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Duplicate/incompatible plugins rejected; discovery requires no execution of arbitrary code.
 
 #### F02.2 — Typed ResearchSpec
-**Status:** Not started · **Depends on:** F01.1 · **Target:** `core/research_spec.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1 · **Target:** `core/research_spec.py`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Canonical research spec tests, exact SemVer and numeric fingerprint regression plus catalog integration passed; independent review approved; PR CI pending.
 
-- [ ] F02.2.T01 — Define common versioned JSON-serializable envelope, as-of/timezone/seed/budget.
-- [ ] F02.2.T02 — Create discriminator-specific backtest/train/infer/evaluate/benchmark/hypothesis fields.
-- [ ] F02.2.T03 — Reject incompatible combinations, unknown required fields and unsafe defaults.
-- [ ] F02.2.T04 — Implement canonical serialization and stable fingerprint excluding volatile metadata.
-- [ ] F02.2.T05 — Round-trip example specs and compare deterministic hashes.
+- [x] F02.2.T01 — Define common versioned JSON-serializable envelope, as-of/timezone/seed/budget.
+- [x] F02.2.T02 — Create discriminator-specific backtest/train/infer/evaluate/benchmark/hypothesis fields.
+- [x] F02.2.T03 — Reject incompatible combinations, unknown required fields and unsafe defaults.
+- [x] F02.2.T04 — Implement canonical serialization and stable fingerprint excluding volatile metadata.
+- [x] F02.2.T05 — Round-trip example specs and compare deterministic hashes.
 
 **Acceptance:** Invalid combinations and time ranges fail; identical specs serialize/hash consistently.
 
