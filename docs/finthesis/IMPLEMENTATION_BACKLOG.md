@@ -8,12 +8,12 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **3/40 features complete; 18/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **4/40 features complete; 23/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 1/9 | In progress |
+| M1 — Component ecosystem | 2/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
@@ -82,8 +82,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Core has no vendor/LLM dependency; each component family imports only public contracts.
 
 #### F01.2 — Dataset providers
-**Status:** Review · **Depends on:** F01.1 · **Target:** `components/datasets/`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Six pinned dataset/contract test groups passed; independent cross-review approved after missing/unavailable matured bar parity regression. Optional Parquet backend not installed; mocked decoder and missing dependency tested. PR CI pending.
+**Status:** Done · **Depends on:** F01.1 · **Target:** `components/datasets/`
+**Owner:** Agent 2 · **PR/commit:** [#41](https://github.com/manthanthakker/BitcoinPrediction/pull/41) (merged 29b1f3a) · **Test evidence:** Six pinned dataset/contract test groups passed; independent cross-review approved after missing/unavailable matured bar parity regression. Optional Parquet backend not installed; mocked decoder and missing dependency tested. GitHub CI [passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52901409781).
 
 - [x] F01.2.T01 — Implement synthetic fixture provider and CSV/Parquet ingestion adapter.
 - [x] F01.2.T02 — Add existing BTC loader compatibility wrapper.
@@ -94,14 +94,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Missing/invalid data rejected; point-in-time snapshot deterministic; calendar fixtures pass.
 
 #### F01.3 — Technical features
-**Status:** In progress · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** 28 focused stdlib indicator/core cases plus 7 integrated pinned groups passed; independent cross-review approved; PR CI pending.
 
-- [ ] F01.3.T01 — Implement lagged returns and rolling SMA/EMA with exact window semantics.
-- [ ] F01.3.T02 — Implement MACD/RSI/volume features using available rows only.
-- [ ] F01.3.T03 — Define warm-up, missing/invalid input and finite output behavior.
-- [ ] F01.3.T04 — Declare manifest params, input/output and availability per feature.
-- [ ] F01.3.T05 — Compare golden vectors and assert injected future rows cannot alter past features.
+- [x] F01.3.T01 — Implement lagged returns and rolling SMA/EMA with exact window semantics.
+- [x] F01.3.T02 — Implement MACD/RSI/volume features using available rows only.
+- [x] F01.3.T03 — Define warm-up, missing/invalid input and finite output behavior.
+- [x] F01.3.T04 — Declare manifest params, input/output and availability per feature.
+- [x] F01.3.T05 — Compare golden vectors and assert injected future rows cannot alter past features.
 
 **Acceptance:** Feature output matches hand-calculated fixtures; future data injection test fails safely.
 
