@@ -1,300 +1,253 @@
-# BitcoinPrediction
+# Finthesis
 
-> **Finthesis development:** This repository is evolving into an agent-native financial research framework. See the [product design and charter](docs/finthesis/ONE_PAGER.md) and [implementation backlog & milestones](docs/finthesis/IMPLEMENTATION_BACKLOG.md). The additive component skeleton is under `src/finthesis/`; existing `btc_forecast` entry points remain supported. Planned features are not yet available unless marked complete in the tracker.
+<p align="center">
+  <img src="docs/finthesis/readme-hero.svg" alt="Finthesis: one research engine linking pluggable data, features, models, strategies and evaluators to reproducible evidence" width="100%">
+</p>
 
-The [synthetic-only benchmark catalog](docs/finthesis/benchmark_catalog.json) provides reproducible offline reference results, matched cohorts and limitations, not evidence of market performance. Regenerate with `PYTHONPATH=src python -m examples.benchmark_catalog.run`. The [release gate](docs/finthesis/release_gate.json) records a material naming collision: Finthesis is a working identifier, not a cleared brand. No formal release or rename is implied. Run the targeted tracked-file preflight with `python -m examples.benchmark_catalog.audit`; it is not an exhaustive security or rights review. See [contributor guidance](CONTRIBUTING.md).
+**An agent-native GenAI framework for financial research. Bring your own agents, data, models, strategies and evaluators to discover, experiment, validate and uncover opportunities for better risk-adjusted returns.**
 
-Offline-first Bitcoin forecasting research. No live trading, broker connection, or financial advice. Historical notebooks and scripts remain for reference: their known leakage, horizon and scaling issues make their old results unsuitable for comparison.
+[![MIT licensed](https://img.shields.io/badge/License-MIT-3065a5.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](pyproject.toml)
+[![Offline package CI](https://github.com/manthanthakker/Finthesis/actions/workflows/finthesis-package-ci.yml/badge.svg)](https://github.com/manthanthakker/Finthesis/actions/workflows/finthesis-package-ci.yml)
+[![Research CI](https://github.com/manthanthakker/Finthesis/actions/workflows/research-ci.yml/badge.svg)](https://github.com/manthanthakker/Finthesis/actions/workflows/research-ci.yml)
 
-## Environment
+Run a backtest, train a model, test a hypothesis or build one research component without building the rest of the stack. Researching better risk-adjusted returns is an objective, not a claim of achieved financial performance.
 
-Python 3.12 on Linux (CPU TensorFlow). Create an isolated environment:
+[Quickstart](#quickstart) · [Architecture](#architecture) · [Component ecosystem](#component-ecosystem) · [Bring your own agent](#bring-your-own-agent) · [Research evidence](#research-evidence) · [Contribute](#contribute)
 
-```sh
-python3.12 -m venv .venv
+> **Development status:** Finthesis is an open-source research framework in development, not a formally released package. Trademark and package-name clearance remain subject to [pre-release naming review](docs/finthesis/release_gate.json). The examples below use synthetic fixtures unless expressly stated otherwise. Nothing here places trades, connects to a broker, or demonstrates market profitability.
+
+## Quickstart
+
+**Run the framework in minutes, locally, with no third-party runtime packages, API keys, market data downloads or GPU.** Python 3.11+ is required. Commands assume a POSIX shell and the repository root.
+
+```bash
+git clone https://github.com/manthanthakker/Finthesis.git
+cd Finthesis
+
+export PYTHONPATH=src
+DEMO_DIR="$(mktemp -d)"
+
+# Backtest: replay signals, simulated fills, portfolio accounting and metrics
+python -S -m finthesis.quickstart backtest --output-dir "$DEMO_DIR/backtest"
+
+# Forecast: fit historical mean, restore checkpoint, predict and evaluate
+python -S -m finthesis.quickstart forecast --output-dir "$DEMO_DIR/forecast"
+
+# Render a read-only local dashboard, then open dashboard.html in your browser
+python -S -m finthesis.experiences.dashboard \
+  --workspace "$DEMO_DIR/backtest" --format html > "$DEMO_DIR/dashboard.html"
+echo "$DEMO_DIR/dashboard.html"
+```
+
+Each example emits a JSON summary and stores immutable evidence in its local workspace.
+
+| Reference workflow | Output | Evidence |
+| --- | --- | --- |
+| Backtest | Replay, simulated fills, costs, metrics | 7 synthetic valuation periods |
+| Forecast | Fit, checkpoint restoration, inference, evaluation | 3 held-out synthetic origins |
+| Dashboard | Local HTML view with catalog, run trace and saved metrics | Read-only, no external service |
+
+![Reformatted real local diagnostics output: 25 registered descriptors, one verified terminal run, seven synthetic valuation periods and four immutable artifact references](docs/finthesis/readme-dashboard-synthetic.svg)
+
+*Actual local read-only dashboard JSON, reformatted as a compact visual. No market data, keys, or private runs. Conformance remains untested until operator-supplied checks are added.*
+
+Want to explore the full 150-session SMA comparison? Run:
+
+```bash
+python -S -m examples.qqq_sma.run --output-dir "$DEMO_DIR/qqq"
+```
+
+![Actual synthetic quickstart output: net equity and drawdown of 150-session SMA, buy and hold, and cash on a fictional QQQ-like fixture](docs/finthesis/readme-qqq-synthetic.svg)
+
+*Chart generated by the repository's QQQ reference workflow. All prices are synthetic. It is not a ten-year historical QQQ backtest or a recommendation to buy or sell.*
+
+### Choose your entry point
+
+| You want to… | Start here | What you can do |
+| --- | --- | --- |
+| Ask an existing AI agent a research question | [Agent / MCP](#bring-your-own-agent) | Discover capabilities and invoke operator-approved offline research |
+| Automate experiments in scripts | [CLI](examples/cli/README.md) | Catalog, validate, plan, run, inspect and compare |
+| Build research in Python | [SDK](src/finthesis/sdk/__init__.py) | Compose typed specs, bind data, submit and retrieve evidence |
+| Work in a notebook | [Research notebooks](examples/notebooks/README.md) | Use custom data/model, train, infer, preregister and compare |
+| Innovate on a single component | [Contributor templates](templates/finthesis_plugin) | Add a dataset, feature, task, model, strategy or evaluator |
+| Inspect results visually | [Read-only dashboard](src/finthesis/experiences/dashboard) | Catalog, runs, metrics and diagnostic evidence |
+
+### Explore the CLI
+
+The CLI is a thin interface over the same SDK and artifact store, not a second research engine. In the same shell:
+
+```bash
+python -S -m finthesis.experiences.cli --workspace "$DEMO_DIR/cli" catalog --family model
+
+# Prepare an immutable synthetic dataset binding and experiment specification
+python -S -m finthesis.experiences.cli --workspace "$DEMO_DIR/cli" prepare-demo > "$DEMO_DIR/demo.json"
+
+# Validate without fitting; compile a research plan; then explicitly execute
+python -S -m finthesis.experiences.cli --workspace "$DEMO_DIR/cli" validate "$DEMO_DIR/demo.json"
+python -S -m finthesis.experiences.cli --workspace "$DEMO_DIR/cli" plan "$DEMO_DIR/demo.json"
+python -S -m finthesis.experiences.cli --workspace "$DEMO_DIR/cli" run "$DEMO_DIR/demo.json"
+```
+
+The demo runs the zero-return Persistence model on frozen synthetic data. It does not fit a model or download inputs. See [CLI usage](examples/cli/README.md) for exact configs, comparison and artifact references.
+
+### Use the Python SDK
+
+Discover versioned model descriptors directly, without loading heavy model backends:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from finthesis.sdk import ResearchClient
+from finthesis.experiences.common import implementation_sha256
+
+with TemporaryDirectory() as directory:
+    client = ResearchClient.local(
+        Path(directory), code_sha256=implementation_sha256()
+    )
+    for component in client.discover("model"):
+        print(component["id"], component["version"])
+```
+
+For complete runnable examples of extending models and composing research plans, start with the [custom data + model notebook](examples/notebooks/01_custom_data_model.ipynb) or [training and inference example](examples/train_infer/run.py).
+
+Optional local package installation (uses the pinned build tools in [pyproject.toml](pyproject.toml); package dependencies are not fetched during the source quickstart):
+
+```bash
+python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip check
-python -m unittest discover -v
+python -m pip install .
+finthesis --workspace "$DEMO_DIR/local" catalog
 ```
 
-The direct dependency versions are pinned; tests use synthetic daily data and do not call Yahoo Finance. CI runs the offline suite. Seeds and single-thread deterministic TensorFlow settings are applied in training; bit-for-bit equality across platforms is not guaranteed.
+This installs from your checkout, not a published Finthesis package. Use an already prepared local build environment if installation must remain offline.
 
-## Validate and backtest
+## Architecture
 
-```sh
-python -m btc_forecast ingest --start 2022-01-01 --end 2023-01-01 --cache .cache/btc.csv
-python -m btc_forecast validate --cache .cache/btc.csv
-python -m btc_forecast backtest --cache .cache/btc.csv --out artifacts/run --max-origins 10
+![Finthesis architecture: user experiences above core contracts, execution engine, open component ecosystem and shared evidence](docs/finthesis/agent-native-architecture.png)
+
+The central design principle is **contribute once, use the same research engine everywhere**. The engine is independent of any particular agent, user interface or hosted LLM. A typed research specification and immutable artifacts form the shared contract.
+
+```mermaid
+flowchart LR
+    Q["Question or hypothesis"] --> S["Versioned research spec"]
+    S --> V["Validate + plan"]
+    V --> R["Bind inputs + execute"]
+    R --> E["Evaluate matched evidence"]
+    E --> A["Artifacts + report"]
 ```
 
-Use a previously cached CSV for an entirely offline run. The end date is exclusive; incomplete current UTC day is excluded. CSV stores UTC daily OHLCV. Missing, duplicate and invalid bars are rejected rather than imputed. The data provider may be unavailable or return incomplete data.
+Examples:
 
-The maintained pipeline fits all selected models only on bars known at the forecast origin. It evaluates the next UTC day's close on shared dates using expanding windows, USD MAE/RMSE and directional accuracy (ties are their own class). Persistence and moving-average baselines provide a sanity check. RF predicts a return, ARIMA uses log prices, and LSTM uses chronological sequences and train-only normalization. Deep-model refitting is slow; select lighter models with `--models persistence moving_average random_forest arima` for an exploratory run. No results imply profitability.
+- **Strategy question:** “Compare a 150-session moving average with buy-and-hold.” Define explicit signal and execution rules; run a replay without training; evaluate fees, slippage, drawdown and returns on the same sessions.
+- **Model question:** “Does this feature improve my forecasting model?” Freeze the hypothesis, chronological splits, cohort and baselines, train with settled labels, infer, evaluate, and retain negative results as well as positive ones.
+- **Agent question:** “Can I rerun an approved experiment?” Use MCP to discover components, validate research specs and submit the frozen plan only within operator-selected permissions.
 
-Artifacts: `predictions.csv` (one row per model and target date), `metrics.csv` (same dates for each model). Model version labels identify algorithm revisions. 
+| Layer | Responsibility | Source |
+| --- | --- | --- |
+| Experiences | CLI, MCP, read-only dashboard and notebooks | [experiences](src/finthesis/experiences), [examples](examples) |
+| Core contracts | Research specs, component descriptors, registry, validation and contracts | [core](src/finthesis/core) |
+| Execution engine | Planning, backtest, train, infer, evaluation, comparison and artifacts | [engine](src/finthesis/engine) |
+| Component ecosystem | Pluggable research capabilities and reference implementations | [components](src/finthesis/components) |
+| Programmatic entry | A shared local client over the runtime | [sdk](src/finthesis/sdk) |
 
-## Local read-only API
+See the [product design and charter](docs/finthesis/ONE_PAGER.md) and [implementation milestones](docs/finthesis/IMPLEMENTATION_BACKLOG.md) for intended capabilities, implementation status, and review gates.
 
-Run a new backtest after changing model versions/options. The latest forecast has
-a UTC origin bar label, next-day target, generation timestamp, USD estimate and
-algorithm/configuration version. Run the forecast command with matching model
-options and the same cache:
+## Component ecosystem
 
-```sh
-python -m btc_forecast forecast --cache .cache/btc.csv --out artifacts/run
-BTC_ARTIFACT_DIR=artifacts/run uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
-curl http://127.0.0.1:8000/forecast/persistence
+Start by discovering the actual registered descriptors; not every model or dataset needs to be bundled with the base package.
+
+| Family | Registered reference capabilities | Contribute |
+| --- | --- | --- |
+| Datasets | Synthetic bars, local bars | [dataset scaffold](templates/finthesis_plugin/dataset.py) |
+| Features | SMA, EMA, lagged returns, RSI, MACD, volume SMA | [feature scaffold](templates/finthesis_plugin/feature.py) |
+| Tasks | Log return, direction probability, return quantiles | [task scaffold](templates/finthesis_plugin/task.py) |
+| Models | Persistence, HistoricalMean, Random Forest; optional Chronos-Bolt, Chronos-2 zero-shot and LoRA adapters | [model scaffold](templates/finthesis_plugin/model.py) |
+| Strategies | Buy-and-hold, cash, SMA long/cash | [strategy scaffold](templates/finthesis_plugin/strategy.py) |
+| Evaluators | Return errors, direction scores, quantile scores, portfolio scores | [evaluator scaffold](templates/finthesis_plugin/evaluator.py) |
+
+Models, data providers and some runtime capabilities have explicit compatibility requirements and optional dependencies. Catalog discovery is metadata-only; it does not install or load models, fetch data, or execute unreviewed plugins. Heavyweight model adapters have separate setup and backend tests; the synthetic catalog does not measure actual Chronos/LLM accuracy. See [Chronos-Bolt example](examples/chronos_bolt/README.md) and [Chronos-2 reference workflow](examples/chronos/run.py).
+
+## Bring your own agent
+
+Finthesis does not require us to host an LLM. Bring your own MCP-compatible agent, API or local model. Your agent can use the same research engine as Python users and developers; it doesn't need its own financial data or execution stack.
+
+Install the optional MCP dependency in a separate local environment:
+
+```bash
+python -m venv .venv-mcp
+source .venv-mcp/bin/activate
+python -m pip install 'mcp==1.30.0'
+
+# Review synthetic assumptions, then run the deterministic reference MCP client
+PYTHONPATH=src python -m examples.agent_workflow.run \
+  --output-dir "$DEMO_DIR/agent" --accept-synthetic
 ```
 
-An empirical 90% absolute-error band uses only settled same-version walk-forward
-residuals (minimum 20). Insufficient history yields null bounds. This is not a
-guaranteed confidence interval; Bitcoin regimes change. The API serves a cached
-artifact and reports the forecast's timestamp rather than implying real-time data.
-No training occurs during HTTP requests. Do not expose publicly without authentication,
-rate limits and a production review.
+The reference client is deterministic, not an LLM. It demonstrates the actual MCP stdio transport and operator-approved QQQ-like synthetic benchmark. To connect **your own** local agent, configure its stdio MCP server to use absolute paths to your checkout and environment (configuration property names depend on your agent):
 
-## Dashboard
-
-After running backtest and forecast, open http://127.0.0.1:8000/ in your browser.
-The local dashboard shows actual vs predicted USD prices, absolute-error history,
-the common-date leaderboard and the latest forecast's empirical uncertainty band.
-Use the model links to switch views. It uses local HTML/SVG only.
-
-## Paper-only simulation
-
-```sh
-python -m btc_forecast paper --out artifacts/run --model random_forest --starting-cash 10000 --fee-bps 10 --slippage-bps 5
+```json
+{
+  "mcpServers": {
+    "financial-research-local": {
+      "command": "/absolute/path/to/Finthesis/.venv-mcp/bin/python",
+      "args": [
+        "-m", "finthesis.experiences.mcp",
+        "--root", "/absolute/path/to/local-workspace",
+        "--synthetic-demo", "--enable-submit"
+      ],
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/Finthesis/src"
+      }
+    }
+  }
+}
 ```
 
-This offline illustration selects cash or a hypothetical unlevered long position
-based on the forecast known at origin close. It enters at the next UTC day's
-open and exits at close; both sides include configurable fee and slippage.
-The benchmark enters at the first open, holds through the last close and
-uses the same per-side costs. Both require consecutive target dates. Outputs
-include daily equity curves, returns, transaction count and daily drawdown.
-These are simulated fills with simplified costs; actual spreads, taxes,
-liquidity and intraday risks are omitted. No broker, credentials, orders or
-live trading are implemented.
+This configuration permits *only* the prepared tiny synthetic demo. Omit `--synthetic-demo` and `--enable-submit` for discovery-only use. For other local runs, an operator must explicitly review a config and frozen input artifacts before enabling submission. Agent callers cannot choose arbitrary execution, sources or private filesystem paths. See the [MCP module](src/finthesis/experiences/mcp/__main__.py) for the supported approval settings. Do not expose untrusted plugins or restricted data: these interfaces are not OS-level sandboxes.
 
-## Causal multi-horizon technical features
+## Research evidence
 
-`btc_forecast.technical.feature_frame` calculates 1/3/7/14/30-day lagged log returns,
-moving-average ratios, trailing volatility, volume changes, RSI, MACD, ATR and
-range/body ratios from completed UTC daily bars. Warm-up rows are dropped, never
-backfilled. `make_research_dataset(bars, horizon=1|7)` returns separate feature and
-label tables, explicit origin and target dates, target close/log return/direction,
-next-open price, and realized horizon volatility. Seven-day targets overlap:
-purge by target date when splitting training, tuning, calibration and holdouts.
-The original one-day CLI is unchanged.
+Research is about testing hypotheses, not manufacturing winners. The framework keeps timestamped data availability separate from observation time, uses independently settled labels, separates fit and inference, matches evaluation cohorts and stores versioned evidence. The reference workflows make fees and slippage explicit, do not use future observations, and retain failures rather than fabricate forecasts.
 
-## XGBoost 1- and 7-day research forecasts
+| Reproducible reference | Frozen synthetic evidence | What it verifies |
+| --- | --- | --- |
+| QQQ-like SMA vs buy-and-hold/cash | 16 valuation periods, 149 warm-up sessions | Shared roster, costs, accounting, terminal-fill boundary |
+| One-day log-return forecasting | 3 held-out origins, Persistence vs HistoricalMean | Train-only fit, checkpoint restore, matched evaluator |
+| Simulated contributor pilot | 7 periods, author SDK vs reviewer MCP with matching metrics artifact | Trusted new feature integration and isolated reproducibility |
 
-```sh
-python -m btc_forecast.research forecast --cache .cache/btc.csv --out artifacts/run --models xgboost --horizons 1 7
-BTC_ARTIFACT_DIR=artifacts/run uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
+See the [versioned benchmark cards](docs/finthesis/benchmark_catalog.json) for exact source and evidence digests, baseline values, limitations and unestimated uncertainty. The pilot is simulated, not an independently recruited external contribution. These tiny synthetic cohorts cannot establish predictive quality, statistical significance or market superiority.
+
+```bash
+# Regenerate cards from the actual offline workflows; reads the recorded pilot report
+PYTHONPATH=src python -S -m examples.benchmark_catalog.run
+
+# Check frozen reference (exact hashes depend on the reference Python version)
+PYTHONPATH=src python -S -m examples.benchmark_catalog.run --check
+
+# Tracked-source preflight; requires a real Git checkout, not an archive
+python -m examples.benchmark_catalog.audit
 ```
 
-Open `/research` for the model table or `/research/forecasts` for JSON. The
-original API/dashboard are unchanged. XGBoost regression estimates log returns
-and converts them to USD; classification estimates positive-return probability.
-Small complexity grids tune on an earlier chronological validation phase.
-A separate later historical calibration phase fits Platt scaling (if both
-classes are present) and a nominal empirical 90% absolute-log-error interval.
-No fitted label crosses a split boundary, and no label after the forecast
-origin is available. Probability calibration and interval coverage are not
-guaranteed out of sample; model outputs are not trading recommendations.
+Actual market research requires separately authorized, point-in-time data and auditable rights to use it; a date label alone is not publication time. Never commit third-party datasets, unlicensed weights, credentials or private experiments. No backtest is proof of future results. Read [release-readiness gates](docs/finthesis/release_gate.json) for remaining security, rights, naming and approval checks.
 
-## LightGBM and model explanations
+## Contribute
 
-Use `--models xgboost lightgbm --horizons 1 7` in the research CLI to compare
-models on identical features/origins. LightGBM uses the same purged historical
-train/tune/calibration partitions and small complexity grid. Its artifact
-contains relative gain importance and a local TreeSHAP decomposition of the
-regressor's predicted log return. The top eight contributions are shown on the
-dashboard; they explain model output, not market causality. Correlated features
-can shift attribution between indicators. Classification probabilities are
-calibrated separately rather than inferred from a price estimate.
+**Innovate in one module, not the whole ecosystem.**
 
-## GARCH volatility and risk ranges
+1. Choose a [component scaffold](templates/finthesis_plugin) and define its contract, version, parameters and rights.
+2. Supply a tiny synthetic fixture and a focused offline unit/contract test; include negative cases and point-in-time guards.
+3. Register the descriptor with a trusted runtime and demonstrate end-to-end compatibility. Metadata alone does not grant execution permission.
+4. Open a narrowly scoped feature PR with reproducible evidence and limitations. Core/engine changes use stricter review.
 
-Add `garch` to the research model list for 1- and 7-day GARCH(1,1)
-forecasts on daily percent log returns. Parameters use only data through the
-fit cutoff; subsequent origin forecasts filter only known history with the
-fixed parameters. Summed conditional daily variances yield horizon log-return
-volatility. A zero-mean normal scenario produces a nominal 90% USD risk range
-around persistence. This is not a direction classifier, so up probability is
-unavailable. Heavy tails, nonstationarity, and convergence failures may
-invalidate these assumptions. `risk_metrics` evaluates realized-volatility
-MAE/RMSE and empirical interval coverage. Failed fits stop rather than silently
-return fabricated forecasts.
-
-## Optional local Amazon Chronos-Bolt (CPU only)
-
-```sh
-python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements-chronos.txt
-python -m btc_forecast.research prepare-chronos
-python -m btc_forecast.research forecast --cache .cache/btc.csv --out artifacts/run --models chronos --horizons 1 7
+```bash
+PYTHONPATH=src python -S -m unittest -v templates.finthesis_plugin.test_contract
 ```
 
-Uses Amazon's 9M-parameter `amazon/chronos-bolt-tiny` immutable revision
-`f6ff2d2ba9168d498c015bc8dd07e3b395b31b3f`, verified via model-revision API
-to have existed November 28, 2024 ([model card](https://huggingface.co/amazon/chronos-bolt-tiny/tree/f6ff2d2ba9168d498c015bc8dd07e3b395b31b3f)).
-No exact training-data cutoff or BTC-specific exclusion is established by the
-public model card. Pre-revision dates may overlap pretraining; post-revision
-dates are temporally preferable for holdout comparison but corpus exclusion is
-not proven. No training on the evaluated data; the wrapper passes only up to 512
-completed closes through each origin. Q10/median/Q90 use trained quantiles, a
-nominal 80% interval (not directly comparable to 90% bands without labeling).
-No calibrated up probability is claimed. Local runtime and model-load seconds
-are recorded, with no cloud inference charges or credentials. The explicit
-preparation command fetches public safetensor weights; regular forecasts use
-cached files only and fail cleanly if absent. CI tests a mock backend offline;
-real-checkpoint smoke tests are separate.
+[Contributor guide](CONTRIBUTING.md) · [Simulated contributor reproduction](examples/contributor_pilot/reproduction_report.json) · [Backlog and milestones](docs/finthesis/IMPLEMENTATION_BACKLOG.md)
 
-## Reproducible latest-12-month historical benchmark
+## License and status
 
-```sh
-# Explicitly download completed daily data; never publish raw vendor data.
-python -m btc_forecast ingest --start 2020-01-01 --end 2026-12-29 --cache .cache/btc.csv
-# Requires optional cached Chronos weights only if chronos is selected.
-python -m btc_forecast.research benchmark --cache .cache/btc.csv --out artifacts/run \
-  --source "Yahoo Finance BTC-USD, UTC daily OHLCV" \
-  --models persistence moving_average random_forest lstm arima xgboost lightgbm garch chronos \
-  --horizons 1 7 --holdout-months 12 --fee-bps 10 --slippage-bps 5
-```
+The source code is [MIT licensed](LICENSE). Separate datasets, models, weights and provider services have their own terms. The project is research infrastructure, not a broker, financial adviser, investment recommendation, or a claim of superior returns.
 
-Choose the ingestion end date as today's UTC date when repeating in the future.
-The latest completed 12 months of **target** dates are untouched by fitting,
-complexity selection or probability/interval calibration; all selected models
-share exactly those dates, with origins 1 or 7 days earlier. Historical training,
-tuning and calibration partitions purge labels that would cross the next
-boundary. Models fit once per horizon before the holdout; ARIMA uses a training-only deterministic L-BFGS/Powell optimizer fallback and extends the
-fixed-parameter state, GARCH filters known context, Chronos uses fixed pretrained
-weights, and reference LSTM trains only on the pre-calibration history. At each
-origin, observed holdout bars to that date are available as inputs, but no
-future observation or final-holdout model selection is used.
-
-Outputs: `research_benchmark_predictions.csv`, `research_benchmark_metrics.csv`,
-`research_benchmark_paper.csv`, `research_benchmark_equity.csv` and
-`research_benchmark.json` (SHA-256 of cache, stated provenance, cutoffs,
-probability calibration bins, coverage, model runtime and paper metrics).
-Visit `/research/benchmark/dashboard` or `/research/benchmark` for read-only
-table/JSON. Directional accuracy counts flat predictions as a separate sign;
-classifiers separately expose binary Brier, log loss, accuracy and 10-bin ECE.
-Chronos coverage is explicitly nominal 80% versus other nominal 90% intervals.
-Volatility MAE/RMSE uses realized sum-of-squared log returns; no direction
-probability is fabricated for volatility-only, quantile or point-only models.
-
-Paper evaluation uses a fixed forecast sign signal (no holdout threshold
-optimization), hypothetical next-day open fills, exit at target close,
-non-overlapping 1/7-day positions, no leverage, per-side fees and slippage,
-daily mark-to-market, buy-and-hold over exactly the same paper window,
-annualized daily Sharpe with zero risk-free rate, and daily max drawdown.
-For seven-day positions, trailing incomplete holding windows are omitted.
-There is no live trading, and results omit taxes, liquidity and intraday
-execution risks. This historical research cannot establish future profitability.
-A chosen model failing inference or fit stops the benchmark rather than
-silently dropping rows or fabricating results. The original one-day CLI is
-unmodified; frozen reference configurations differ from its per-origin retraining.
-
-## Optional private external-data cache (no automatic model integration)
-
-List available adapters and review each source's terms before a private research
-download. These commands store provider payloads, validated CSV and manifests
-under the already gitignored `.cache/` directory; **do not commit or publish any
-provider data or derived dataset**. The project's code license does not license
-provider data. Multi-year histories up to 20 years are split into bounded provider
-requests and content-addressed yearly partitions, with a verified combined view.
-
-```sh
-python -m btc_forecast.external_data list
-python -m btc_forecast.external_data sync fred:DGS10 --start 2024-01-02 --end 2024-01-06 --private-research
-python -m btc_forecast.external_data validate fred:DGS10 --start 2024-01-02 --end 2024-01-06
-python -m btc_forecast.external_data sync coinmetrics:btc --start 2024-01-01 --end 2024-01-04 --private-research
-python -m btc_forecast.external_data sync binance:funding --start 2024-01-01 --end 2024-01-04 --private-research
-python -m btc_forecast.external_data sync yahoo:BTC-USD --start 2024-01-01 --end 2024-01-04 --private-research
-```
-
-All date ranges are start-inclusive/end-exclusive, only completed UTC days.
-Extending a contiguous cached range fetches only the uncovered endpoints; an
-identical request verifies raw, yearly shard and combined CSV checksums without
-networking. Version-1 snapshots remain readable; extensions/refresh write a
-version-2 manifest. The Python reader `load_cached` is strictly offline.
-Use `--refresh` to explicitly replace the selected range. A failed fetch or
-validation does not replace the previous manifest; content-addressed payloads
-and processed files retain the older snapshot. The manifest lists source
-identifiers, exact URLs (Yahoo uses the single-ticker history URL and decoded
-CSV, not the underlying HTTP bytes), source terms, retrieval timestamps,
-coverage, schema, file paths, SHA-256 and row counts. Provider failures,
-unavailable data, incomplete daily ranges, duplicate times, and invalid numeric
-observations fail with a nonzero exit. Market/economic series can omit exchange
-holidays; inspect and explicitly allow reported missing weekdays with
-`--allow-calendar-gaps` rather than imputing them. Requests are split at UTC year boundaries (at most 366 days each), 24 MiB
-per payload, and daily Binance archive requests to 31 days each. Use only
-authorized network access; do not work around outages or regional restrictions.
-
-- Yahoo Finance (BTC, ETH, SOL, SPY, QQQ, gold futures, dollar index, VIX):
-  [terms](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html); use the existing
-  yfinance dependency only where personal research access is permitted.
-- FRED (DGS10, DTWEXBGS, VIXCLS): [terms](https://fred.stlouisfed.org/legal/terms/).
-  Explicit public CSV export, no bulk scraping; VIXCLS carries third-party rights.
-  Attribute FRED and the underlying series provider.
-- Binance Vision (BTCUSDT monthly funding events, daily open interest, daily
-  mark/index close basis): [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md);
-  CC BY-NC-SA 4.0 plus applicable terms. No trading or account endpoints.
-- Coin Metrics Community BTC archive: [source and CC BY-NC 4.0 license](https://github.com/coinmetrics/data#license).
-  Active addresses, transaction count, current supply, market cap, MVRV.
-  One bounded static CSV download; upstream columns may change and historical
-  metrics may be unavailable.
-
-These are observation/session dates, **not point-in-time availability**.
-Funding timestamps are event times; the monthly archive is only published
-later. Binance daily datasets similarly arrive after the observation day.
-FRED and Coin Metrics may revise historical values; Yahoo session dates are
-not publication timestamps. Do not train a leakage-safe benchmark from these
-snapshots merely by joining date labels; establish actual release times or
-vintage datasets and conservative lags separately. No provider data is
-downloaded by CI, existing ingestion/forecast APIs remain unchanged, and no
-raw archive is stored in GitHub.
-
-Run one writer per source/cache directory at a time. Manifests are only local
-snapshots, not guaranteed durable cloud storage; rerun the documented commands
-on your own machine to reproduce a snapshot from the current provider vintage.
-
-## Config-driven experiment platform
-
-The modular offline research path preserves the original CLI, API and nine
-model adapters. Pick a data provider, point-in-time feature sets, model variants,
-horizon(s), frozen or periodic walk-forward fitting, and scorer plugins in JSON.
-Examples and extension contracts:
-
-- [Experiment CLI and registry](docs/experiments.md)
-- [Model family modules](btc_forecast/models/README.md)
-- [Point-in-time feature store](docs/feature-store.md)
-- [Price-only experiment](examples/experiment.json)
-- [Private news/on-chain ablation](examples/experiment_news_onchain.json)
-- [Example trusted custom model and scorer](examples/research_plugin.py)
-
-    python -m btc_forecast.experiment list-plugins
-    python -m btc_forecast.experiment run --config examples/experiment.json
-    python -m btc_forecast.experiment list-runs
-
-The run directory contains versioned, checksum-verified standard artifacts.
-Run the existing FastAPI server locally and visit the new explorer:
-
-    uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
-
-Open http://127.0.0.1:8000/experiments. Select a dataset, experiment, model,
-horizon and metric. Actual/predicted plots use the matched historical dates and
-show available uncertainty bands; prospective estimates are separate from
-realized outcomes. The read-only JSON endpoints are /experiments/runs,
-/experiments/runs/{run_id}, and /experiments/runs/{run_id}/predictions (optional
-model and horizon filters). Set BTC_EXPERIMENT_DIR to a private non-default
-artifact root. The legacy routes remain unchanged. No server request trains a
-model, contacts providers or places trades.
-
-### Research protocol
-
-See [preregistered nested walk-forward and prospective research](docs/research-protocol.md) for reproducible hypotheses, feature sensitivity, regimes, paired return-loss intervals and the experiment dashboard. Historical experiments are exploratory; prospective evidence is pending.
+Legal naming clearance and official distribution remain separate from development of the public repository. The documented collision and remaining release gates require separate review. Installing from a local source checkout is not an official package release.

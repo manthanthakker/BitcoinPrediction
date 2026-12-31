@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650">
+<rect width="1000" height="650" fill="#f7f9fc"/>
+<g font-family="Arial, sans-serif" fill="#18263c">
+<text x="40" y="42" font-size="25" font-weight="bold">Synthetic QQQ-like 150-session SMA</text>
+<text x="40" y="68" font-size="15">Illustrative simulation only • synthetic prices, not historical QQQ returns</text>
+<line x1="40" y1="94" x2="68" y2="94" stroke="#167D85" stroke-width="4"/>
+<text x="76" y="99" font-size="15">SMA 150</text>
+<line x1="275" y1="94" x2="303" y2="94" stroke="#3556A8" stroke-width="4"/>
+<text x="311" y="99" font-size="15">Buy and hold</text>
+<line x1="510" y1="94" x2="538" y2="94" stroke="#687385" stroke-width="4"/>
+<text x="546" y="99" font-size="15">Cash</text>
+<text x="40" y="133" font-size="17" font-weight="bold">Net equity (USD)</text>
+<line x1="90" y1="145.00" x2="970" y2="145.00" stroke="#d7dfeb"/>
+<text x="81" y="150.00" font-size="12" text-anchor="end">$12,073</text>
+<line x1="90" y1="193.75" x2="970" y2="193.75" stroke="#d7dfeb"/>
+<text x="81" y="198.75" font-size="12" text-anchor="end">$11,029</text>
+<line x1="90" y1="242.50" x2="970" y2="242.50" stroke="#d7dfeb"/>
+<text x="81" y="247.50" font-size="12" text-anchor="end">$9,985</text>
+<line x1="90" y1="291.25" x2="970" y2="291.25" stroke="#d7dfeb"/>
+<text x="81" y="296.25" font-size="12" text-anchor="end">$8,941</text>
+<line x1="90" y1="340.00" x2="970" y2="340.00" stroke="#d7dfeb"/>
+<text x="81" y="345.00" font-size="12" text-anchor="end">$7,897</text>
+<polyline points="90.00,241.79 145.00,241.79 200.00,200.47 255.00,200.47 310.00,200.47 365.00,200.47 420.00,200.47 475.00,284.53 530.00,285.16 585.00,285.16 640.00,285.16 695.00,285.16 750.00,285.16 805.00,285.16 860.00,285.16 915.00,285.16 970.00,285.16" fill="none" stroke="#167D85" stroke-width="2.8"/>
+<polyline points="90.00,241.79 145.00,241.79 200.00,200.47 255.00,200.47 310.00,200.47 365.00,200.47 420.00,200.47 475.00,284.53 530.00,326.55 585.00,326.55 640.00,326.55 695.00,326.55 750.00,326.55 805.00,326.55 860.00,326.55 915.00,326.55 970.00,158.45" fill="none" stroke="#3556A8" stroke-width="2.8"/>
+<polyline points="90.00,241.79 145.00,241.79 200.00,241.79 255.00,241.79 310.00,241.79 365.00,241.79 420.00,241.79 475.00,241.79 530.00,241.79 585.00,241.79 640.00,241.79 695.00,241.79 750.00,241.79 805.00,241.79 860.00,241.79 915.00,241.79 970.00,241.79" fill="none" stroke="#687385" stroke-width="2.8"/>
+<text x="40" y="390" font-size="17" font-weight="bold">Drawdown (positive loss from peak)</text>
+<line x1="90" y1="402.00" x2="970" y2="402.00" stroke="#d7dfeb"/>
+<text x="81" y="407.00" font-size="12" text-anchor="end">27%</text>
+<line x1="90" y1="445.25" x2="970" y2="445.25" stroke="#d7dfeb"/>
+<text x="81" y="450.25" font-size="12" text-anchor="end">20%</text>
+<line x1="90" y1="488.50" x2="970" y2="488.50" stroke="#d7dfeb"/>
+<text x="81" y="493.50" font-size="12" text-anchor="end">13%</text>
+<line x1="90" y1="531.75" x2="970" y2="531.75" stroke="#d7dfeb"/>
+<text x="81" y="536.75" font-size="12" text-anchor="end">7%</text>
+<line x1="90" y1="575.00" x2="970" y2="575.00" stroke="#d7dfeb"/>
+<text x="81" y="580.00" font-size="12" text-anchor="end">0%</text>
+<polyline points="90.00,575.00 145.00,575.00 200.00,575.00 255.00,575.00 310.00,575.00 365.00,575.00 420.00,575.00 475.00,468.21 530.00,467.41 585.00,467.41 640.00,467.41 695.00,467.41 750.00,467.41 805.00,467.41 860.00,467.41 915.00,467.41 970.00,467.41" fill="none" stroke="#167D85" stroke-width="2.8"/>
+<polyline points="90.00,575.00 145.00,575.00 200.00,575.00 255.00,575.00 310.00,575.00 365.00,575.00 420.00,575.00 475.00,468.21 530.00,414.81 585.00,414.81 640.00,414.81 695.00,414.81 750.00,414.81 805.00,414.81 860.00,414.81 915.00,414.81 970.00,575.00" fill="none" stroke="#3556A8" stroke-width="2.8"/>
+<polyline points="90.00,575.00 145.00,575.00 200.00,575.00 255.00,575.00 310.00,575.00 365.00,575.00 420.00,575.00 475.00,575.00 530.00,575.00 585.00,575.00 640.00,575.00 695.00,575.00 750.00,575.00 805.00,575.00 860.00,575.00 915.00,575.00 970.00,575.00" fill="none" stroke="#687385" stroke-width="2.8"/>
+<text x="90" y="602" font-size="13">2024-08-06</text>
+<text x="970" y="602" font-size="13" text-anchor="end">2024-08-27</text>
+<text x="40" y="635" font-size="13">Matched sessions • next eligible open • explicit fees and slippage • no partial-session fills</text>
+</g></svg>
