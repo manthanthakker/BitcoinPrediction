@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **14/40 features complete; 73/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **15/40 features complete; 78/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 1/14 | In progress |
+| M3 — Execution engine | 2/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Historical replay F03.1 merged. F03.2 simulated accounting in review; metrics and QQQ reference workflow next.
+**Current wave:** Simulated accounting F03.2 merged. F03.3 portfolio metrics and benchmarks in review; QQQ reference workflow next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -254,8 +254,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** No peek into future; next tradable session behavior on holidays and gaps.
 
 #### F03.2 — Simulated fills and accounting
-**Status:** Review · **Depends on:** F03.1 · **Target:** `engine/backtest/accounting.py`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Hand-checked Decimal next-open fills, fees/slippage, tick/lot rounding, dividends/splits/cash yield and no future close sizing; independent review and complete-session replay/accounting integration smoke passed; PR CI pending.
+**Status:** Done · **Depends on:** F03.1 · **Target:** `engine/backtest/accounting.py`
+**Owner:** Agent 3 · **PR/commit:** [#52](https://github.com/manthanthakker/BitcoinPrediction/pull/52) (merged 224ecdd) · **Test evidence:** Hand-checked Decimal next-open fills, fees/slippage, tick/lot rounding, dividends/splits/cash yield and no future close sizing; independent review and complete-session replay/accounting integration smoke passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52905884709).
 
 - [x] F03.2.T01 — Implement cash/position state and target-weight-to-order simulation.
 - [x] F03.2.T02 — Apply next tradable open fill, price/quantity rounding and explicit cost/slippage.
@@ -266,14 +266,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Hand-checked accounting fixtures, no same-bar lookahead, explicit assumptions.
 
 #### F03.3 — Portfolio metrics and benchmarks
-**Status:** Not started · **Depends on:** F03.2,F01.7 · **Target:** `engine/backtest/metrics.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F03.2,F01.7 · **Target:** `engine/backtest/metrics.py`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Hand-computed net-equity and cost goldens, declared annualization and risk-free policy, incomplete periods and zero-volatility handling; matched cash and full-investment benchmarks; focused and pinned regression tests and independent review passed; PR CI pending.
 
-- [ ] F03.3.T01 — Connect evaluator plugins to equity/return ledger.
-- [ ] F03.3.T02 — Calculate annualization and CAGR with declared calendar.
-- [ ] F03.3.T03 — Add drawdown, volatility, Sharpe, exposure, turnover and fees.
-- [ ] F03.3.T04 — Run buy-and-hold/cash on identical dates and assumptions.
-- [ ] F03.3.T05 — Test independent golden figures, missing periods and zero-volatility edge case.
+- [x] F03.3.T01 — Connect evaluator plugins to equity/return ledger.
+- [x] F03.3.T02 — Calculate annualization and CAGR with declared calendar.
+- [x] F03.3.T03 — Add drawdown, volatility, Sharpe, exposure, turnover and fees.
+- [x] F03.3.T04 — Run buy-and-hold/cash on identical dates and assumptions.
+- [x] F03.3.T05 — Test independent golden figures, missing periods and zero-volatility edge case.
 
 **Acceptance:** Expected toy results exact within tolerance; include incomplete periods and data flags.
 
