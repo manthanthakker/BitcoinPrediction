@@ -162,7 +162,7 @@ A narrow component-family PR is the default contribution route. The structural
 review gate derives the route from changed paths, including removed/renamed
 paths. One component family (plus tests/examples/docs) is `component`;
 multiple families or a catalog change is `integration`; changes to core
-contracts, runtime, interfaces, legacy code, CI, dependency manifests or other
+contracts, runtime, interfaces, historical research code, CI, dependency manifests or other
 protected/unrecognized paths are `core`. Documentation-only changes are `docs`.
 A mixed change takes the strictest route. The PR template records accountable
 ownership, scope, tests, provenance/rights and compatibility. Integration/core

@@ -13,9 +13,9 @@
 
 Run a backtest, train a model, test a hypothesis or build one research component without building the rest of the stack. Researching better risk-adjusted returns is an objective, not a claim of achieved financial performance.
 
-[Quickstart](#quickstart) · [Architecture](#architecture) · [Component ecosystem](#component-ecosystem) · [Bring your own agent](#bring-your-own-agent) · [Research evidence](#research-evidence) · [Contribute](#contribute) · [Legacy Bitcoin toolkit](#legacy-bitcoin-toolkit)
+[Quickstart](#quickstart) · [Architecture](#architecture) · [Component ecosystem](#component-ecosystem) · [Bring your own agent](#bring-your-own-agent) · [Research evidence](#research-evidence) · [Contribute](#contribute)
 
-> **Development status:** Formerly BitcoinPrediction, this same repository is now named Finthesis; legacy entry points are preserved. The repository rename does not establish trademark or package-name clearance (see [pre-release naming review](docs/finthesis/release_gate.json)) and is not a formal package release. The examples below use synthetic fixtures unless expressly stated otherwise. Nothing here places trades, connects to a broker, or demonstrates market profitability.
+> **Development status:** Finthesis is an open-source research framework in development, not a formally released package. Trademark and package-name clearance remain subject to [pre-release naming review](docs/finthesis/release_gate.json). The examples below use synthetic fixtures unless expressly stated otherwise. Nothing here places trades, connects to a broker, or demonstrates market profitability.
 
 ## Quickstart
 
@@ -159,14 +159,14 @@ Start by discovering the actual registered descriptors; not every model or datas
 
 | Family | Registered reference capabilities | Contribute |
 | --- | --- | --- |
-| Datasets | Synthetic bars, local bars, legacy BTC cache | [dataset scaffold](templates/finthesis_plugin/dataset.py) |
+| Datasets | Synthetic bars, local bars | [dataset scaffold](templates/finthesis_plugin/dataset.py) |
 | Features | SMA, EMA, lagged returns, RSI, MACD, volume SMA | [feature scaffold](templates/finthesis_plugin/feature.py) |
 | Tasks | Log return, direction probability, return quantiles | [task scaffold](templates/finthesis_plugin/task.py) |
 | Models | Persistence, HistoricalMean, Random Forest; optional Chronos-Bolt, Chronos-2 zero-shot and LoRA adapters | [model scaffold](templates/finthesis_plugin/model.py) |
 | Strategies | Buy-and-hold, cash, SMA long/cash | [strategy scaffold](templates/finthesis_plugin/strategy.py) |
 | Evaluators | Return errors, direction scores, quantile scores, portfolio scores | [evaluator scaffold](templates/finthesis_plugin/evaluator.py) |
 
-Models, data providers and some runtime capabilities have explicit compatibility requirements and optional dependencies. Catalog discovery is metadata-only; it does not install or load models, fetch data, or execute unreviewed plugins. Heavyweight model adapters have separate setup and backend tests; the synthetic catalog does not measure actual Chronos/LLM accuracy. See [Chronos-Bolt example](examples/chronos_bolt/README.md) and [Chronos-2 research setup](docs/chronos-research.md).
+Models, data providers and some runtime capabilities have explicit compatibility requirements and optional dependencies. Catalog discovery is metadata-only; it does not install or load models, fetch data, or execute unreviewed plugins. Heavyweight model adapters have separate setup and backend tests; the synthetic catalog does not measure actual Chronos/LLM accuracy. See [Chronos-Bolt example](examples/chronos_bolt/README.md) and [Chronos-2 reference workflow](examples/chronos/run.py).
 
 ## Bring your own agent
 
@@ -246,58 +246,8 @@ PYTHONPATH=src python -S -m unittest -v templates.finthesis_plugin.test_contract
 
 [Contributor guide](CONTRIBUTING.md) · [Simulated contributor reproduction](examples/contributor_pilot/reproduction_report.json) · [Backlog and milestones](docs/finthesis/IMPLEMENTATION_BACKLOG.md)
 
-## Legacy Bitcoin toolkit
-
-Existing `btc_forecast` workflows remain supported. This older research toolkit has its own dependencies, CLI, API and dashboards; use a separate Python 3.12 environment for the pinned Bitcoin model stack.
-
-```bash
-python3.12 -m venv .venv-btc
-source .venv-btc/bin/activate
-python -m pip install -r requirements.txt
-python -m pip check
-```
-
-Use your own authorized private UTC daily BTC OHLCV cache (with enough historical bars for the chosen model). All commands below are local except installation and the explicit optional ingestion step.
-
-```bash
-# OPTIONAL network step: only run where provider access/data terms permit
-python -m btc_forecast ingest --start 2022-01-01 --end 2023-01-01 --cache .cache/btc.csv
-
-# Offline: validates, forecasts matched dates and writes local artifacts
-python -m btc_forecast validate --cache .cache/btc.csv
-python -m btc_forecast backtest --cache .cache/btc.csv --out artifacts/run \
-  --models persistence moving_average --max-origins 10
-python -m btc_forecast forecast --cache .cache/btc.csv --out artifacts/run \
-  --models persistence moving_average
-
-# Optional paper-only illustration, with explicit per-side cost assumptions
-python -m btc_forecast paper --out artifacts/run --model persistence \
-  --starting-cash 10000 --fee-bps 10 --slippage-bps 5
-```
-
-The ingestion end date is exclusive; incomplete current UTC days are excluded. Missing or duplicate bars are rejected. Forecasts and metrics use only the known history at each origin; model failure must not silently drop comparison rows.
-
-For the local read-only API and dashboard (never expose without authentication, rate limits, and production review):
-
-```bash
-BTC_ARTIFACT_DIR=artifacts/run uvicorn btc_forecast.api:app --host 127.0.0.1 --port 8000
-```
-
-Open [localhost:8000](http://127.0.0.1:8000/) to view actual/predicted prices, or [the forecast JSON](http://127.0.0.1:8000/forecast/persistence). The API serves cached artifacts, does not train during requests and reports estimate timestamps. Its empirical uncertainty bands are not guaranteed confidence intervals.
-
-| Explore further | What is available |
-| --- | --- |
-| [Model modules](btc_forecast/models/README.md) | Classical, tree, LSTM, volatility and optional time-series foundation model adapters |
-| [Experiment platform](docs/experiments.md) | JSON-defined data, feature, model and scorer variants; run comparison and dashboard |
-| [Feature store](docs/feature-store.md) | Point-in-time feature alignment and feature plugin examples |
-| [Chronos research](docs/chronos-research.md) | Optional CPU checkpoint prep, chronological windows, LoRA and matched evaluations |
-| [Research protocol](docs/research-protocol.md) | Walk-forward evaluation, uncertainty, sensitivity and prospective study methodology |
-| [External data adapter](btc_forecast/external_data.py) | Opt-in Yahoo Finance, FRED, Coin Metrics and Binance private research caches; provider rights and availability must be reviewed first |
-
-List available optional commands with `python -m btc_forecast.research --help`, `python -m btc_forecast.experiment --help` or `python -m btc_forecast.external_data --help`. The historical notebooks/scripts at the repository root are retained for reference; their known leakage, horizon and scaling issues make their old results unsuitable for modern comparisons.
-
 ## License and status
 
 The source code is [MIT licensed](LICENSE). Separate datasets, models, weights and provider services have their own terms. The project is research infrastructure, not a broker, financial adviser, investment recommendation, or a claim of superior returns.
 
-The repository rename to Finthesis is distinct from legal naming clearance and official distribution. The documented collision and remaining release gates require separate review. Installing from a local source checkout is not an official package release.
+Legal naming clearance and official distribution remain separate from development of the public repository. The documented collision and remaining release gates require separate review. Installing from a local source checkout is not an official package release.
