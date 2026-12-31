@@ -1,0 +1,583 @@
+# Finthesis — Implementation backlog & milestones
+
+**Public implementation tracker v0.2 · December 30, 2026 · Scope: reviewed Finthesis features in BitcoinPrediction**
+
+> One engine. Multiple entry points. Contribute once, use everywhere.
+
+This backlog implements the [Finthesis product vision, design and charter](ONE_PAGER.md). Prioritize real, testable components and financial backtesting before abstracting a large framework; grow the shared runtime around working examples. **One feature = one small reviewed public PR.** Individual tasks are checklist-sized units within a feature. Existing BitcoinPrediction behavior, restricted research material and independent studies remain untouched.
+
+## Progress tracker — single source of truth
+
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **0/40 features complete; 4/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+
+| Gate / milestone | Completed features | Status |
+|---|---:|---|
+| G0 — Preflight | 0/2 | In progress |
+| M1 — Component ecosystem | 0/9 | In progress |
+| M2 — Core contracts | 0/4 | Not started |
+| M3 — Execution engine | 0/14 | Not started |
+| M4 — Experiences | 0/7 | Not started |
+| G1 — Contributor & publication readiness | 0/4 | Not started |
+
+**Current wave:** G0 (F00.1/F00.2), followed by M1 foundation F01.1; review and merge in dependency order.
+
+## 1. Milestone map — directly aligned with the architecture
+
+There are **four primary implementation milestones, one per design layer**, in components-first build order. Preflight and publication readiness are cross-cutting gates, not additional architecture layers. The layer numbers refer to the design diagram, not chronology.
+
+| Build milestone | Architecture layer | Epic(s) | Features | Exit gate |
+|---|---|---|---|---|
+| G0 — Preflight | Cross-cutting | E0 | 2 | Baseline captured, migration and fixtures ready |
+| **M1 — Component ecosystem** | **Layer 3** | E1 | 9 (7 core + 2 optional expansion) | All six plugin families have a reference implementation; custom plugin passes contracts |
+| **M2 — Core contracts** | **Layer 1** | E2 | 4 | Versioned research spec, registry, schemas and conformance; components discoverable |
+| **M3 — Execution engine** | **Layer 2** | E3, E4, E5 | 14 (13 core + 1 prospective extension) | Backtest, train, infer, evaluate, shared lifecycle/artifacts; QQQ and Chronos reproducible |
+| **M4 — Experiences** | **Layer 4** | E6, E7 | 7 | Python/CLI, BYO agent MCP, notebooks, shared diagnostic dashboard use same API |
+| G1 — Contributor & launch readiness | Cross-cutting | E8 | 4 | Reproduction pilot, contribution process, rights review; release readiness review |
+
+**Total: 40 feature-sized PRs / 198 individually tracked tasks / 9 epics / 4 design-layer milestones plus 2 cross-cutting gates.** The initial component skeleton includes only the minimum interfaces necessary for real implementations; M2 formalizes and stabilizes the common contract/catalog before M3. Stabilize v1 after evidence from both execution workflows. Optional live market data, extra model adapters and prospective scoring can be deferred to P1 without holding the initial layer gate.
+
+**Priority:** G0 → M1 → M2 → M3 → M4 → G1. Within M3, backtesting/evaluation precede richer training and inference. Within M4, Python/CLI precede MCP and research UI. Parallelize independent component families after the minimal interface is agreed; merge in dependency order. Public feature PRs may merge after review; independently governed research results and data are excluded.
+
+## E0 · Baseline and boundaries (G0 — Preflight)
+
+#### F00.1 — Map existing repository
+**Status:** Review · **Depends on:** None · **Target:** `existing repo, test commands`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** synthetic CLI/API smoke passed; local preliminary discovery 59/64 passed, five dependency-related errors (arch/TensorFlow missing or incomplete); clean CI pending.
+
+- [x] F00.1.T01 — Inventory current data loaders, features, models, scorers and CLI/API entry points.
+- [x] F00.1.T02 — Trace module imports and identify dependencies that tie components together.
+- [x] F00.1.T03 — Record reusable adapters and migration/compatibility wrappers.
+- [x] F00.1.T04 — Run baseline tests/CLI smoke and preserve exact output/limitations.
+
+**Acceptance:** Baseline documented; current commands and tests run without changes.
+
+#### F00.2 — Fixture and compatibility harness
+**Status:** In progress · **Depends on:** F00.1 · **Target:** `tests/fixtures, tests/integration`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F00.2.T01 — Create tiny deterministic UTC-crypto and exchange-session fixtures with known prices.
+- [ ] F00.2.T02 — Add calendar gaps, missing inputs and corporate-action case.
+- [ ] F00.2.T03 — Capture current legacy behavior as automated comparison.
+- [ ] F00.2.T04 — Implement offline smoke test and verify no API keys/network/GPU needed.
+
+**Acceptance:** Runs locally without API keys/GPU; reproducible output and migration guardrail.
+
+
+## M1 · Layer 3 — Component ecosystem
+
+### E1 · Component ecosystem
+
+Initialize real components and minimal contracts together. The goal is not to write all financial models up front; implement representative plugins first.
+
+#### F01.1 — Component package skeleton
+**Status:** In progress · **Depends on:** F00.1,F00.2 · **Target:** `core/contracts.py, components/*`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.1.T01 — Create six component subpackages with import boundaries.
+- [ ] F01.1.T02 — Define minimum typed DatasetProvider, Feature, Task, Model, Strategy and Evaluator protocols.
+- [ ] F01.1.T03 — Create common observation, train, inference, decision and evaluation context shapes.
+- [ ] F01.1.T04 — Add declarative manifest scaffold and example stub per family.
+- [ ] F01.1.T05 — Enforce public contract import boundaries with automated tests.
+
+**Acceptance:** Core has no vendor/LLM dependency; each component family imports only public contracts.
+
+#### F01.2 — Dataset providers
+**Status:** Not started · **Depends on:** F01.1 · **Target:** `components/datasets/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.2.T01 — Implement synthetic fixture provider and CSV/Parquet ingestion adapter.
+- [ ] F01.2.T02 — Add existing BTC loader compatibility wrapper.
+- [ ] F01.2.T03 — Normalize asset/time keys, observed/available timestamps, session calendar and units.
+- [ ] F01.2.T04 — Define snapshot metadata, revision/hash, license and adjustment/missing policy.
+- [ ] F01.2.T05 — Test duplicate/invalid/missing rows, availability cutoff and deterministic snapshot hashes.
+
+**Acceptance:** Missing/invalid data rejected; point-in-time snapshot deterministic; calendar fixtures pass.
+
+#### F01.3 — Technical features
+**Status:** Not started · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.3.T01 — Implement lagged returns and rolling SMA/EMA with exact window semantics.
+- [ ] F01.3.T02 — Implement MACD/RSI/volume features using available rows only.
+- [ ] F01.3.T03 — Define warm-up, missing/invalid input and finite output behavior.
+- [ ] F01.3.T04 — Declare manifest params, input/output and availability per feature.
+- [ ] F01.3.T05 — Compare golden vectors and assert injected future rows cannot alter past features.
+
+**Acceptance:** Feature output matches hand-calculated fixtures; future data injection test fails safely.
+
+#### F01.4 — Tasks and targets
+**Status:** Not started · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.4.T01 — Define return target and direction probability task IDs.
+- [ ] F01.4.T02 — Specify horizon type (UTC vs exchange sessions) and target/settlement timestamp.
+- [ ] F01.4.T03 — Construct labels independently from prediction context.
+- [ ] F01.4.T04 — Declare output schema and applicable metrics for each task.
+- [ ] F01.4.T05 — Test weekends/holidays, horizon boundaries and label eligibility at cutoff.
+
+**Acceptance:** BTC day vs equity session alignment correct; labels are unavailable before settlement.
+
+#### F01.5 — Baseline model adapters
+**Status:** Not started · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.5.T01 — Implement persistence and historical mean/simple baseline with pinned semantics.
+- [ ] F01.5.T02 — Wrap rather than rewrite existing tree model behind fit/predict API.
+- [ ] F01.5.T03 — Declare feature requirements, supported tasks, output types and optional extras.
+- [ ] F01.5.T04 — Ensure prediction indexed by origin/horizon with explicit failure reason.
+- [ ] F01.5.T05 — Test deterministic tiny train/infer runs including unsupported and nonfinite output.
+
+**Acceptance:** Each runs against tiny fixtures; prediction types and missing/failed values explicit.
+
+#### F01.6 — Strategy plugins
+**Status:** Not started · **Depends on:** F01.1,F01.3 · **Target:** `components/strategies/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.6.T01 — Define decision context and target position/weight type.
+- [ ] F01.6.T02 — Implement cash and buy-and-hold reference signal rules.
+- [ ] F01.6.T03 — Implement SMA long/cash rule with explicit threshold and warm-up.
+- [ ] F01.6.T04 — Separate signal generation from fills and actual trading.
+- [ ] F01.6.T05 — Golden test signals at crossovers, missing data and no future dependency.
+
+**Acceptance:** Hand-specified decisions match expected positions; no direct trade submission.
+
+#### F01.7 — Evaluator plugins
+**Status:** Not started · **Depends on:** F01.1,F01.4 · **Target:** `components/evaluators/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F01.7.T01 — Implement forecast MAE and direction metric with input validation.
+- [ ] F01.7.T02 — Implement simulated return, volatility, drawdown, turnover and costs.
+- [ ] F01.7.T03 — Declare metric units, score direction, minimum samples and missing policy.
+- [ ] F01.7.T04 — Test known numerical examples with independent calculations.
+- [ ] F01.7.T05 — Reject mismatched indices, nonfinite values and missing assumptions.
+
+**Acceptance:** Matches hand-calculated fixtures; invalid/mismatched cohort rejected.
+
+#### F07.5 — Live market provider adapter (P1 extension)
+**Status:** Not started · **Depends on:** F01.2,F02.4 · **Target:** `components/datasets/market_provider.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.5.T01 — Confirm provider terms, access and applicable price-adjustment rules.
+- [ ] F07.5.T02 — Implement one authorized provider adapter with scoped credentials and timeout handling.
+- [ ] F07.5.T03 — Cache versioned as-of snapshots and validate coverage, timestamps and corporate actions.
+- [ ] F07.5.T04 — Document usage restrictions and opt-in network configuration.
+- [ ] F07.5.T05 — Mock provider in offline fixtures; real network smoke only with authorization.
+
+**Acceptance:** Explicit point-in-time snapshots; offline test fixtures; no redistribution without rights.
+
+#### F07.7 — Optional model ecosystem expansion (P1 extension)
+**Status:** Not started · **Depends on:** F01.5,F05.4 · **Target:** `components/models/optional/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.7.T01 — Choose one optional foundation/LLM/diffusion adapter with rights and benchmark rationale.
+- [ ] F07.7.T02 — Implement compatible input/output wrapper and dependency-extra declaration.
+- [ ] F07.7.T03 — Add pinned version, license, compute budget and data-cutoff metadata.
+- [ ] F07.7.T04 — Run contract tests and controlled matched baseline comparison.
+- [ ] F07.7.T05 — Record next additional model as separately approved feature, not a bundled unreviewed PR.
+
+**Acceptance:** Each separate reviewed feature PR with license and comparable baseline experiment; no forced dependencies.
+
+
+**M1 checkpoint:** all six component types plus real reference implementations; no agent or UI dependency. Feature work F01.2–F01.7 may proceed in parallel once F01.1's minimal contracts are accepted.
+
+## M2 · Layer 1 — Core contracts
+
+### E2 · Research specification and plugin discovery
+
+#### F02.1 — Manifest & registry
+**Status:** Not started · **Depends on:** F01.1 · **Target:** `core/registry.py, core/schemas.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F02.1.T01 — Define namespaced manifest ID, version, kind, capabilities and parameter schema.
+- [ ] F02.1.T02 — Add built-in catalog registration and lookup by kind/ID/version.
+- [ ] F02.1.T03 — Validate compatibility, license metadata and duplicates without importing arbitrary code.
+- [ ] F02.1.T04 — Expose discovery and inspect payload with scoped dependencies/resources.
+- [ ] F02.1.T05 — Test deterministic ordering, unknown IDs, version mismatch and duplicate IDs.
+
+**Acceptance:** Duplicate/incompatible plugins rejected; discovery requires no execution of arbitrary code.
+
+#### F02.2 — Typed ResearchSpec
+**Status:** Not started · **Depends on:** F01.1 · **Target:** `core/research_spec.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F02.2.T01 — Define common versioned JSON-serializable envelope, as-of/timezone/seed/budget.
+- [ ] F02.2.T02 — Create discriminator-specific backtest/train/infer/evaluate/benchmark/hypothesis fields.
+- [ ] F02.2.T03 — Reject incompatible combinations, unknown required fields and unsafe defaults.
+- [ ] F02.2.T04 — Implement canonical serialization and stable fingerprint excluding volatile metadata.
+- [ ] F02.2.T05 — Round-trip example specs and compare deterministic hashes.
+
+**Acceptance:** Invalid combinations and time ranges fail; identical specs serialize/hash consistently.
+
+#### F02.3 — Composition validation
+**Status:** Not started · **Depends on:** F02.1,F02.2 · **Target:** `core/validation.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F02.3.T01 — Resolve exact component versions, data snapshots and task/output compatibility.
+- [ ] F02.3.T02 — Validate required params, dates/calendar, data rights and resource/network declarations.
+- [ ] F02.3.T03 — Return canonical validated spec with actionable errors/warnings and requirements.
+- [ ] F02.3.T04 — Implement validate-only dry run without model fit or data downloads.
+- [ ] F02.3.T05 — Test incompatible model/task, malformed ranges and missing components.
+
+**Acceptance:** Custom plugin becomes composable without code changes in engine or interfaces.
+
+#### F02.4 — Component conformance kit
+**Status:** Not started · **Depends on:** F02.1,F02.3 · **Target:** `tests/contracts, core/catalog.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F02.4.T01 — Create universal manifest and schema tests for each component kind.
+- [ ] F02.4.T02 — Conformance-check shape/index, finite values, time safety and declared determinism.
+- [ ] F02.4.T03 — Check minimal dependency imports; optional extras fail gracefully.
+- [ ] F02.4.T04 — Generate component catalog with test/health status.
+- [ ] F02.4.T05 — Demonstrate a new feature added without engine or UI modifications.
+
+**Acceptance:** Example new feature independently passes contract tests and appears in catalog.
+
+
+**Dependencies:** F01.1→F02.1/2; F02.1+2→F02.3, F02.4. Iterate contracts with examples; don't freeze SDK v1 until M4–M5.
+
+**M2 checkpoint:** validated spec, registry, schemas and plugin conformance are ready to drive the engine.
+
+## M3 · Layer 2 — Execution engine
+
+### E3 · Backtest and strategy evaluation
+
+#### F03.1 — Historical replay
+**Status:** Not started · **Depends on:** F01.2,F01.6,F02.3 · **Target:** `engine/backtest/replay.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F03.1.T01 — Implement chronological session/UTC iteration and warm-up window.
+- [ ] F03.1.T02 — Create as-of feature/decision slice at each origin.
+- [ ] F03.1.T03 — Separate decision from future tradable execution timestamps.
+- [ ] F03.1.T04 — Handle holidays, data gaps and unavailable features without accidental forward fill.
+- [ ] F03.1.T05 — Test replay invariance to future rows and no execution on closed sessions.
+
+**Acceptance:** No peek into future; next tradable session behavior on holidays and gaps.
+
+#### F03.2 — Simulated fills and accounting
+**Status:** Not started · **Depends on:** F03.1 · **Target:** `engine/backtest/accounting.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F03.2.T01 — Implement cash/position state and target-weight-to-order simulation.
+- [ ] F03.2.T02 — Apply next tradable open fill, price/quantity rounding and explicit cost/slippage.
+- [ ] F03.2.T03 — Account for dividends/splits and optional cash yield under declared policy.
+- [ ] F03.2.T04 — Enforce exposure/leverage policy and record fills, turnover, cash and equity ledger.
+- [ ] F03.2.T05 — Validate hand-calculated accounting and no same-bar execution.
+
+**Acceptance:** Hand-checked accounting fixtures, no same-bar lookahead, explicit assumptions.
+
+#### F03.3 — Portfolio metrics and benchmarks
+**Status:** Not started · **Depends on:** F03.2,F01.7 · **Target:** `engine/backtest/metrics.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F03.3.T01 — Connect evaluator plugins to equity/return ledger.
+- [ ] F03.3.T02 — Calculate annualization and CAGR with declared calendar.
+- [ ] F03.3.T03 — Add drawdown, volatility, Sharpe, exposure, turnover and fees.
+- [ ] F03.3.T04 — Run buy-and-hold/cash on identical dates and assumptions.
+- [ ] F03.3.T05 — Test independent golden figures, missing periods and zero-volatility edge case.
+
+**Acceptance:** Expected toy results exact within tolerance; include incomplete periods and data flags.
+
+#### F03.4 — QQQ SMA reference workflow
+**Status:** Not started · **Depends on:** F03.1,F03.2,F03.3 · **Target:** `examples/qqq_sma/, tests/integration`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F03.4.T01 — Create structured 150-session SMA long/cash QQQ example incl warm-up and rules.
+- [ ] F03.4.T02 — Run offline synthetic equity fixture and confirm baseline decisions/fills.
+- [ ] F03.4.T03 — Pin cost/corporate-action policy, date range and buy-and-hold comparison.
+- [ ] F03.4.T04 — Generate equity/drawdown comparison artifact using known fixture.
+- [ ] F03.4.T05 — If authorized data is available, run licensed historical example and label data coverage.
+
+**Acceptance:** Fully reproducible experiment and comparative chart; no model training required.
+
+
+**M3 backtest sub-gate:** one feature can be registered and used by a realistic strategy backtest without changing the engine. Pricing and returns are not guaranteed; data provider terms verified before real data.
+
+### E4 · Shared execution runtime and evidence
+
+#### F04.1 — Plan compiler
+**Status:** Not started · **Depends on:** F02.3,F03.4 · **Target:** `engine/runtime/planner.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F04.1.T01 — Map each research kind to typed stage DAG with explicit inputs/outputs.
+- [ ] F04.1.T02 — Resolve versioned plugin IDs, data snapshot and budgets.
+- [ ] F04.1.T03 — Create immutable plan hash and idempotency key.
+- [ ] F04.1.T04 — Reject invalid stage dependencies and unsupported capabilities.
+- [ ] F04.1.T05 — Assert backtest has no training stage and equivalent specs produce equivalent plan.
+
+**Acceptance:** Canonical immutable plan; backtest workflow no training stage.
+
+#### F04.2 — Local executor and job lifecycle
+**Status:** Not started · **Depends on:** F04.1 · **Target:** `engine/runtime/executor.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F04.2.T01 — Implement local synchronous executor with durable run IDs and lifecycle.
+- [ ] F04.2.T02 — Record queued/running/succeeded/failed/cancelled transitions.
+- [ ] F04.2.T03 — Add bounded resource/time budgets and cancellation checks.
+- [ ] F04.2.T04 — Handle retries/idempotency and preserve failures without silently rerunning.
+- [ ] F04.2.T05 — Test cancellation, timeout, error propagation and duplicate submission.
+
+**Acceptance:** Retry does not duplicate run or erase failure; timeout/cancel fixtures.
+
+#### F04.3 — Artifact/provenance store
+**Status:** Not started · **Depends on:** F04.1,F04.2 · **Target:** `engine/artifacts/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F04.3.T01 — Define typed RunManifest, PredictionRecord, metric and evidence schemas.
+- [ ] F04.3.T02 — Persist atomic immutable artifacts with checksums and code/data/model/spec versions.
+- [ ] F04.3.T03 — Record fit cutoff, origins/targets, failures, budgets and resource usage.
+- [ ] F04.3.T04 — Implement rebuildable run index and secret-redaction checks.
+- [ ] F04.3.T05 — Test corrupt/duplicate/nonfinite artifacts, crash-safe writes and deterministic fingerprints.
+
+**Acceptance:** Run can be audited/reproduced; invalid/nonfinite predictions rejected.
+
+#### F04.4 — Comparison/report API
+**Status:** Not started · **Depends on:** F04.3,F03.3 · **Target:** `engine/evaluation/comparison.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F04.4.T01 — Load existing result artifacts and verify task/horizon/calendar alignment.
+- [ ] F04.4.T02 — Join matched cohorts and preserve skipped/failed predictions.
+- [ ] F04.4.T03 — Produce comparative metrics, uncertainty placeholders and explanatory warnings.
+- [ ] F04.4.T04 — Generate data-backed report card, equity and prediction plots from saved evidence.
+- [ ] F04.4.T05 — Reject incompatible run IDs and verify no hidden training on read.
+
+**Acceptance:** Reads existing artifacts without recomputation; incompatible runs fail with typed errors.
+
+
+**Dependency:** the M3 backtest sub-gate proves semantics first; the runtime sub-gate extracts shared orchestration around a working flow, rather than writing a generic scheduler before any experiment works.
+
+### E5 · Model training, inference and evaluation
+
+#### F05.1 — Point-in-time split protocol
+**Status:** Not started · **Depends on:** F01.4,F02.3,F01.2 · **Target:** `engine/training/splits.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F05.1.T01 — Implement chronological train/validation/calibration/test folds.
+- [ ] F05.1.T02 — Purge target horizon overlap and enforce settled train labels.
+- [ ] F05.1.T03 — Fit feature transforms only inside training fold.
+- [ ] F05.1.T04 — Materialize separate prediction context with no labels or future observations.
+- [ ] F05.1.T05 — Inject deliberate leakage and verify rejection including sealed holdout access.
+
+**Acceptance:** Leakage regression suite; sealed test labels absent from fit/predict context.
+
+#### F05.2 — Train + infer pipeline
+**Status:** Not started · **Depends on:** F04.2,F04.3,F05.1,F01.5 · **Target:** `engine/training/, engine/inference/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F05.2.T01 — Resolve model and task adapters, fit only on permitted train context.
+- [ ] F05.2.T02 — Save versioned model artifact and checkpoint metadata.
+- [ ] F05.2.T03 — Implement offline/historical inference with as-of input context.
+- [ ] F05.2.T04 — Validate/store point/quantile predictions via shared schema.
+- [ ] F05.2.T05 — Run tiny CPU example and compare reproducibility across repeat executions.
+
+**Acceptance:** Same prediction record schema on historical and offline inference; no future data.
+
+#### F05.3 — Chronos adapter and fine-tune example
+**Status:** Not started · **Depends on:** F05.2 · **Target:** `components/models/chronos.py, examples/chronos/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F05.3.T01 — Verify model/revision licensing and optional dependency installation path.
+- [ ] F05.3.T02 — Wrap pinned zero-shot inference with declared quantiles and horizon units.
+- [ ] F05.3.T03 — Define fine-tune configuration, training-only context and resource envelope.
+- [ ] F05.3.T04 — Implement small example against persistence/tree/zero-shot controls.
+- [ ] F05.3.T05 — Verify smoke tests; explicitly label costly GPU and full-scale runs as optional.
+
+**Acceptance:** Small reproducible example; paid/GPU runs not obligatory for CI; explicit failure if unavailable.
+
+#### F05.4 — Independent evaluation
+**Status:** Not started · **Depends on:** F05.2,F01.7,F04.4 · **Target:** `engine/evaluation/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F05.4.T01 — Join prediction records to matured target labels and matched origin/horizon cohort.
+- [ ] F05.4.T02 — Compute task-appropriate MAE bps, Brier, CRPS/pinball and coverage.
+- [ ] F05.4.T03 — Report paired deltas, sample count and uncertainty under frozen metric policy.
+- [ ] F05.4.T04 — Record latency/resource cost, failed fits and missing predictions.
+- [ ] F05.4.T05 — Verify no label access prior to settlement, cohort mismatch and negative results retained.
+
+**Acceptance:** Report uncertainty, sample sizes, missing forecasts, negative results and comparable baselines.
+
+#### F05.5 — Hypothesis group & ablations
+**Status:** Not started · **Depends on:** F05.4,F04.4 · **Target:** `core/hypothesis.py, engine/evaluation/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F05.5.T01 — Define hypothesis group manifest and versioned protocol with baseline/candidates.
+- [ ] F05.5.T02 — Add ablation/placebo, seeds, primary outcome and budget.
+- [ ] F05.5.T03 — Freeze held-out cohort before execution and prevent selection from sealed labels.
+- [ ] F05.5.T04 — Link group run IDs and generate result card with limitations.
+- [ ] F05.5.T05 — Test failed candidate, null result and reproducible group fingerprint.
+
+**Acceptance:** Reproducible result card; no automatic promotion based on hindsight or sealed labels.
+
+#### F07.6 — Live inference and prospective evaluation (P1 extension)
+**Status:** Not started · **Depends on:** F04.3,F05.2,F05.4,F07.5 · **Target:** `engine/inference/live.py, engine/evaluation/settlement.py`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.6.T01 — Create authorized as-of-live inference context from provider snapshot.
+- [ ] F07.6.T02 — Commit timestamped predictions and pinned weights before future outcomes.
+- [ ] F07.6.T03 — Track maturity/settled_at and score only eligible immutable predictions.
+- [ ] F07.6.T04 — Support sealed interim protocol, distinguish backfilled/historical records.
+- [ ] F07.6.T05 — Test no future-data access, immutable forecasts, resumption and no real trade capability.
+
+**Acceptance:** No historical backfill counted as live; no execution of real orders.
+
+
+**M3 checkpoint:** demonstrate QQQ strategy (no ML) and user-data Chronos train/infer/eval with a shared spec envelope and artifact format; compare against simple baselines, not just existing performance.
+
+## M4 · Layer 4 — Experiences
+
+### E6 · Python SDK and CLI
+
+#### F06.1 — Public Python facade
+**Status:** Not started · **Depends on:** F04.4,F05.5,F02.4 · **Target:** `sdk/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F06.1.T01 — Expose typed discover, describe, validate and plan methods.
+- [ ] F06.1.T02 — Expose submit/status/cancel, list/get artifacts and compare/report methods.
+- [ ] F06.1.T03 — Add consistent public errors and capability serialization.
+- [ ] F06.1.T04 — Document stable extension and research spec import paths.
+- [ ] F06.1.T05 — Test end-to-end Python facade delegates to same runtime without duplicate code.
+
+**Acceptance:** SDK invokes engine only; no reimplementation of logic.
+
+#### F06.2 — CLI & config files
+**Status:** Not started · **Depends on:** F06.1 · **Target:** `experiences/cli/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F06.2.T01 — Create CLI commands for catalog, describe, validate, run and status.
+- [ ] F06.2.T02 — Add inspect, cancel, compare/report commands and output/error behavior.
+- [ ] F06.2.T03 — Parse versioned JSON/YAML spec or config under validation.
+- [ ] F06.2.T04 — Implement machine-readable JSON with stable exit codes.
+- [ ] F06.2.T05 — Compare CLI to SDK on deterministic same-spec fixture.
+
+**Acceptance:** CLI and SDK execute equivalent specs with same metrics and deterministic artifact fingerprint.
+
+#### F06.3 — Packaging and offline quickstart
+**Status:** Not started · **Depends on:** F06.1,F06.2 · **Target:** `pyproject.toml, examples/quickstart`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F06.3.T01 — Define CPU-only base dependency and optional model/MCP/dashboard extras.
+- [ ] F06.3.T02 — Write minimal offline installation and two runnable examples.
+- [ ] F06.3.T03 — Add package/import, fresh-venv smoke and legacy compatibility CI tests.
+- [ ] F06.3.T04 — Measure quickstart time and record resource limits.
+- [ ] F06.3.T05 — Verify no paid LLM, data credentials or GPU required for baseline.
+
+**Acceptance:** Fresh environment runs offline starter without data keys or paid LLM; measure quickstart latency.
+
+
+### E7 · Agent, research and observability experiences
+
+#### F07.1 — Local MCP server
+**Status:** Not started · **Depends on:** F06.1,F06.2 · **Target:** `experiences/mcp/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.1.T01 — Implement local tool server exposing catalog/describe/validate and schemas.
+- [ ] F07.1.T02 — Expose authorized run/status/cancel with idempotency and bounded outputs.
+- [ ] F07.1.T03 — Add results/compare/report tools using artifact IDs and pagination.
+- [ ] F07.1.T04 — Enforce scope, data permissions, no arbitrary shell/plugin install/spend/real orders.
+- [ ] F07.1.T05 — Test MCP and CLI/SDK same fixture spec and error responses.
+
+**Acceptance:** External compatible agent discovers registered plugins; equivalent CLI/MCP spec results.
+
+#### F07.2 — BYO agent workflow
+**Status:** Not started · **Depends on:** F07.1,F03.4 · **Target:** `experiences/agent_examples/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.2.T01 — Document bring-your-own agent setup and user-owned LLM keys.
+- [ ] F07.2.T02 — Create provider-neutral tool instructions for clarify→validate→execute→evidence.
+- [ ] F07.2.T03 — Implement QQQ example including explicit entry/exit and costs assumptions.
+- [ ] F07.2.T04 — Capture reproducible tool trace with redacted secrets, status and report IDs.
+- [ ] F07.2.T05 — Test a compatible external agent (or deterministic fixture client) without hosted LLM.
+
+**Acceptance:** Nontechnical test user asks backtest, sees assumptions and evidence; no hosted LLM.
+
+#### F07.3 — Research notebooks and evidence reports
+**Status:** Not started · **Depends on:** F06.1,F05.5 · **Target:** `experiences/notebooks/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.3.T01 — Create notebook for custom data/model training and baseline comparison.
+- [ ] F07.3.T02 — Create feature ablation and hypothesis preregistration example.
+- [ ] F07.3.T03 — Expose artifact load, matched cohorts and evidence plots via SDK.
+- [ ] F07.3.T04 — Export reproducible report and include assumptions/negative outcomes.
+- [ ] F07.3.T05 — Verify notebooks run using offline fixtures without copying engine logic.
+
+**Acceptance:** Researcher uses same registry/runtime without building an agent.
+
+#### F07.4 — Shared diagnostics dashboard
+**Status:** Not started · **Depends on:** F04.3,F02.4,F06.1,F07.1 · **Target:** `experiences/dashboard/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F07.4.T01 — Implement shared catalog and conformance status view.
+- [ ] F07.4.T02 — Add runtime/job status and backtest diagnostics (costs/exposure/drawdown).
+- [ ] F07.4.T03 — Add prediction, baseline comparison and hypothesis views from artifacts.
+- [ ] F07.4.T04 — Add SDK/CLI and MCP tool status/trace with credential redaction.
+- [ ] F07.4.T05 — Test read-only dashboard against same run IDs, errors and incomplete results.
+
+**Acceptance:** Same source of truth across views; failures, assumptions and provenance visible.
+
+
+**M4 checkpoint:** bring-your-own agent can run backtest and inspect results; researchers use custom models/data; live predictions timestamped correctly. The agent/tool host never requires hosting an LLM.
+
+## G1 · Cross-cutting readiness gate
+
+### E8 · Contributor ecosystem and launch readiness
+
+#### F08.1 — Contributor scaffolds and docs
+**Status:** Not started · **Depends on:** M1,M2,M4 · **Target:** `docs/contributing, templates/`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F08.1.T01 — Create plugin scaffold per supported component family.
+- [ ] F08.1.T02 — Document manifest/schema, fixture/test conventions and capability examples.
+- [ ] F08.1.T03 — Add model/data licensing and optional-dependency checklist.
+- [ ] F08.1.T04 — Write one-feature contribution guide and sample custom feature.
+- [ ] F08.1.T05 — Verify clean contributor can register feature without engine changes.
+
+**Acceptance:** First-time contributor registers a new feature with no core changes.
+
+#### F08.2 — Governance and review gates
+**Status:** Not started · **Depends on:** F02.4,F08.1 · **Target:** `docs/ governance, CI`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F08.2.T01 — Define component PR template with ownership and conformance tests.
+- [ ] F08.2.T02 — Define core RFC, compatibility/deprecation/migration rules.
+- [ ] F08.2.T03 — Enforce privileged-runtime/CI conditions for trusted vs untrusted plugins.
+- [ ] F08.2.T04 — Document secret, data-rights, budget and no-real-trade boundaries.
+- [ ] F08.2.T05 — Verify component and core-change review paths with simulated PRs.
+
+**Acceptance:** Component PR passes contract CI; breaking changes require migration and maintainer review.
+
+#### F08.3 — Independent reproduction pilot
+**Status:** Not started · **Depends on:** F08.1,F08.2,F07.1 · **Target:** `examples/contributor_pilot, evaluation`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F08.3.T01 — Select one independently contributed feature and fixed benchmark protocol.
+- [ ] F08.3.T02 — Validate manifests, data/model rights, hashes and baseline assumptions.
+- [ ] F08.3.T03 — Reproduce run in isolated local environment and verify matched results.
+- [ ] F08.3.T04 — Discover same component through SDK/CLI/MCP and research explorer.
+- [ ] F08.3.T05 — Record reproduction discrepancies and only qualify verified results.
+
+**Acceptance:** One external component independently reproduces; results usable through SDK/CLI/MCP.
+
+#### F08.4 — Public-ready benchmark catalog
+**Status:** Not started · **Depends on:** F08.3 · **Target:** `docs, README, benchmark catalog`
+**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+
+- [ ] F08.4.T01 — Audit name, licenses, rights and public migration options.
+- [ ] F08.4.T02 — Create frozen benchmark cards with baseline results, cohort, uncertainty and limitations.
+- [ ] F08.4.T03 — Review artifacts for private info, credentials, restricted data/weights and misleading claims.
+- [ ] F08.4.T04 — Prepare publication checklist, rollback/compatibility and contributor docs.
+- [ ] F08.4.T05 — Obtain explicit owner approval before any formal release or rename.
+
+**Acceptance:** No private artifacts/credentials, no misleading profitability claims; owner separately approves release.
+
+
+## 2. Definition of done for every feature
+
+- Isolated code and test changes within authorized scope; one feature, one reviewable change.
+- Documented public contracts and examples; no silent schema behavior change.
+- Unit/contract tests plus one targeted integration check for the relevant user entry point.
+- Reproduce offline with fixed seed where applicable; state actual test results, failures, and limitations.
+- Data rights and defaults explicit. No future data, holdout leakage, unauthorized network/compute or live orders.
+- Legacy tests and existing CLI/API remain green; no direct pushes to master, unrelated repository rename, or release outside approved feature scope.
+
+## 3. Initial implementation batch
+
+Start with **F00.1, F00.2 and F01.1**. Inventory before migration, preserve legacy behavior, create the proposed component folder structure and minimal contracts, and present the baseline/contract tests for review. Then parallelize F01.2–F01.7, integrate in dependency order, and pause at M1 to validate the ecosystem before formalizing M2 core contracts and building the M3 engine. Every milestone has an explicit review gate. Update evidence and status here after each feature PR.
