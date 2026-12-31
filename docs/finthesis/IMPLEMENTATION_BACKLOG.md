@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **30/40 features complete; 152/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **31/40 features complete; 157/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 4/7 | In progress |
+| M4 — Experiences | 5/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Local MCP server F07.1 merged with both CI. F07.2 deterministic bring-your-own-agent example in review; notebooks and read-only dashboard next.
+**Current wave:** Provider-neutral external agent example F07.2 merged. F07.3 research notebooks in review; shared read-only diagnostics dashboard next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -478,8 +478,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** External compatible agent discovers registered plugins; equivalent CLI/MCP spec results.
 
 #### F07.2 — BYO agent workflow
-**Status:** Review · **Depends on:** F07.1,F03.4 · **Target:** `experiences/agent_examples/`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Actual official MCP deterministic external client completed 15/15 tool calls on identical 16-period synthetic QQQ SMA/cash/hold experiment; assumptions, approved configuration, immutable metrics/trace/SVG and explicit negative result, credential env omission verified; independently rerun with real stdio; no hosted LLM/market data; PR CI pending.
+**Status:** Done · **Depends on:** F07.1,F03.4 · **Target:** `experiences/agent_examples/`
+**Owner:** Agent 2 · **PR/commit:** [#68](https://github.com/manthanthakker/BitcoinPrediction/pull/68) (merged 51b8b46) · **Test evidence:** Actual official MCP deterministic external client completed 15/15 tool calls on identical 16-period synthetic QQQ SMA/cash/hold experiment; assumptions, approved configuration, immutable metrics/trace/SVG and explicit negative result, credential env omission verified; independently rerun with real stdio; no hosted LLM/market data; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52913922510); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52913922530).
 
 - [x] F07.2.T01 — Document bring-your-own agent setup and user-owned LLM keys.
 - [x] F07.2.T02 — Create provider-neutral tool instructions for clarify→validate→execute→evidence.
@@ -490,14 +490,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Nontechnical test user asks backtest, sees assumptions and evidence; no hosted LLM.
 
 #### F07.3 — Research notebooks and evidence reports
-**Status:** Not started · **Depends on:** F06.1,F05.5 · **Target:** `experiences/notebooks/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F06.1,F05.5 · **Target:** `experiences/notebooks/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Two genuine notebooks, offline synthetic custom CSV and feature/model/JSON codec, SDK train/checkpoint+infer/eval, persistence/ablation and prereg negative result, saved JSON/SVG. Every actual notebook code cell executed in fresh subprocess/workspace and independently re-run; Jupyter UI not installed/rendered; PR CI pending.
 
-- [ ] F07.3.T01 — Create notebook for custom data/model training and baseline comparison.
-- [ ] F07.3.T02 — Create feature ablation and hypothesis preregistration example.
-- [ ] F07.3.T03 — Expose artifact load, matched cohorts and evidence plots via SDK.
-- [ ] F07.3.T04 — Export reproducible report and include assumptions/negative outcomes.
-- [ ] F07.3.T05 — Verify notebooks run using offline fixtures without copying engine logic.
+- [x] F07.3.T01 — Create notebook for custom data/model training and baseline comparison.
+- [x] F07.3.T02 — Create feature ablation and hypothesis preregistration example.
+- [x] F07.3.T03 — Expose artifact load, matched cohorts and evidence plots via SDK.
+- [x] F07.3.T04 — Export reproducible report and include assumptions/negative outcomes.
+- [x] F07.3.T05 — Verify notebooks run using offline fixtures without copying engine logic.
 
 **Acceptance:** Researcher uses same registry/runtime without building an agent.
 
