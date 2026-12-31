@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **39/40 features complete; 194/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026 (Pacific time):** all **40 implementation feature PRs (#38–#77) are merged; 39/40 feature acceptance gates complete; 194/198 engineering tasks complete.** The remaining F08.4 release-approval gate is deliberately blocked pending the owner’s decision; implementation is not a formal release. Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -17,9 +17,9 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 14/14 | Done |
 | M4 — Experiences | 7/7 | Done |
-| G1 — Contributor & publication readiness | 3/4 | In progress |
+| G1 — Contributor & publication readiness | 3/4 | Blocked: formal release decision |
 
-**Current wave:** F08.3 simulated contributor rehearsal merged. F08.4 frozen synthetic evidence catalog and working-name/release gate in review; formal release not authorized and name/licensing/manual review prerequisites remain.
+**Current wave:** implementation PRs merged; maintenance and review only. Four conditional tasks remain: F03.4.T05 licensed historical QQQ data/run; F07.5.T01 provider-specific access and rights verification; F07.7.T04 actual Chronos-Bolt checkpoint matched comparison (mock transport tested); F08.4.T05 explicit formal release/rename approval. No real market claims, new package publication, or repository rename.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -557,8 +557,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** One external component independently reproduces; results usable through SDK/CLI/MCP.
 
 #### F08.4 — Public-ready benchmark catalog
-**Status:** Review · **Depends on:** F08.3 · **Target:** `docs, README, benchmark catalog`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Regenerated synthetic-only public benchmark cards: 16-period QQQ-like backtest, 3 held-out synthetic forecast origins, verified recorded 7-period simulated contributor pilot. Exact regeneration/test and tracked-source audit passed with manual legacy output review still needed; existing commercial Finthesis name collision documented; no release, rename, PyPI, private data or investment performance claim. Separate owner release decision pending; PR CI pending.
+**Status:** Blocked (formal release decision; implementation merged) · **Depends on:** F08.3 · **Target:** `docs, README, benchmark catalog`
+**Owner:** Agent 1 · **PR/commit:** [#77](https://github.com/manthanthakker/BitcoinPrediction/pull/77) / `2c1ea655c087b581bd55a94f65a2f3d5553e9cdc` · **Test evidence:** Regenerated synthetic-only public benchmark cards: 16-period QQQ-like backtest, 3 held-out synthetic forecast origins, verified recorded 7-period simulated contributor pilot. Exact regeneration/test and tracked-source audit passed with manual legacy output review still needed; existing commercial Finthesis name collision documented; no release, rename, PyPI, private data or investment performance claim. Separate owner release decision pending. [Research CI](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52924641205) and [offline package CI](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52924641150) passed after the isolated Git archive regression fix. Tracked checkout audit: 313 files, zero high-confidence findings, eight manual review flags; not a security/history/rights clearance.
 
 - [x] F08.4.T01 — Audit name, licenses, rights and public migration options.
 - [x] F08.4.T02 — Create frozen benchmark cards with baseline results, cohort, uncertainty and limitations.
