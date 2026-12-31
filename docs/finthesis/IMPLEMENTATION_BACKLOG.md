@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **8/40 features complete; 43/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **9/40 features complete; 48/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 6/9 | In progress |
-| M2 — Core contracts | 0/4 | Not started |
+| M1 — Component ecosystem | 7/9 | In progress |
+| M2 — Core contracts | 0/4 | In progress |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** G0 and F01.1–F01.6 merged with green CI. F01.7 evaluators in review; core contract features prepared in isolated branches. Dependency-ordered merge only.
+**Current wave:** G0 and seven essential M1 components merged with green CI; two optional M1 expansions remain. F02.1 registry in review; F02.2–F02.4 prepared in isolated branches. No private research or data published.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -142,8 +142,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Hand-specified decisions match expected positions; no direct trade submission.
 
 #### F01.7 — Evaluator plugins
-**Status:** Review · **Depends on:** F01.1,F01.4 · **Target:** `components/evaluators/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Focused forecast/portfolio evaluator, task and contract regressions passed; all M1 core components integrated in pinned environment, independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.1,F01.4 · **Target:** `components/evaluators/`
+**Owner:** Agent 3 · **PR/commit:** [#46](https://github.com/manthanthakker/BitcoinPrediction/pull/46) (merged 7779322) · **Test evidence:** Focused forecast/portfolio evaluator, task and contract regressions passed; all M1 core components integrated in pinned environment, independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52903575034).
 
 - [x] F01.7.T01 — Implement forecast MAE and direction metric with input validation.
 - [x] F01.7.T02 — Implement simulated return, volatility, drawdown, turnover and costs.
@@ -185,14 +185,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E2 · Research specification and plugin discovery
 
 #### F02.1 — Manifest & registry
-**Status:** Not started · **Depends on:** F01.1 · **Target:** `core/registry.py, core/schemas.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1 · **Target:** `core/registry.py, core/schemas.py`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Registry and core contract tests, catalog integration for all 20 built-ins and independent SemVer review passed; pinned M1/M2 preview full suite 83/83 passed; PR CI pending.
 
-- [ ] F02.1.T01 — Define namespaced manifest ID, version, kind, capabilities and parameter schema.
-- [ ] F02.1.T02 — Add built-in catalog registration and lookup by kind/ID/version.
-- [ ] F02.1.T03 — Validate compatibility, license metadata and duplicates without importing arbitrary code.
-- [ ] F02.1.T04 — Expose discovery and inspect payload with scoped dependencies/resources.
-- [ ] F02.1.T05 — Test deterministic ordering, unknown IDs, version mismatch and duplicate IDs.
+- [x] F02.1.T01 — Define namespaced manifest ID, version, kind, capabilities and parameter schema.
+- [x] F02.1.T02 — Add built-in catalog registration and lookup by kind/ID/version.
+- [x] F02.1.T03 — Validate compatibility, license metadata and duplicates without importing arbitrary code.
+- [x] F02.1.T04 — Expose discovery and inspect payload with scoped dependencies/resources.
+- [x] F02.1.T05 — Test deterministic ordering, unknown IDs, version mismatch and duplicate IDs.
 
 **Acceptance:** Duplicate/incompatible plugins rejected; discovery requires no execution of arbitrary code.
 
