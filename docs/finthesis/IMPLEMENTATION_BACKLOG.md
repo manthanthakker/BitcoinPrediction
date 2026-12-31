@@ -8,12 +8,12 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **4/40 features complete; 23/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **5/40 features complete; 28/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 2/9 | In progress |
+| M1 — Component ecosystem | 3/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
@@ -94,8 +94,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Missing/invalid data rejected; point-in-time snapshot deterministic; calendar fixtures pass.
 
 #### F01.3 — Technical features
-**Status:** Review · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** 28 focused stdlib indicator/core cases plus 7 integrated pinned groups passed; independent cross-review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
+**Owner:** Agent 3 · **PR/commit:** [#42](https://github.com/manthanthakker/BitcoinPrediction/pull/42) (merged 6e388a5) · **Test evidence:** 28 focused stdlib indicator/core cases plus 7 integrated pinned groups passed; independent cross-review approved; GitHub CI [passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52901833209).
 
 - [x] F01.3.T01 — Implement lagged returns and rolling SMA/EMA with exact window semantics.
 - [x] F01.3.T02 — Implement MACD/RSI/volume features using available rows only.
@@ -106,14 +106,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Feature output matches hand-calculated fixtures; future data injection test fails safely.
 
 #### F01.4 — Tasks and targets
-**Status:** In progress · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** 27 focused task/core cases + 8 pinned integrated groups passed, independent review approved; PR CI pending.
 
-- [ ] F01.4.T01 — Define return target and direction probability task IDs.
-- [ ] F01.4.T02 — Specify horizon type (UTC vs exchange sessions) and target/settlement timestamp.
-- [ ] F01.4.T03 — Construct labels independently from prediction context.
-- [ ] F01.4.T04 — Declare output schema and applicable metrics for each task.
-- [ ] F01.4.T05 — Test weekends/holidays, horizon boundaries and label eligibility at cutoff.
+- [x] F01.4.T01 — Define return target and direction probability task IDs.
+- [x] F01.4.T02 — Specify horizon type (UTC vs exchange sessions) and target/settlement timestamp.
+- [x] F01.4.T03 — Construct labels independently from prediction context.
+- [x] F01.4.T04 — Declare output schema and applicable metrics for each task.
+- [x] F01.4.T05 — Test weekends/holidays, horizon boundaries and label eligibility at cutoff.
 
 **Acceptance:** BTC day vs equity session alignment correct; labels are unavailable before settlement.
 
