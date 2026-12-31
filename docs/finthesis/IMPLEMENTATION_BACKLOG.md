@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **36/40 features complete; 180/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **37/40 features complete; 185/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -17,9 +17,9 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 14/14 | Done |
 | M4 — Experiences | 7/7 | Done |
-| G1 — Contributor & publication readiness | 0/4 | In progress |
+| G1 — Contributor & publication readiness | 1/4 | In progress |
 
-**Current wave:** All architecture and optional extension PRs merged; historical data rights and genuine optional model benchmark pending. F08.1 contributor scaffolds in review; governance/reproduction/catalog gates next.
+**Current wave:** Contributor scaffold F08.1 merged after source-checkout CI import fix. F08.2 governance and review gates in review; both hosted workflows must pass.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -521,8 +521,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E8 · Contributor ecosystem and launch readiness
 
 #### F08.1 — Contributor scaffolds and docs
-**Status:** Review · **Depends on:** M1,M2,M4 · **Target:** `docs/contributing, templates/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** All six plugin-family scaffolds and concise contribution guide, typed manifest/fixture/rights/optional-dependency requirements, independent custom feature registered and actual SDK execution without core changes; golden fail-closed tests and independent review passed; Initial hosted discovery found an import-path issue in the standalone template; fixed source-checkout discovery, reverified without PYTHONPATH; PR CI pending.
+**Status:** Done · **Depends on:** M1,M2,M4 · **Target:** `docs/contributing, templates/`
+**Owner:** Agent 3 · **PR/commit:** [#74](https://github.com/manthanthakker/BitcoinPrediction/pull/74) (merged 4cce0d5) · **Test evidence:** All six plugin-family scaffolds and concise contribution guide, typed manifest/fixture/rights/optional-dependency requirements, independent custom feature registered and actual SDK execution without core changes; golden fail-closed tests and independent review passed; Initial hosted discovery found an import-path issue in the standalone template; fixed source-checkout discovery, reverified without PYTHONPATH; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52920426279); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52920426286).
 
 - [x] F08.1.T01 — Create plugin scaffold per supported component family.
 - [x] F08.1.T02 — Document manifest/schema, fixture/test conventions and capability examples.
@@ -533,14 +533,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** First-time contributor registers a new feature with no core changes.
 
 #### F08.2 — Governance and review gates
-**Status:** Not started · **Depends on:** F02.4,F08.1 · **Target:** `docs/ governance, CI`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F02.4,F08.1 · **Target:** `docs/ governance, CI`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** PR/RFC templates, structural protected-path routing and migration metadata gate, reviewed base dependency/gate provisioning; read-only token, pinned checkout without credentials, nonroot bounded offline container execution. Focused simulated governance and contributor tests, YAML/shell validation and independent review passed; hosted Docker CI required, no branch protection changes; PR CI pending.
 
-- [ ] F08.2.T01 — Define component PR template with ownership and conformance tests.
-- [ ] F08.2.T02 — Define core RFC, compatibility/deprecation/migration rules.
-- [ ] F08.2.T03 — Enforce privileged-runtime/CI conditions for trusted vs untrusted plugins.
-- [ ] F08.2.T04 — Document secret, data-rights, budget and no-real-trade boundaries.
-- [ ] F08.2.T05 — Verify component and core-change review paths with simulated PRs.
+- [x] F08.2.T01 — Define component PR template with ownership and conformance tests.
+- [x] F08.2.T02 — Define core RFC, compatibility/deprecation/migration rules.
+- [x] F08.2.T03 — Enforce privileged-runtime/CI conditions for trusted vs untrusted plugins.
+- [x] F08.2.T04 — Document secret, data-rights, budget and no-real-trade boundaries.
+- [x] F08.2.T05 — Verify component and core-change review paths with simulated PRs.
 
 **Acceptance:** Component PR passes contract CI; breaking changes require migration and maintainer review.
 

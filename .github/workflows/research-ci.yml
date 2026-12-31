@@ -1,6 +1,7 @@
 name: Bitcoin research CI
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [master]
 permissions:
@@ -8,21 +9,75 @@ permissions:
 jobs:
   offline-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      PYTHONHASHSEED: "42"
-      TF_DETERMINISTIC_OPS: "1"
-      TF_ENABLE_ONEDNN_OPTS: "0"
-      TF_NUM_INTRAOP_THREADS: "1"
-      TF_NUM_INTEROP_THREADS: "1"
-      OMP_NUM_THREADS: "1"
-      OPENBLAS_NUM_THREADS: "1"
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          python-version: "3.12"
-          cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pip check
-      - run: python -m unittest discover -v
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Provision reviewed public dependencies, no repository code
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/finthesis-deps"
+          mkdir -p "$deps"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+            git show "$BASE_SHA:requirements.txt" > "$deps/requirements.txt"
+          else
+            git show HEAD:requirements.txt > "$deps/requirements.txt"
+          fi
+          cat > "$deps/Dockerfile" <<'DOCKER'
+          FROM python:3.12-bookworm
+          COPY requirements.txt /requirements.txt
+          RUN python -m pip install --no-cache-dir -r /requirements.txt && python -m pip check
+          DOCKER
+          docker build --tag finthesis-reviewed-deps "$deps"
+      - name: Execute legacy and component tests without network or credentials
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/finthesis-source"
+          review="$RUNNER_TEMP/finthesis-review"
+          mkdir -p "$source" "$review"
+          git archive HEAD | tar -xf - -C "$source"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --no-renames --name-only -z "$BASE_SHA" HEAD > "$review/paths.nul"
+            python -I -S - "$review" "$GITHUB_EVENT_PATH" <<'PY'
+          import json, pathlib, sys
+          folder = pathlib.Path(sys.argv[1])
+          paths = folder.joinpath("paths.nul").read_bytes().decode("utf-8").split("\0")
+          body = json.loads(pathlib.Path(sys.argv[2]).read_text())["pull_request"].get("body") or ""
+          folder.joinpath("request.json").write_text(json.dumps({"paths": [p for p in paths if p], "body": body}))
+          PY
+            # Prefer the previously reviewed gate on subsequent PRs. The first
+            # introduction necessarily tests the proposed gate instead.
+            if git cat-file -e "$BASE_SHA:scripts/review_gate.py" 2>/dev/null; then
+              git show "$BASE_SHA:scripts/review_gate.py" > "$review/review_gate.py"
+            fi
+          fi
+          chmod -R a+rX "$source" "$review"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --read-only --user 65534:65534 --pids-limit 512 --memory 5g --cpus 2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=2g,mode=1777 \
+            --mount "type=bind,src=$source,dst=/source,readonly" \
+            --mount "type=bind,src=$review,dst=/review,readonly" \
+            -e HOME=/tmp -e PYTHONHASHSEED=42 -e PYTHONPATH=/tmp/work/src \
+            -e PIP_NO_INDEX=1 -e TF_DETERMINISTIC_OPS=1 -e TF_ENABLE_ONEDNN_OPTS=0 \
+            -e TF_NUM_INTRAOP_THREADS=1 -e TF_NUM_INTEROP_THREADS=1 \
+            -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
+            finthesis-reviewed-deps sh -ec '
+              mkdir /tmp/work
+              cp -R /source/. /tmp/work/
+              cd /tmp/work
+              if [ -f /review/request.json ]; then
+                if [ -f /review/review_gate.py ]; then
+                  python -I -S /review/review_gate.py /review/request.json
+                else
+                  python -I -S scripts/review_gate.py /review/request.json
+                fi
+              fi
+              python -m unittest discover -v
+            '

@@ -8,15 +8,43 @@ permissions:
 jobs:
   wheel-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       matrix:
         python: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          python-version: ${{ matrix.python }}
-      - run: python -m pip install setuptools==84.2.1 wheel==0.48.0
-      - run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$RUNNER_TEMP/finthesis-wheels" .
-      - run: python tests/packaging_smoke.py "$RUNNER_TEMP"/finthesis-wheels/finthesis_research-*.whl
+          persist-credentials: false
+      - name: Provision pinned build tools, no repository code
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/finthesis-build-tools"
+          mkdir -p "$deps"
+          cat > "$deps/Dockerfile" <<'DOCKER'
+          ARG PYTHON_VERSION
+          FROM python:${PYTHON_VERSION}-bookworm
+          RUN python -m pip install --no-cache-dir setuptools==84.2.1 wheel==0.48.0
+          DOCKER
+          docker build --build-arg "PYTHON_VERSION=$PYTHON_VERSION" --tag finthesis-build-tools "$deps"
+      - name: Build and smoke-test the wheel in a disposable offline container
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/finthesis-source"
+          mkdir -p "$source"
+          git archive HEAD | tar -xf - -C "$source"
+          chmod -R a+rX "$source"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --read-only --user 65534:65534 --pids-limit 256 --memory 2g --cpus 2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=1g,mode=1777 \
+            --mount "type=bind,src=$source,dst=/source,readonly" \
+            -e HOME=/tmp -e PYTHONHASHSEED=42 -e PYTHONPATH=/tmp/work/src -e PIP_NO_INDEX=1 \
+            finthesis-build-tools sh -ec '
+              mkdir /tmp/work /tmp/wheels
+              cp -R /source/. /tmp/work/
+              cd /tmp/work
+              python -m pip wheel --no-deps --no-build-isolation --wheel-dir /tmp/wheels .
+              python tests/packaging_smoke.py /tmp/wheels/finthesis_research-*.whl
+            '
