@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **6/40 features complete; 33/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **7/40 features complete; 38/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 4/9 | In progress |
+| M1 — Component ecosystem | 5/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** G0 and F01.1–F01.4 merged with green CI. F01.5 baseline models in review; strategy, evaluator and core contract features prepared in isolated branches. Dependency-ordered merge only.
+**Current wave:** G0 and F01.1–F01.5 merged with green CI. F01.6 strategy plugins in review; evaluator and core contract features prepared in isolated branches. Dependency-ordered merge only.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -118,8 +118,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** BTC day vs equity session alignment correct; labels are unavailable before settlement.
 
 #### F01.5 — Baseline model adapters
-**Status:** Review · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** 37 focused pinned cases and 9 integrated groups passed; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
+**Owner:** Agent 1 · **PR/commit:** [#44](https://github.com/manthanthakker/BitcoinPrediction/pull/44) (merged eeee3e2) · **Test evidence:** 37 focused pinned cases and 9 integrated groups passed; independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52902730503).
 
 - [x] F01.5.T01 — Implement persistence and historical mean/simple baseline with pinned semantics.
 - [x] F01.5.T02 — Wrap rather than rewrite existing tree model behind fit/predict API.
@@ -130,14 +130,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Each runs against tiny fixtures; prediction types and missing/failed values explicit.
 
 #### F01.6 — Strategy plugins
-**Status:** In progress · **Depends on:** F01.1,F01.3 · **Target:** `components/strategies/`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1,F01.3 · **Target:** `components/strategies/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** 24 focused strategy/core cases, technical-feature regressions and 10 pinned integrated groups passed; independent warm-up boundary review approved; PR CI pending.
 
-- [ ] F01.6.T01 — Define decision context and target position/weight type.
-- [ ] F01.6.T02 — Implement cash and buy-and-hold reference signal rules.
-- [ ] F01.6.T03 — Implement SMA long/cash rule with explicit threshold and warm-up.
-- [ ] F01.6.T04 — Separate signal generation from fills and actual trading.
-- [ ] F01.6.T05 — Golden test signals at crossovers, missing data and no future dependency.
+- [x] F01.6.T01 — Define decision context and target position/weight type.
+- [x] F01.6.T02 — Implement cash and buy-and-hold reference signal rules.
+- [x] F01.6.T03 — Implement SMA long/cash rule with explicit threshold and warm-up.
+- [x] F01.6.T04 — Separate signal generation from fills and actual trading.
+- [x] F01.6.T05 — Golden test signals at crossovers, missing data and no future dependency.
 
 **Acceptance:** Hand-specified decisions match expected positions; no direct trade submission.
 
