@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **13/40 features complete; 68/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **14/40 features complete; 73/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 0/14 | In progress |
+| M3 — Execution engine | 1/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** M2 core contracts complete. F03.1 historical replay in review; accounting, metrics and synthetic QQQ workflow prepared in isolated branches.
+**Current wave:** Historical replay F03.1 merged. F03.2 simulated accounting in review; metrics and QQQ reference workflow next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -242,8 +242,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E3 · Backtest and strategy evaluation
 
 #### F03.1 — Historical replay
-**Status:** Review · **Depends on:** F01.2,F01.6,F02.3 · **Target:** `engine/backtest/replay.py`
-**Owner:** Agent 2 + Agent 3 · **PR/commit:** — · **Test evidence:** Chronological replay, as-of isolation, next tradable open and complete-session terminal boundary tests passed; independently reviewed with accounting integration smoke, pinned combined preview 88 groups with one expected optional skip; PR CI pending.
+**Status:** Done · **Depends on:** F01.2,F01.6,F02.3 · **Target:** `engine/backtest/replay.py`
+**Owner:** Agent 2 + Agent 3 · **PR/commit:** [#51](https://github.com/manthanthakker/BitcoinPrediction/pull/51) (merged c4fe987) · **Test evidence:** Chronological replay, as-of isolation, next tradable open and complete-session terminal boundary tests passed; independently reviewed with accounting integration smoke, pinned combined preview 88 groups with one expected optional skip; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52905533004).
 
 - [x] F03.1.T01 — Implement chronological session/UTC iteration and warm-up window.
 - [x] F03.1.T02 — Create as-of feature/decision slice at each origin.
@@ -254,14 +254,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** No peek into future; next tradable session behavior on holidays and gaps.
 
 #### F03.2 — Simulated fills and accounting
-**Status:** Not started · **Depends on:** F03.1 · **Target:** `engine/backtest/accounting.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F03.1 · **Target:** `engine/backtest/accounting.py`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Hand-checked Decimal next-open fills, fees/slippage, tick/lot rounding, dividends/splits/cash yield and no future close sizing; independent review and complete-session replay/accounting integration smoke passed; PR CI pending.
 
-- [ ] F03.2.T01 — Implement cash/position state and target-weight-to-order simulation.
-- [ ] F03.2.T02 — Apply next tradable open fill, price/quantity rounding and explicit cost/slippage.
-- [ ] F03.2.T03 — Account for dividends/splits and optional cash yield under declared policy.
-- [ ] F03.2.T04 — Enforce exposure/leverage policy and record fills, turnover, cash and equity ledger.
-- [ ] F03.2.T05 — Validate hand-calculated accounting and no same-bar execution.
+- [x] F03.2.T01 — Implement cash/position state and target-weight-to-order simulation.
+- [x] F03.2.T02 — Apply next tradable open fill, price/quantity rounding and explicit cost/slippage.
+- [x] F03.2.T03 — Account for dividends/splits and optional cash yield under declared policy.
+- [x] F03.2.T04 — Enforce exposure/leverage policy and record fills, turnover, cash and equity ledger.
+- [x] F03.2.T05 — Validate hand-calculated accounting and no same-bar execution.
 
 **Acceptance:** Hand-checked accounting fixtures, no same-bar lookahead, explicit assumptions.
 
