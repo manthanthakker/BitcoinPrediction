@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **16/40 features complete; 82/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **17/40 features complete; 87/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 3/14 | In progress |
+| M3 — Execution engine | 4/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Backtest portfolio metrics F03.3 merged. F03.4 offline synthetic reference in review; historical licensed example deferred until rights verified. Plan compiler next.
+**Current wave:** Offline QQQ reference F03.4 merged; historical licensed T05 remains deferred. F04.1 compiler in review; runtime executor, artifact and report features prepared.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -278,8 +278,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Expected toy results exact within tolerance; include incomplete periods and data flags.
 
 #### F03.4 — QQQ SMA reference workflow
-**Status:** Review · **Depends on:** F03.1,F03.2,F03.3 · **Target:** `examples/qqq_sma/, tests/integration`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Synthetic 150-session SMA reference, 149 warm-up and 16 complete valuation sessions, independent golden fills and equity, deterministic comparison/chart, terminal partial session omitted; offline tests and independent review passed; historical licensed example not run because authorized data not verified; PR CI pending.
+**Status:** Done · **Depends on:** F03.1,F03.2,F03.3 · **Target:** `examples/qqq_sma/, tests/integration`
+**Owner:** Agent 1 · **PR/commit:** [#54](https://github.com/manthanthakker/BitcoinPrediction/pull/54) (merged 1722a00) · **Test evidence:** Synthetic 150-session SMA reference, 149 warm-up and 16 complete valuation sessions, independent golden fills and equity, deterministic comparison/chart, terminal partial session omitted; offline tests and independent review passed; historical licensed example not run because authorized data not verified; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52906682642).
 
 - [x] F03.4.T01 — Create structured 150-session SMA long/cash QQQ example incl warm-up and rules.
 - [x] F03.4.T02 — Run offline synthetic equity fixture and confirm baseline decisions/fills.
@@ -295,14 +295,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E4 · Shared execution runtime and evidence
 
 #### F04.1 — Plan compiler
-**Status:** Not started · **Depends on:** F02.3,F03.4 · **Target:** `engine/runtime/planner.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F02.3,F03.4 · **Target:** `engine/runtime/planner.py`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Canonical typed stage DAG, exact normalized bindings, trusted registry recompilation, code+input-bound reuse identity, matched hypothesis policy; QQQ reference plan has no fit/labels stages; focused and integrated tests plus independent review passed; PR CI pending.
 
-- [ ] F04.1.T01 — Map each research kind to typed stage DAG with explicit inputs/outputs.
-- [ ] F04.1.T02 — Resolve versioned plugin IDs, data snapshot and budgets.
-- [ ] F04.1.T03 — Create immutable plan hash and idempotency key.
-- [ ] F04.1.T04 — Reject invalid stage dependencies and unsupported capabilities.
-- [ ] F04.1.T05 — Assert backtest has no training stage and equivalent specs produce equivalent plan.
+- [x] F04.1.T01 — Map each research kind to typed stage DAG with explicit inputs/outputs.
+- [x] F04.1.T02 — Resolve versioned plugin IDs, data snapshot and budgets.
+- [x] F04.1.T03 — Create immutable plan hash and idempotency key.
+- [x] F04.1.T04 — Reject invalid stage dependencies and unsupported capabilities.
+- [x] F04.1.T05 — Assert backtest has no training stage and equivalent specs produce equivalent plan.
 
 **Acceptance:** Canonical immutable plan; backtest workflow no training stage.
 
