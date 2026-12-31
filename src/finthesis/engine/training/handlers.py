@@ -13,6 +13,7 @@ from ...components.features import EMA, MACD, RSI, SMA, LaggedReturn, VolumeSMA
 from ...components.models.baselines import HistoricalMean, Persistence
 from ...components.models.chronos import Chronos2LoRA, Chronos2LoRACodec, Chronos2ZeroShot
 from ...components.models.random_forest import RandomForest
+from ...components.models.optional.chronos_bolt import ChronosBoltTiny
 from ...components.tasks.direction import DirectionUpTask
 from ...components.tasks.returns import LogReturnTask, QuantileLogReturnTask
 from ...core.contracts import Feature, FeatureBatch, InferenceContext, Observation, Task, TaskDefinition, TaskRequest
@@ -41,6 +42,7 @@ _REFERENCE = {
     "finthesis/persistence": Persistence, "finthesis/historical-mean": HistoricalMean,
     "finthesis/random-forest": RandomForest,
     "finthesis/chronos2-zero-shot": Chronos2ZeroShot, "finthesis/chronos2-lora": Chronos2LoRA,
+    "finthesis/chronos-bolt-tiny": ChronosBoltTiny,
 }
 
 
