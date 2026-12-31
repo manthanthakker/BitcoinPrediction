@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="420" viewBox="0 0 1400 420" role="img" aria-labelledby="title desc">
+  <title id="title">Finthesis — an agent-native GenAI framework for financial research</title>
+  <desc id="desc">An original project banner showing how data, features, models, strategies and evaluators connect through one research engine to reproducible evidence. All colors and labels represent software components, not investment results.</desc>
+  <defs>
+    <linearGradient id="surface" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#10223d"/>
+      <stop offset="1" stop-color="#173a56"/>
+    </linearGradient>
+    <linearGradient id="engine" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#13566a"/>
+      <stop offset="1" stop-color="#1b5362"/>
+    </linearGradient>
+    <pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse">
+      <path d="M 35 0 L 0 0 0 35" fill="none" stroke="#bad5e8" stroke-opacity=".065"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="420" rx="24" fill="url(#surface)"/>
+  <rect width="1400" height="420" rx="24" fill="url(#grid)"/>
+  <circle cx="1180" cy="30" r="360" fill="#278b91" opacity=".08"/>
+  <circle cx="1270" cy="400" r="250" fill="#8b73d5" opacity=".07"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="52" y="48" width="372" height="31" rx="15" fill="#224359" stroke="#4f8e98"/>
+    <circle cx="70" cy="63.5" r="5" fill="#72e0ce"/>
+    <text x="84" y="69" fill="#beeee9" font-size="14" font-weight="700" letter-spacing="1.3">OPEN-SOURCE RESEARCH FRAMEWORK</text>
+    <text x="50" y="167" fill="#ffffff" font-size="83" font-weight="700" letter-spacing="-3">Finthesis</text>
+    <text x="55" y="210" fill="#d5e5f1" font-size="25" font-weight="500">Agent-native GenAI for financial research</text>
+    <text x="55" y="250" fill="#bcd8e5" font-size="19">One engine. Multiple entry points.</text>
+    <text x="55" y="278" fill="#bcd8e5" font-size="19">Discover · Experiment · Validate.</text>
+
+    <g transform="translate(55 323)">
+      <rect width="129" height="42" rx="9" fill="#263f62" stroke="#7398eb"/>
+      <text x="64.5" y="26.5" fill="#d4e2ff" font-size="15" text-anchor="middle" font-weight="700">Agent / MCP</text>
+      <rect x="143" width="128" height="42" rx="9" fill="#284a59" stroke="#72c9ba"/>
+      <text x="207" y="26.5" fill="#c5f5e5" font-size="15" text-anchor="middle" font-weight="700">Python / CLI</text>
+      <rect x="285" width="148" height="42" rx="9" fill="#3d405e" stroke="#b19aee"/>
+      <text x="359" y="26.5" fill="#e6dcfa" font-size="15" text-anchor="middle" font-weight="700">Research UI</text>
+    </g>
+
+    <g stroke="#8eb1c5" stroke-width="2" opacity=".78" fill="none">
+      <path d="M828 95 H 855 Q 867 95 867 107 V 184 H 892"/>
+      <path d="M828 151 H 852 Q 863 151 863 163 V 196 H 892"/>
+      <path d="M828 207 H 892"/>
+      <path d="M828 263 H 852 Q 863 263 863 251 V 220 H 892"/>
+      <path d="M828 319 H 855 Q 867 319 867 307 V 232 H 892"/>
+      <path d="M1110 207 H 1155"/>
+    </g>
+    <g font-size="16" font-weight="700" text-anchor="middle">
+      <rect x="661" y="72" width="167" height="46" rx="10" fill="#253f63" stroke="#789ff2"/>
+      <text x="744.5" y="101" fill="#e1edff">Data</text>
+      <rect x="661" y="128" width="167" height="46" rx="10" fill="#3d3d61" stroke="#b59cee"/>
+      <text x="744.5" y="157" fill="#ece0ff">Features</text>
+      <rect x="661" y="184" width="167" height="46" rx="10" fill="#234b56" stroke="#69d0be"/>
+      <text x="744.5" y="213" fill="#d0fff0">Models</text>
+      <rect x="661" y="240" width="167" height="46" rx="10" fill="#544b38" stroke="#e5b875"/>
+      <text x="744.5" y="269" fill="#ffedcd">Strategies</text>
+      <rect x="661" y="296" width="167" height="46" rx="10" fill="#493e59" stroke="#c6a0e3"/>
+      <text x="744.5" y="325" fill="#f1defc">Evaluators</text>
+    </g>
+    <rect x="892" y="145" width="218" height="124" rx="17" fill="url(#engine)" stroke="#7be4cf" stroke-width="2"/>
+    <text x="1001" y="178" fill="#92ddcf" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.9">SHARED RUNTIME</text>
+    <text x="1001" y="205" fill="white" text-anchor="middle" font-size="22" font-weight="700">Research Engine</text>
+    <text x="1001" y="234" fill="#d7ece9" text-anchor="middle" font-size="15">Backtest · Train · Infer</text>
+    <text x="1001" y="253" fill="#d7ece9" text-anchor="middle" font-size="15">Evaluate</text>
+    <rect x="1155" y="145" width="195" height="124" rx="17" fill="#273b5b" stroke="#a1c3f4" stroke-width="2"/>
+    <text x="1252" y="183" fill="#c6dcff" font-size="13" letter-spacing="1.35" font-weight="700" text-anchor="middle">REPRODUCIBLE</text>
+    <text x="1252" y="214" fill="#fff" font-size="23" font-weight="700" text-anchor="middle">Evidence</text>
+    <text x="1252" y="242" fill="#d6e4fa" font-size="14" text-anchor="middle">Metrics · Artifacts</text>
+    <text x="1005" y="375" fill="#afcbdc" font-size="13" text-anchor="middle" letter-spacing=".8">PLUGGABLE COMPONENTS → VERSIONED RESULTS</text>
+  </g>
+</svg>

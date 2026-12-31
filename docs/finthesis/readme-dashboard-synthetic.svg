@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="572" viewBox="0 0 1280 572" role="img" aria-labelledby="title desc">
+<title id="title">Actual synthetic quickstart diagnostics</title>
+<desc id="desc">A reformatted visual summary of actual Finthesis read-only dashboard JSON. 25 registered descriptors, one succeeded local run, four successful execution stages, and seven synthetic valuation periods. Four immutable artifacts are listed. Not a screenshot or financial performance claim.</desc>
+<rect width="1280" height="572" rx="20" fill="#f3f6fb"/>
+<rect width="1280" height="113" rx="20" fill="#163451"/>
+<rect y="90" width="1280" height="23" fill="#163451"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="32" y="46" fill="#fff" font-size="29" font-weight="700">Local research diagnostics</text>
+<text x="32" y="78" fill="#d0e0ee" font-size="17">Actual quickstart output · synthetic data only · reformatted from dashboard JSON</text>
+<rect x="1001" y="28" width="247" height="44" rx="22" fill="#25556a" stroke="#63c8b9"/>
+<text x="1124.5" y="56" fill="#ccf9ec" font-size="15" font-weight="700" text-anchor="middle">VERIFIED TERMINAL RUN</text>
+<rect x="32" y="139" width="289" height="111" rx="13" fill="#e6eefc" stroke="#cfdae6"/>
+<text x="47" y="165" fill="#2e60b2" font-size="13" font-weight="700" letter-spacing=".7">REGISTERED DESCRIPTORS</text>
+<text x="47" y="210" fill="#19324c" font-size="36" font-weight="700">25</text>
+<text x="47" y="233" fill="#3e5570" font-size="14">metadata only</text>
+<rect x="341" y="139" width="289" height="111" rx="13" fill="#e2f4eb" stroke="#cfdae6"/>
+<text x="356" y="165" fill="#186743" font-size="13" font-weight="700" letter-spacing=".7">LOCAL RUNS</text>
+<text x="356" y="210" fill="#19324c" font-size="36" font-weight="700">1</text>
+<text x="356" y="233" fill="#3e5570" font-size="14">succeeded</text>
+<rect x="650" y="139" width="289" height="111" rx="13" fill="#ede8fc" stroke="#cfdae6"/>
+<text x="665" y="165" fill="#6947b3" font-size="13" font-weight="700" letter-spacing=".7">VALUATION PERIODS</text>
+<text x="665" y="210" fill="#19324c" font-size="36" font-weight="700">7</text>
+<text x="665" y="233" fill="#3e5570" font-size="14">synthetic only</text>
+<rect x="959" y="139" width="289" height="111" rx="13" fill="#f9efde" stroke="#cfdae6"/>
+<text x="974" y="165" fill="#9b5f10" font-size="13" font-weight="700" letter-spacing=".7">IMMUTABLE ARTIFACTS</text>
+<text x="974" y="210" fill="#19324c" font-size="36" font-weight="700">4</text>
+<text x="974" y="233" fill="#3e5570" font-size="14">references saved</text>
+<rect x="32" y="274" width="600" height="242" rx="13" fill="#fff" stroke="#d1dbe7"/>
+<rect x="648" y="274" width="600" height="242" rx="13" fill="#fff" stroke="#d1dbe7"/>
+<text x="51" y="308" fill="#18344f" font-size="21" font-weight="700">Execution stages</text>
+<text x="667" y="308" fill="#18344f" font-size="21" font-weight="700">Verified artifact references</text>
+<rect x="51" y="329" width="561" height="36" rx="7" fill="#f2f7fa"/>
+<circle cx="69" cy="347" r="7" fill="#22865d"/>
+<path d="M65 347 l3 3 5 -6" fill="none" stroke="#fff" stroke-width="1.7"/>
+<text x="85" y="351" fill="#213f58" font-size="15" font-family="monospace">root.bind-data</text>
+<text x="597" y="351" fill="#186743" font-size="14" font-weight="700" text-anchor="end">succeeded</text>
+<rect x="51" y="375" width="561" height="36" rx="7" fill="#f2f7fa"/>
+<circle cx="69" cy="393" r="7" fill="#22865d"/>
+<path d="M65 393 l3 3 5 -6" fill="none" stroke="#fff" stroke-width="1.7"/>
+<text x="85" y="397" fill="#213f58" font-size="15" font-family="monospace">root.replay-intents</text>
+<text x="597" y="397" fill="#186743" font-size="14" font-weight="700" text-anchor="end">succeeded</text>
+<rect x="51" y="421" width="561" height="36" rx="7" fill="#f2f7fa"/>
+<circle cx="69" cy="439" r="7" fill="#22865d"/>
+<path d="M65 439 l3 3 5 -6" fill="none" stroke="#fff" stroke-width="1.7"/>
+<text x="85" y="443" fill="#213f58" font-size="15" font-family="monospace">root.simulate-accounting</text>
+<text x="597" y="443" fill="#186743" font-size="14" font-weight="700" text-anchor="end">succeeded</text>
+<rect x="51" y="467" width="561" height="36" rx="7" fill="#f2f7fa"/>
+<circle cx="69" cy="485" r="7" fill="#22865d"/>
+<path d="M65 485 l3 3 5 -6" fill="none" stroke="#fff" stroke-width="1.7"/>
+<text x="85" y="489" fill="#213f58" font-size="15" font-family="monospace">root.portfolio-metrics</text>
+<text x="597" y="489" fill="#186743" font-size="14" font-weight="700" text-anchor="end">succeeded</text>
+<rect x="667" y="329" width="562" height="36" rx="7" fill="#f3f5fa"/>
+<text x="680" y="351" fill="#213f58" font-size="15" font-weight="700">dataset_binding</text>
+<text x="1213" y="351" fill="#516782" font-family="monospace" font-size="14" text-anchor="end">b4a370b88e9055e037f3…</text>
+<rect x="667" y="375" width="562" height="36" rx="7" fill="#f3f5fa"/>
+<text x="680" y="397" fill="#213f58" font-size="15" font-weight="700">metrics</text>
+<text x="1213" y="397" fill="#516782" font-family="monospace" font-size="14" text-anchor="end">2af8a7740bed1c43408e…</text>
+<rect x="667" y="421" width="562" height="36" rx="7" fill="#f3f5fa"/>
+<text x="680" y="443" fill="#213f58" font-size="15" font-weight="700">scheduled_intents</text>
+<text x="1213" y="443" fill="#516782" font-family="monospace" font-size="14" text-anchor="end">585329939be20457fc66…</text>
+<rect x="667" y="467" width="562" height="36" rx="7" fill="#f3f5fa"/>
+<text x="680" y="489" fill="#213f58" font-size="15" font-weight="700">equity_ledger</text>
+<text x="1213" y="489" fill="#516782" font-family="monospace" font-size="14" text-anchor="end">07c9168007c95c90a04c…</text>
+<text x="32" y="547" fill="#405a70" font-size="14">Run 166c8ea5e3ec1bc2… · 25 untested conformance descriptors (checks not supplied) · no live execution</text>
+</g></svg>
