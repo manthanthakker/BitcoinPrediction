@@ -8,12 +8,12 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **2/40 features complete; 13/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **3/40 features complete; 18/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 0/9 | In progress |
+| M1 — Component ecosystem | 1/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
@@ -70,8 +70,8 @@ There are **four primary implementation milestones, one per design layer**, in c
 Initialize real components and minimal contracts together. The goal is not to write all financial models up front; implement representative plugins first.
 
 #### F01.1 — Component package skeleton
-**Status:** Review · **Depends on:** F00.1,F00.2 · **Target:** `core/contracts.py, components/*`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** 15 stdlib contract tests and discovery wrapper passed in pinned env; independent review found DST-fold bug, corrected and independently retested. PR CI pending.
+**Status:** Done · **Depends on:** F00.1,F00.2 · **Target:** `core/contracts.py, components/*`
+**Owner:** Agent 3 · **PR/commit:** [#40](https://github.com/manthanthakker/BitcoinPrediction/pull/40) (merged 528580e) · **Test evidence:** 15 contract tests and wrapper pinned pass; independent review DST fix verified; [CI green](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52901033642).
 
 - [x] F01.1.T01 — Create six component subpackages with import boundaries.
 - [x] F01.1.T02 — Define minimum typed DatasetProvider, Feature, Task, Model, Strategy and Evaluator protocols.
@@ -82,14 +82,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Core has no vendor/LLM dependency; each component family imports only public contracts.
 
 #### F01.2 — Dataset providers
-**Status:** In progress · **Depends on:** F01.1 · **Target:** `components/datasets/`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.1 · **Target:** `components/datasets/`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Six pinned dataset/contract test groups passed; independent cross-review approved after missing/unavailable matured bar parity regression. Optional Parquet backend not installed; mocked decoder and missing dependency tested. PR CI pending.
 
-- [ ] F01.2.T01 — Implement synthetic fixture provider and CSV/Parquet ingestion adapter.
-- [ ] F01.2.T02 — Add existing BTC loader compatibility wrapper.
-- [ ] F01.2.T03 — Normalize asset/time keys, observed/available timestamps, session calendar and units.
-- [ ] F01.2.T04 — Define snapshot metadata, revision/hash, license and adjustment/missing policy.
-- [ ] F01.2.T05 — Test duplicate/invalid/missing rows, availability cutoff and deterministic snapshot hashes.
+- [x] F01.2.T01 — Implement synthetic fixture provider and CSV/Parquet ingestion adapter.
+- [x] F01.2.T02 — Add existing BTC loader compatibility wrapper.
+- [x] F01.2.T03 — Normalize asset/time keys, observed/available timestamps, session calendar and units.
+- [x] F01.2.T04 — Define snapshot metadata, revision/hash, license and adjustment/missing policy.
+- [x] F01.2.T05 — Test duplicate/invalid/missing rows, availability cutoff and deterministic snapshot hashes.
 
 **Acceptance:** Missing/invalid data rejected; point-in-time snapshot deterministic; calendar fixtures pass.
 
@@ -118,8 +118,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** BTC day vs equity session alignment correct; labels are unavailable before settlement.
 
 #### F01.5 — Baseline model adapters
-**Status:** Not started · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** In progress · **Depends on:** F01.1,F01.4 · **Target:** `components/models/`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** —
 
 - [ ] F01.5.T01 — Implement persistence and historical mean/simple baseline with pinned semantics.
 - [ ] F01.5.T02 — Wrap rather than rewrite existing tree model behind fit/predict API.
@@ -142,8 +142,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Hand-specified decisions match expected positions; no direct trade submission.
 
 #### F01.7 — Evaluator plugins
-**Status:** Not started · **Depends on:** F01.1,F01.4 · **Target:** `components/evaluators/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** In progress · **Depends on:** F01.1,F01.4 · **Target:** `components/evaluators/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
 
 - [ ] F01.7.T01 — Implement forecast MAE and direction metric with input validation.
 - [ ] F01.7.T02 — Implement simulated return, volatility, drawdown, turnover and costs.

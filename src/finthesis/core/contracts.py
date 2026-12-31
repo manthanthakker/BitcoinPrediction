@@ -107,11 +107,36 @@ class DataRequest:
 
 
 @dataclass(frozen=True)
+class SnapshotMetadata:
+    """Provenance for selected observations; source and content hashes differ.
+
+    Source hashes identify the complete input revision, not a historical
+    availability guarantee. Content hashes identify the selected request and
+    eligible observations independently of unavailable future rows.
+    """
+
+    provider_id: str
+    source_revision: str
+    source_sha256: str
+    snapshot_sha256: str
+    license: str
+    calendar: str
+    units: Mapping[str, str]
+    adjustment_policy: str
+    missing_policy: str
+    availability_policy: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "units", MappingProxyType(dict(self.units)))
+
+
+@dataclass(frozen=True)
 class DatasetSnapshot:
     """A point-in-time batch from a provider; no vendor-specific frame type."""
 
     request: DataRequest
     observations: tuple[Observation, ...]
+    metadata: SnapshotMetadata | None = None
 
     def __post_init__(self) -> None:
         rows = tuple(self.observations)
