@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **33/40 features complete; 166/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **34/40 features complete; 171/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
-| M1 — Component ecosystem | 7/9 | In progress |
+| M1 — Component ecosystem | 8/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
 | M4 — Experiences | 7/7 | Done |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** All essential experience features merged. F07.5 optional provider adapter in review; provider-specific credentials/entitlements and live smoke remain unverified. No external data redistribution.
+**Current wave:** Optional receipt-time provider F07.5 merged; access remains unverified. F07.6 generic prospective inference and settlement in review; existing independent private research study untouched.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -154,8 +154,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Matches hand-calculated fixtures; invalid/mismatched cohort rejected.
 
 #### F07.5 — Live market provider adapter (P1 extension)
-**Status:** Review · **Depends on:** F01.2,F02.4 · **Target:** `components/datasets/market_provider.py`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Provider primary documentation verified, opt-in raw Alpaca capture and private receipt-time vintage cache, credential separation, bounded timeout/pages, no symlinks or corrupt cache collisions, offline snapshots and DST/civil-day semantics tested by mock transport. Actual user entitlements/rights/access not confirmed; no live request or credential access; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F01.2,F02.4 · **Target:** `components/datasets/market_provider.py`
+**Owner:** Agent 2 · **PR/commit:** [#71](https://github.com/manthanthakker/BitcoinPrediction/pull/71) (merged 072b110) · **Test evidence:** Provider primary documentation verified, opt-in raw Alpaca capture and private receipt-time vintage cache, credential separation, bounded timeout/pages, no symlinks or corrupt cache collisions, offline snapshots and DST/civil-day semantics tested by mock transport. Actual user entitlements/rights/access not confirmed; no live request or credential access; independent review approved; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52916236087); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52916236122).
 
 - [ ] F07.5.T01 — Confirm provider terms, access and applicable price-adjustment rules.
 - [x] F07.5.T02 — Implement one authorized provider adapter with scoped credentials and timeout handling.
@@ -408,14 +408,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Reproducible result card; no automatic promotion based on hindsight or sealed labels.
 
 #### F07.6 — Live inference and prospective evaluation (P1 extension)
-**Status:** Not started · **Depends on:** F04.3,F05.2,F05.4,F07.5 · **Target:** `engine/inference/live.py, engine/evaluation/settlement.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F04.3,F05.2,F05.4,F07.5 · **Target:** `engine/inference/live.py, engine/evaluation/settlement.py`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Generic opt-in prospective protocol tested with mock captured provider and trusted clock: frozen actual-time registration/issue slots, immutable pretarget predictions, no retroactive live backfill, sealed final cutoff, exact receipt/target/metric verification without refresh; shared PIT parser integration and independent review passed; no live calls/orders or private study changes; PR CI pending.
 
-- [ ] F07.6.T01 — Create authorized as-of-live inference context from provider snapshot.
-- [ ] F07.6.T02 — Commit timestamped predictions and pinned weights before future outcomes.
-- [ ] F07.6.T03 — Track maturity/settled_at and score only eligible immutable predictions.
-- [ ] F07.6.T04 — Support sealed interim protocol, distinguish backfilled/historical records.
-- [ ] F07.6.T05 — Test no future-data access, immutable forecasts, resumption and no real trade capability.
+- [x] F07.6.T01 — Create authorized as-of-live inference context from provider snapshot.
+- [x] F07.6.T02 — Commit timestamped predictions and pinned weights before future outcomes.
+- [x] F07.6.T03 — Track maturity/settled_at and score only eligible immutable predictions.
+- [x] F07.6.T04 — Support sealed interim protocol, distinguish backfilled/historical records.
+- [x] F07.6.T05 — Test no future-data access, immutable forecasts, resumption and no real trade capability.
 
 **Acceptance:** No historical backfill counted as live; no execution of real orders.
 
