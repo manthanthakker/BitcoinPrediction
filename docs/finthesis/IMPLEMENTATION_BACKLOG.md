@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **26/40 features complete; 132/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **27/40 features complete; 137/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 0/7 | In progress |
+| M4 — Experiences | 1/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Hypothesis groups F05.5 merged. Essential execution-engine features complete; P1 prospective extension deferred in dependency order. F06.1 executable Python SDK in review; CLI and MCP next.
+**Current wave:** Executable Python SDK F06.1 merged. F06.2 CLI and config files in review; package installation and MCP next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -427,8 +427,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E6 · Python SDK and CLI
 
 #### F06.1 — Public Python facade
-**Status:** Review · **Depends on:** F04.4,F05.5,F02.4 · **Target:** `sdk/`
-**Owner:** Agents 1 and 2 · **PR/commit:** — · **Test evidence:** Actual QQQ three-arm SDK runtime parity with direct reference, preregistered portfolio hypothesis, train/checkpoint/infer/independent evaluate workflows, typed refs/errors and saved reports; registered quantile path and complete policy/cohort reviewed; pinned SDK and integration tests passed; PR CI pending.
+**Status:** Done · **Depends on:** F04.4,F05.5,F02.4 · **Target:** `sdk/`
+**Owner:** Agents 1 and 2 · **PR/commit:** [#64](https://github.com/manthanthakker/BitcoinPrediction/pull/64) (merged 498904b) · **Test evidence:** Actual QQQ three-arm SDK runtime parity with direct reference, preregistered portfolio hypothesis, train/checkpoint/infer/independent evaluate workflows, typed refs/errors and saved reports; registered quantile path and complete policy/cohort reviewed; pinned SDK and integration tests passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52911458579).
 
 - [x] F06.1.T01 — Expose typed discover, describe, validate and plan methods.
 - [x] F06.1.T02 — Expose submit/status/cancel, list/get artifacts and compare/report methods.
@@ -439,14 +439,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** SDK invokes engine only; no reimplementation of logic.
 
 #### F06.2 — CLI & config files
-**Status:** Not started · **Depends on:** F06.1 · **Target:** `experiences/cli/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F06.1 · **Target:** `experiences/cli/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Actual clean-checkout CLI prepare-demo/run and SDK independent parity for exact run/artifact IDs; strict versioned JSON and safe optional YAML, structured errors, source-bound code identity, no hidden network/model loading; tests and independent review passed; PR CI pending.
 
-- [ ] F06.2.T01 — Create CLI commands for catalog, describe, validate, run and status.
-- [ ] F06.2.T02 — Add inspect, cancel, compare/report commands and output/error behavior.
-- [ ] F06.2.T03 — Parse versioned JSON/YAML spec or config under validation.
-- [ ] F06.2.T04 — Implement machine-readable JSON with stable exit codes.
-- [ ] F06.2.T05 — Compare CLI to SDK on deterministic same-spec fixture.
+- [x] F06.2.T01 — Create CLI commands for catalog, describe, validate, run and status.
+- [x] F06.2.T02 — Add inspect, cancel, compare/report commands and output/error behavior.
+- [x] F06.2.T03 — Parse versioned JSON/YAML spec or config under validation.
+- [x] F06.2.T04 — Implement machine-readable JSON with stable exit codes.
+- [x] F06.2.T05 — Compare CLI to SDK on deterministic same-spec fixture.
 
 **Acceptance:** CLI and SDK execute equivalent specs with same metrics and deterministic artifact fingerprint.
 
