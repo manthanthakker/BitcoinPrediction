@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **20/40 features complete; 102/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **21/40 features complete; 107/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 7/14 | In progress |
+| M3 — Execution engine | 8/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Artifact/provenance F04.3 merged. F04.4 saved comparison/report in review; chronological split and train/infer pipeline next.
+**Current wave:** Comparison/report F04.4 merged. F05.1 point-in-time split protocol in review; durable train/infer and optional Chronos reference next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -331,8 +331,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Run can be audited/reproduced; invalid/nonfinite predictions rejected.
 
 #### F04.4 — Comparison/report API
-**Status:** Review · **Depends on:** F04.3,F03.3 · **Target:** `engine/evaluation/comparison.py`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Read-only verified immutable saved artifacts, exact task/evaluator/label/portfolio policy and cohort, explicit failure outcomes and unavailable deltas, reproducible plots without rerun; negative and regression tests plus independent review passed; PR CI pending.
+**Status:** Done · **Depends on:** F04.3,F03.3 · **Target:** `engine/evaluation/comparison.py`
+**Owner:** Agent 3 · **PR/commit:** [#58](https://github.com/manthanthakker/BitcoinPrediction/pull/58) (merged 78bbb52) · **Test evidence:** Read-only verified immutable saved artifacts, exact task/evaluator/label/portfolio policy and cohort, explicit failure outcomes and unavailable deltas, reproducible plots without rerun; negative and regression tests plus independent review passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52908330715).
 
 - [x] F04.4.T01 — Load existing result artifacts and verify task/horizon/calendar alignment.
 - [x] F04.4.T02 — Join matched cohorts and preserve skipped/failed predictions.
@@ -348,14 +348,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E5 · Model training, inference and evaluation
 
 #### F05.1 — Point-in-time split protocol
-**Status:** Not started · **Depends on:** F01.4,F02.3,F01.2 · **Target:** `engine/training/splits.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F01.4,F02.3,F01.2 · **Target:** `engine/training/splits.py`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Chronological train/validation/calibration/test folds; purged target overlap, settled training labels, heldout sealing, immutable validated standardization and isolated transform state; negative leakage and regression tests passed, independent review approved; PR CI pending.
 
-- [ ] F05.1.T01 — Implement chronological train/validation/calibration/test folds.
-- [ ] F05.1.T02 — Purge target horizon overlap and enforce settled train labels.
-- [ ] F05.1.T03 — Fit feature transforms only inside training fold.
-- [ ] F05.1.T04 — Materialize separate prediction context with no labels or future observations.
-- [ ] F05.1.T05 — Inject deliberate leakage and verify rejection including sealed holdout access.
+- [x] F05.1.T01 — Implement chronological train/validation/calibration/test folds.
+- [x] F05.1.T02 — Purge target horizon overlap and enforce settled train labels.
+- [x] F05.1.T03 — Fit feature transforms only inside training fold.
+- [x] F05.1.T04 — Materialize separate prediction context with no labels or future observations.
+- [x] F05.1.T05 — Inject deliberate leakage and verify rejection including sealed holdout access.
 
 **Acceptance:** Leakage regression suite; sealed test labels absent from fit/predict context.
 
