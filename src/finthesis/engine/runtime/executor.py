@@ -292,10 +292,21 @@ class ExecutionResult:
 class LocalRunStore:
     """Atomic local JSON records and attempt-scoped cancellation markers."""
 
-    def __init__(self, root: str | Path) -> None:
+    def __init__(self, root: str | Path, *, read_only: bool=False) -> None:
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
-        self._sync_directory(self.root.parent)
+        if type(read_only) is not bool:
+            raise ExecutionError("Explicit read-only mode must be boolean")
+        self.read_only=read_only
+        if read_only:
+            if self.root.is_symlink() or not self.root.is_dir():
+                raise ExecutionError("Read-only run store requires an existing trusted directory")
+        else:
+            self.root.mkdir(parents=True, exist_ok=True)
+            self._sync_directory(self.root.parent)
+
+    def _writable(self) -> None:
+        if self.read_only:
+            raise ExecutionError("Run store is read-only")
 
     def _directory(self, run_id: str) -> Path:
         if not _digest(run_id):
@@ -304,6 +315,8 @@ class LocalRunStore:
 
     def read(self, run_id: str) -> RunRecord | None:
         path = self._directory(run_id) / "run.json"
+        if self.read_only and (path.parent.is_symlink() or path.is_symlink() or (path.exists() and not path.is_file())):
+            raise ExecutionError("Unsafe read-only run evidence path")
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
@@ -328,6 +341,7 @@ class LocalRunStore:
                 os.close(descriptor)
 
     def save(self, record: RunRecord) -> None:
+        self._writable()
         directory = self._directory(record.run_id)
         directory.mkdir(exist_ok=True)
         self._sync_directory(self.root)
@@ -350,6 +364,7 @@ class LocalRunStore:
 
     @contextmanager
     def claim(self, run_id: str):
+        self._writable()
         directory = self._directory(run_id)
         directory.mkdir(exist_ok=True)
         self._sync_directory(self.root)
@@ -365,6 +380,7 @@ class LocalRunStore:
             path.unlink(missing_ok=True)
 
     def request_cancel(self, run_id: str, attempt: int) -> None:
+        self._writable()
         if type(attempt) is not int or attempt < 1:
             raise ExecutionError("Invalid attempt number")
         directory = self._directory(run_id)

@@ -39,6 +39,7 @@ def verify_wheel(wheel):
         python=scripts/("python.exe" if os.name=="nt" else "python")
         starter=scripts/("finthesis-quickstart.exe" if os.name=="nt" else "finthesis-quickstart")
         cli=scripts/("finthesis.exe" if os.name=="nt" else "finthesis")
+        dashboard=scripts/("finthesis-dashboard.exe" if os.name=="nt" else "finthesis-dashboard")
         cwd=root/"outside-checkout"
         cwd.mkdir()
         env={key:value for key,value in os.environ.items() if key not in ("PYTHONPATH","PYTHONHOME","VIRTUAL_ENV")}
@@ -73,6 +74,10 @@ print(finthesis.__version__)
             evidence[workflow]={"elapsed_seconds_including_startup":time.monotonic()-start,
                                 "process_peak_rss_bytes":report["process_peak_rss_bytes_observed"],
                                 "cohort_count":count,"metrics_digest":report["metrics_ref"]["digest"]}
+        diag=json.loads(_run([dashboard,"--workspace",cwd/"backtest","--format","json"],cwd,env))
+        assert diag["read_only"] and diag["selected"]["status"]=="verified_terminal"
+        assert len(diag["selected"]["metrics"])==1 and not diag["row_disclosure"]
+        evidence["dashboard"]={"installed_entrypoint":True,"run_id":diag["selected_run_id"],"read_only":True}
         # Console CLI uses the installed wheel and the same SDK; no source path.
         workspace=cwd/"cli-workspace"
         config=cwd/"demo.json"

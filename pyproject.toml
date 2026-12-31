@@ -31,6 +31,7 @@ yaml = ["PyYAML==6.0.3"]
 [project.scripts]
 finthesis = "finthesis.experiences.cli.main:main"
 finthesis-quickstart = "finthesis.quickstart:main"
+finthesis-dashboard = "finthesis.experiences.dashboard.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
