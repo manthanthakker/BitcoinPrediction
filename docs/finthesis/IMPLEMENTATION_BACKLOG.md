@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **11/40 features complete; 58/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **12/40 features complete; 63/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
-| M2 — Core contracts | 2/4 | In progress |
+| M2 — Core contracts | 3/4 | In progress |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** F02.2 typed research specifications merged. F02.3 compatibility validation in review; conformance next.
+**Current wave:** F02.3 composition validation merged. F02.4 conformance and catalog health in review. Historical replay and accounting prepared for M3.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -209,8 +209,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Invalid combinations and time ranges fail; identical specs serialize/hash consistently.
 
 #### F02.3 — Composition validation
-**Status:** Review · **Depends on:** F02.1,F02.2 · **Target:** `core/validation.py`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Composition and registry tests, exact task cohort/default normalization, explicit calendar/license/metric compatibility and negative regressions passed; independent review approved; PR CI pending.
+**Status:** Done · **Depends on:** F02.1,F02.2 · **Target:** `core/validation.py`
+**Owner:** Agent 3 · **PR/commit:** [#49](https://github.com/manthanthakker/BitcoinPrediction/pull/49) (merged f95a627) · **Test evidence:** Composition and registry tests, exact task cohort/default normalization, explicit calendar/license/metric compatibility and negative regressions passed; independent review approved; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52904714761).
 
 - [x] F02.3.T01 — Resolve exact component versions, data snapshots and task/output compatibility.
 - [x] F02.3.T02 — Validate required params, dates/calendar, data rights and resource/network declarations.
@@ -221,14 +221,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Custom plugin becomes composable without code changes in engine or interfaces.
 
 #### F02.4 — Component conformance kit
-**Status:** Not started · **Depends on:** F02.1,F02.3 · **Target:** `tests/contracts, core/catalog.py`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F02.1,F02.3 · **Target:** `tests/contracts, core/catalog.py`
+**Owner:** Agent 1 + Agent 3 · **PR/commit:** — · **Test evidence:** All 20 built-ins plus a custom model passed fixture-driven conformance; exact version and provider scope negatives passed; pinned optional backend skip intentional, separate real timezone-aware Parquet/CSV parity passed; independent review approved; PR CI pending.
 
-- [ ] F02.4.T01 — Create universal manifest and schema tests for each component kind.
-- [ ] F02.4.T02 — Conformance-check shape/index, finite values, time safety and declared determinism.
-- [ ] F02.4.T03 — Check minimal dependency imports; optional extras fail gracefully.
-- [ ] F02.4.T04 — Generate component catalog with test/health status.
-- [ ] F02.4.T05 — Demonstrate a new feature added without engine or UI modifications.
+- [x] F02.4.T01 — Create universal manifest and schema tests for each component kind.
+- [x] F02.4.T02 — Conformance-check shape/index, finite values, time safety and declared determinism.
+- [x] F02.4.T03 — Check minimal dependency imports; optional extras fail gracefully.
+- [x] F02.4.T04 — Generate component catalog with test/health status.
+- [x] F02.4.T05 — Demonstrate a new feature added without engine or UI modifications.
 
 **Acceptance:** Example new feature independently passes contract tests and appears in catalog.
 

@@ -3,11 +3,13 @@
 import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
+import importlib.util
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -182,6 +184,58 @@ class DatasetTests(unittest.TestCase):
             path.write_text("asset,asset\nBTC-USD,BTC-USD\n")
             with self.assertRaisesRegex(ValueError, "duplicate CSV headers"):
                 FileBars(path, **META)
+
+    @unittest.skipUnless(importlib.util.find_spec("pyarrow") or importlib.util.find_spec("fastparquet"),
+                         "Optional real Parquet backend not installed")
+    def test_real_timezone_aware_parquet_csv_parity_at_availability_cutoffs(self):
+        """Actual typed Parquet timestamps, including US DST offset change."""
+        ny = ZoneInfo("America/New_York")
+        first_close = datetime(2024, 11, 1, 16, tzinfo=ny)
+        second_close = datetime(2024, 11, 4, 16, tzinfo=ny)
+        first_release = first_close + timedelta(minutes=1)
+        second_release = second_close + timedelta(minutes=2)
+        start = datetime(2024,11,1,tzinfo=UTC)
+        end = datetime(2024,11,5,tzinfo=UTC)
+        calendar = SessionCalendar("synthetic_dst_exchange", start, end,
+                                   (first_close, second_close), timedelta(minutes=1))
+        records = [
+            {"asset":"EQUITY", "observed_at":first_close, "available_at":first_release, **VALUES},
+            {"asset":"EQUITY", "observed_at":second_close, "available_at":second_release,
+             **{**VALUES,"close":101}},
+        ]
+        with TemporaryDirectory() as folder:
+            csv_path = Path(folder) / "typed.csv"
+            parquet_path = Path(folder) / "typed.parquet"
+            with csv_path.open("w",newline="") as file:
+                writer = csv.DictWriter(file,fieldnames=HEADER)
+                writer.writeheader()
+                writer.writerows([{**r, "observed_at":r["observed_at"].isoformat(),
+                                   "available_at":r["available_at"].isoformat()} for r in records])
+            frame = pd.DataFrame(records)
+            for column in ("observed_at","available_at"):
+                frame[column] = pd.to_datetime(frame[column],utc=True).dt.tz_convert(ny)
+            frame.to_parquet(parquet_path,index=False)
+            providers = [FileBars(path,calendar=calendar,**META)
+                         for path in (csv_path,parquet_path)]
+            cutoff = second_close + timedelta(seconds=30)
+            before = [p.snapshot(req(start=start,end=end,cutoff=cutoff,asset="EQUITY",
+                                     calendar=calendar.id)) for p in providers]
+            self.assertEqual(before[0].observations,before[1].observations)
+            self.assertEqual(before[0].metadata.snapshot_sha256,before[1].metadata.snapshot_sha256)
+            self.assertEqual(len(before[0].observations),1)
+            for p in providers:
+                with self.assertRaisesRegex(ValueError,"Missing expected"):
+                    p.snapshot(req(start=start,end=end,cutoff=second_close+timedelta(minutes=1),
+                                   asset="EQUITY",calendar=calendar.id))
+            after = [p.snapshot(req(start=start,end=end,cutoff=second_release,asset="EQUITY",
+                                    calendar=calendar.id)) for p in providers]
+            self.assertEqual(after[0].observations,after[1].observations)
+            self.assertEqual(after[0].metadata.snapshot_sha256,after[1].metadata.snapshot_sha256)
+            self.assertEqual(len(after[0].observations),2)
+            self.assertEqual([r.observed_at.hour for r in after[1].observations],[20,21])
+            self.assertEqual(after[1].observations[-1].available_at,second_release.astimezone(UTC))
+            # Compare canonical selected content, never require the different
+            # serialized formats' raw source-byte hashes to match.
 
 
 if __name__ == "__main__":
