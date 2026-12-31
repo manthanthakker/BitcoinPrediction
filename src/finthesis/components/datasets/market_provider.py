@@ -130,6 +130,10 @@ def _sha(value: object) -> str:
     return hashlib.sha256(_canonical(value)).hexdigest()
 
 
+class NoCapturedVintageError(ValueError):
+    """No eligible receipt-time vintage for this exact request."""
+
+
 class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -280,7 +284,7 @@ class AlpacaCapturedBars:
     def _snapshot(self, payload, request):
         captured = instant(payload["captured_at"])
         if captured > request.as_of:
-            raise ValueError("No captured vintage at requested cutoff")
+            raise NoCapturedVintageError("No captured vintage at requested cutoff")
         assets, closes, scope = self._scope(request)
         if payload["scope"] != scope or any(close >= captured for close in closes):
             raise ValueError("Invalid capture scope or chronology")
@@ -399,7 +403,7 @@ class AlpacaCapturedBars:
         except FileNotFoundError:
             pass
         if not candidates:
-            raise ValueError("No captured vintage at requested cutoff")
+            raise NoCapturedVintageError("No captured vintage at requested cutoff")
         latest = max(x[0] for x in candidates)
         winners = [x for x in candidates if x[0] == latest]
         if len(winners) != 1:
