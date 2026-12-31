@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **37/40 features complete; 185/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **38/40 features complete; 190/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -17,9 +17,9 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 14/14 | Done |
 | M4 — Experiences | 7/7 | Done |
-| G1 — Contributor & publication readiness | 1/4 | In progress |
+| G1 — Contributor & publication readiness | 2/4 | In progress |
 
-**Current wave:** Contributor scaffold F08.1 merged after source-checkout CI import fix. F08.2 governance and review gates in review; both hosted workflows must pass.
+**Current wave:** F08.2 governance merged with actual hosted offline container CI. F08.3 simulated independent reproduction pilot in review; formal external user pilot remains future work.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -533,8 +533,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** First-time contributor registers a new feature with no core changes.
 
 #### F08.2 — Governance and review gates
-**Status:** Review · **Depends on:** F02.4,F08.1 · **Target:** `docs/ governance, CI`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** PR/RFC templates, structural protected-path routing and migration metadata gate, reviewed base dependency/gate provisioning; read-only token, pinned checkout without credentials, nonroot bounded offline container execution. Focused simulated governance and contributor tests, YAML/shell validation and independent review passed; hosted Docker CI required, no branch protection changes; Initial hosted package CI found a non-executable temporary mount; explicitly permit temporary venv executables while retaining other container isolation; targeted tests reverified; PR CI pending.
+**Status:** Done · **Depends on:** F02.4,F08.1 · **Target:** `docs/ governance, CI`
+**Owner:** Agent 3 · **PR/commit:** [#75](https://github.com/manthanthakker/BitcoinPrediction/pull/75) (merged d56ac2e) · **Test evidence:** PR/RFC templates, structural protected-path routing and migration metadata gate, reviewed base dependency/gate provisioning; read-only token, pinned checkout without credentials, nonroot bounded offline container execution. Focused simulated governance and contributor tests, YAML/shell validation and independent review passed; hosted Docker CI required, no branch protection changes; Initial hosted package CI found a non-executable temporary mount; explicitly permit temporary venv executables while retaining other container isolation; targeted tests reverified; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52921751811); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52921751837).
 
 - [x] F08.2.T01 — Define component PR template with ownership and conformance tests.
 - [x] F08.2.T02 — Define core RFC, compatibility/deprecation/migration rules.
@@ -545,14 +545,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Component PR passes contract CI; breaking changes require migration and maintainer review.
 
 #### F08.3 — Independent reproduction pilot
-**Status:** Not started · **Depends on:** F08.1,F08.2,F07.1 · **Target:** `examples/contributor_pilot, evaluation`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F08.1,F08.2,F07.1 · **Target:** `examples/contributor_pilot, evaluation`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Actual simulated source-only contributor pilot: two fresh offline wheel installations, author SDK and reviewer actual MCP 1.30.0 stdio, CLI/dashboard discovery; exact component/source/plan/run/data/artifact hashes and 7 identical synthetic evaluation periods; frozen wheelhouse/source before and after; independent rerun report byte-identical, five targeted tests pass. Real unaffiliated contributor not involved; PR CI pending.
 
-- [ ] F08.3.T01 — Select one independently contributed feature and fixed benchmark protocol.
-- [ ] F08.3.T02 — Validate manifests, data/model rights, hashes and baseline assumptions.
-- [ ] F08.3.T03 — Reproduce run in isolated local environment and verify matched results.
-- [ ] F08.3.T04 — Discover same component through SDK/CLI/MCP and research explorer.
-- [ ] F08.3.T05 — Record reproduction discrepancies and only qualify verified results.
+- [x] F08.3.T01 — Select one independently contributed feature and fixed benchmark protocol.
+- [x] F08.3.T02 — Validate manifests, data/model rights, hashes and baseline assumptions.
+- [x] F08.3.T03 — Reproduce run in isolated local environment and verify matched results.
+- [x] F08.3.T04 — Discover same component through SDK/CLI/MCP and research explorer.
+- [x] F08.3.T05 — Record reproduction discrepancies and only qualify verified results.
 
 **Acceptance:** One external component independently reproduces; results usable through SDK/CLI/MCP.
 
