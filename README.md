@@ -19,12 +19,21 @@ Run a backtest, train a model, test a hypothesis or build one research component
 
 ## Quickstart
 
-**Run the framework in minutes, locally, with no third-party runtime packages, API keys, market data downloads or GPU.** Python 3.11+ is required. Commands assume a POSIX shell and the repository root.
+**Open the local research lab in one command after cloning.** Python 3.11+ and Git are required. The default setup creates an isolated environment and opens a browser UI with real synthetic research workflows, a component catalog and verified results; no API key, GPU, market data or third-party runtime packages are needed.
 
 ```bash
 git clone https://github.com/manthanthakker/Finthesis.git
 cd Finthesis
+python setup_demo.py
+```
 
+Open the printed loopback URL (normally `http://127.0.0.1:8765`). Launch with `--with-mcp` to opt into the pinned MCP dependency, run the deterministic reference agent and obtain a configuration for your own MCP-compatible client. Use `--no-browser` for headless environments. The default UI is synthetic-only; it does not host an LLM or place trades. See the [local demo guide](examples/local_demo/README.md).
+
+### Command-line quickstart
+
+These commands assume a POSIX shell in the repository root.
+
+```bash
 export PYTHONPATH=src
 DEMO_DIR="$(mktemp -d)"
 
