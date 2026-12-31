@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **15/40 features complete; 78/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **16/40 features complete; 82/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 2/14 | In progress |
+| M3 — Execution engine | 3/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Simulated accounting F03.2 merged. F03.3 portfolio metrics and benchmarks in review; QQQ reference workflow next.
+**Current wave:** Backtest portfolio metrics F03.3 merged. F03.4 offline synthetic reference in review; historical licensed example deferred until rights verified. Plan compiler next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -266,8 +266,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Hand-checked accounting fixtures, no same-bar lookahead, explicit assumptions.
 
 #### F03.3 — Portfolio metrics and benchmarks
-**Status:** Review · **Depends on:** F03.2,F01.7 · **Target:** `engine/backtest/metrics.py`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Hand-computed net-equity and cost goldens, declared annualization and risk-free policy, incomplete periods and zero-volatility handling; matched cash and full-investment benchmarks; focused and pinned regression tests and independent review passed; PR CI pending.
+**Status:** Done · **Depends on:** F03.2,F01.7 · **Target:** `engine/backtest/metrics.py`
+**Owner:** Agent 2 · **PR/commit:** [#53](https://github.com/manthanthakker/BitcoinPrediction/pull/53) (merged ee8669e) · **Test evidence:** Hand-computed net-equity and cost goldens, declared annualization and risk-free policy, incomplete periods and zero-volatility handling; matched cash and full-investment benchmarks; focused and pinned regression tests and independent review passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52906272679).
 
 - [x] F03.3.T01 — Connect evaluator plugins to equity/return ledger.
 - [x] F03.3.T02 — Calculate annualization and CAGR with declared calendar.
@@ -278,13 +278,13 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Expected toy results exact within tolerance; include incomplete periods and data flags.
 
 #### F03.4 — QQQ SMA reference workflow
-**Status:** Not started · **Depends on:** F03.1,F03.2,F03.3 · **Target:** `examples/qqq_sma/, tests/integration`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F03.1,F03.2,F03.3 · **Target:** `examples/qqq_sma/, tests/integration`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Synthetic 150-session SMA reference, 149 warm-up and 16 complete valuation sessions, independent golden fills and equity, deterministic comparison/chart, terminal partial session omitted; offline tests and independent review passed; historical licensed example not run because authorized data not verified; PR CI pending.
 
-- [ ] F03.4.T01 — Create structured 150-session SMA long/cash QQQ example incl warm-up and rules.
-- [ ] F03.4.T02 — Run offline synthetic equity fixture and confirm baseline decisions/fills.
-- [ ] F03.4.T03 — Pin cost/corporate-action policy, date range and buy-and-hold comparison.
-- [ ] F03.4.T04 — Generate equity/drawdown comparison artifact using known fixture.
+- [x] F03.4.T01 — Create structured 150-session SMA long/cash QQQ example incl warm-up and rules.
+- [x] F03.4.T02 — Run offline synthetic equity fixture and confirm baseline decisions/fills.
+- [x] F03.4.T03 — Pin cost/corporate-action policy, date range and buy-and-hold comparison.
+- [x] F03.4.T04 — Generate equity/drawdown comparison artifact using known fixture.
 - [ ] F03.4.T05 — If authorized data is available, run licensed historical example and label data coverage.
 
 **Acceptance:** Fully reproducible experiment and comparative chart; no model training required.
