@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **18/40 features complete; 92/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **19/40 features complete; 97/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 5/14 | In progress |
+| M3 — Execution engine | 6/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Typed plan compiler F04.1 merged. F04.2 local executor in review; artifact/provenance and read-only report next.
+**Current wave:** Local executor F04.2 merged. F04.3 immutable artifact/provenance store in review; verified saved comparison reports next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -307,8 +307,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Canonical immutable plan; backtest workflow no training stage.
 
 #### F04.2 — Local executor and job lifecycle
-**Status:** Review · **Depends on:** F04.1 · **Target:** `engine/runtime/executor.py`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Trusted registry/code/input identity, atomic durable lifecycle, exact stage kinds/ports, cooperative cancellation/time and cost, cumulative per-run and arm retry budgets, provenance and scoped dataset identity verified; focused and integrated regressions and independent reviews passed; PR CI pending.
+**Status:** Done · **Depends on:** F04.1 · **Target:** `engine/runtime/executor.py`
+**Owner:** Agent 3 · **PR/commit:** [#56](https://github.com/manthanthakker/BitcoinPrediction/pull/56) (merged 629cd24) · **Test evidence:** Trusted registry/code/input identity, atomic durable lifecycle, exact stage kinds/ports, cooperative cancellation/time and cost, cumulative per-run and arm retry budgets, provenance and scoped dataset identity verified; focused and integrated regressions and independent reviews passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52907523185).
 
 - [x] F04.2.T01 — Implement local synchronous executor with durable run IDs and lifecycle.
 - [x] F04.2.T02 — Record queued/running/succeeded/failed/cancelled transitions.
@@ -319,14 +319,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Retry does not duplicate run or erase failure; timeout/cancel fixtures.
 
 #### F04.3 — Artifact/provenance store
-**Status:** Not started · **Depends on:** F04.1,F04.2 · **Target:** `engine/artifacts/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F04.1,F04.2 · **Target:** `engine/artifacts/`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Strict typed immutable artifact checksums, terminal per-attempt manifests and rebuildable index, checkpoint/data/code/source provenance, exact stage graph and metric source validation on write and load, corruption/secret/collision/retry tests; independent review approved; PR CI pending.
 
-- [ ] F04.3.T01 — Define typed RunManifest, PredictionRecord, metric and evidence schemas.
-- [ ] F04.3.T02 — Persist atomic immutable artifacts with checksums and code/data/model/spec versions.
-- [ ] F04.3.T03 — Record fit cutoff, origins/targets, failures, budgets and resource usage.
-- [ ] F04.3.T04 — Implement rebuildable run index and secret-redaction checks.
-- [ ] F04.3.T05 — Test corrupt/duplicate/nonfinite artifacts, crash-safe writes and deterministic fingerprints.
+- [x] F04.3.T01 — Define typed RunManifest, PredictionRecord, metric and evidence schemas.
+- [x] F04.3.T02 — Persist atomic immutable artifacts with checksums and code/data/model/spec versions.
+- [x] F04.3.T03 — Record fit cutoff, origins/targets, failures, budgets and resource usage.
+- [x] F04.3.T04 — Implement rebuildable run index and secret-redaction checks.
+- [x] F04.3.T05 — Test corrupt/duplicate/nonfinite artifacts, crash-safe writes and deterministic fingerprints.
 
 **Acceptance:** Run can be audited/reproduced; invalid/nonfinite predictions rejected.
 
