@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **28/40 features complete; 142/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **29/40 features complete; 147/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 2/7 | In progress |
+| M4 — Experiences | 3/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** SDK and CLI merged. F06.3 installable offline package and dedicated wheel CI in review; no external package publication.
+**Current wave:** Zero-dependency installation and both research/package CI passed (PR #66 package run 52912674985). F07.1 local bring-your-own-agent MCP in review; deterministic external client example next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -451,8 +451,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** CLI and SDK execute equivalent specs with same metrics and deterministic artifact fingerprint.
 
 #### F06.3 — Packaging and offline quickstart
-**Status:** Review · **Depends on:** F06.1,F06.2 · **Target:** `pyproject.toml, examples/quickstart`
-**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** Actual zero-dependency local wheel installed no-index/no-deps into two fresh isolated Python 3.12 environments outside checkout; offline backtest and forecast train/infer/eval ran (about 1s/3s, 25–27MB peak); optional pinned extras, installed CLI/source hash parity, legacy compatibility and independent review passed; no package publication; PR CI pending.
+**Status:** Done · **Depends on:** F06.1,F06.2 · **Target:** `pyproject.toml, examples/quickstart`
+**Owner:** Agent 1 · **PR/commit:** [#66](https://github.com/manthanthakker/BitcoinPrediction/pull/66) (merged 4ca3b93) · **Test evidence:** Actual zero-dependency local wheel installed no-index/no-deps into two fresh isolated Python 3.12 environments outside checkout; offline backtest and forecast train/infer/eval ran (about 1s/3s, 25–27MB peak); optional pinned extras, installed CLI/source hash parity, legacy compatibility and independent review passed; no package publication; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52912674885); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52912674985).
 
 - [x] F06.3.T01 — Define CPU-only base dependency and optional model/MCP/dashboard extras.
 - [x] F06.3.T02 — Write minimal offline installation and two runnable examples.
@@ -466,14 +466,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E7 · Agent, research and observability experiences
 
 #### F07.1 — Local MCP server
-**Status:** Not started · **Depends on:** F06.1,F06.2 · **Target:** `experiences/mcp/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F06.1,F06.2 · **Target:** `experiences/mcp/`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Actual pinned optional official MCP 1.30.0 stdio initialization, 13-tool discovery, scoped plan/submit/status/cancel and artifact/report parity vs independent SDK and CLI; default execution disabled, bounded output and operator authorization; actual optional tests and independent review passed; PR CI pending.
 
-- [ ] F07.1.T01 — Implement local tool server exposing catalog/describe/validate and schemas.
-- [ ] F07.1.T02 — Expose authorized run/status/cancel with idempotency and bounded outputs.
-- [ ] F07.1.T03 — Add results/compare/report tools using artifact IDs and pagination.
-- [ ] F07.1.T04 — Enforce scope, data permissions, no arbitrary shell/plugin install/spend/real orders.
-- [ ] F07.1.T05 — Test MCP and CLI/SDK same fixture spec and error responses.
+- [x] F07.1.T01 — Implement local tool server exposing catalog/describe/validate and schemas.
+- [x] F07.1.T02 — Expose authorized run/status/cancel with idempotency and bounded outputs.
+- [x] F07.1.T03 — Add results/compare/report tools using artifact IDs and pagination.
+- [x] F07.1.T04 — Enforce scope, data permissions, no arbitrary shell/plugin install/spend/real orders.
+- [x] F07.1.T05 — Test MCP and CLI/SDK same fixture spec and error responses.
 
 **Acceptance:** External compatible agent discovers registered plugins; equivalent CLI/MCP spec results.
 
