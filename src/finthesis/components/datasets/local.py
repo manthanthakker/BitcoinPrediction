@@ -234,6 +234,12 @@ class FileBars(LocalBars):
 class SyntheticBars(LocalBars):
     """Deterministic 85-day fixture, generated without vendors or network."""
 
+    manifest = ComponentManifest(
+        id="finthesis/synthetic-bars", family="dataset", version="0.1.0",
+        description="Deterministic 85-day synthetic fixture", license="MIT",
+        capabilities=("snapshot", "ohlcv"),
+    )
+
     def __init__(self) -> None:
         start = datetime(2024, 1, 2, tzinfo=timezone.utc)
         rows = tuple(Observation("BTC-USD", start + i * DAY, start + i * DAY,
@@ -243,5 +249,5 @@ class SyntheticBars(LocalBars):
                          source_sha256=_digest([(r.asset, r.observed_at.isoformat(),
                                                 dict(r.values)) for r in rows]),
                          license="MIT", price_unit="USD/BTC", volume_unit="synthetic units",
-                         provider_id="finthesis/synthetic-bars",
+                         provider_id=self.manifest.id,
                          availability_policy="synthetic_at_bar_close")

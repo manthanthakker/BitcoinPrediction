@@ -6,6 +6,9 @@ Add a descriptor alongside a reviewed component; catalog entries do not imply
 network access, dependency installation, or the right to execute arbitrary code.
 """
 
+from dataclasses import dataclass
+from typing import Iterable, Literal
+
 from .contracts import ComponentFamily, ComponentManifest
 from .registry import Compatibility, ComponentDescriptor, Parameter, Registry, ResourceHints
 
@@ -143,3 +146,48 @@ BUILTIN_CATALOG: tuple[ComponentDescriptor, ...] = (
 def builtin_registry() -> Registry:
     """Create an independent registry of reviewed, static reference entries."""
     return Registry(BUILTIN_CATALOG)
+
+
+# Test evidence is supplied by a trusted, explicitly selected test runner.
+# Discovery never imports entry_point strings, probes dependencies or runs code.
+
+
+@dataclass(frozen=True)
+class CatalogCheck:
+    """A local test outcome, not certification or execution permission."""
+
+    id: str
+    version: str
+    status: Literal["passed", "failed"]
+    evidence: str
+
+    def __post_init__(self) -> None:
+        if any(not isinstance(value, str) or not value.strip() for value in (self.id, self.version)):
+            raise ValueError("Explicit component ID and version required")
+        if self.status not in ("passed", "failed"):
+            raise ValueError("Unknown conformance result")
+        if not isinstance(self.evidence, str) or not self.evidence.strip():
+            raise ValueError("Explicit test evidence required")
+
+
+def catalog_health(registry: Registry, checks: Iterable[CatalogCheck] = ()) -> tuple[dict[str, object], ...]:
+    """Join discovery with exact-version test evidence, defaulting to untested.
+
+    Outcomes describe the tested fixture/environment, not all capabilities or
+    permission to use the component. Unknown/stale evidence is rejected.
+    """
+    by_id: dict[str, CatalogCheck] = {}
+    for check in checks:
+        if not isinstance(check, CatalogCheck):
+            raise ValueError("Expected CatalogCheck")
+        registry.lookup(check.id, version=check.version)
+        if check.id in by_id:
+            raise ValueError("Duplicate conformance result")
+        by_id[check.id] = check
+    return tuple(
+        {**entry, "conformance": {
+            "status": by_id[entry["id"]].status if entry["id"] in by_id else "untested",
+            "evidence": by_id[entry["id"]].evidence if entry["id"] in by_id else None,
+        }}
+        for entry in registry.discover()
+    )
