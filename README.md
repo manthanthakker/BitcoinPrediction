@@ -1,5 +1,7 @@
 # BitcoinPrediction
 
+> **Finthesis development:** This repository is evolving into an agent-native financial research framework. See the [product design and charter](docs/finthesis/ONE_PAGER.md) and [implementation backlog & milestones](docs/finthesis/IMPLEMENTATION_BACKLOG.md). The additive component skeleton is under `src/finthesis/`; existing `btc_forecast` entry points remain supported. Planned features are not yet available unless marked complete in the tracker.
+
 Offline-first Bitcoin forecasting research. No live trading, broker connection, or financial advice. Historical notebooks and scripts remain for reference: their known leakage, horizon and scaling issues make their old results unsuitable for comparison.
 
 ## Environment

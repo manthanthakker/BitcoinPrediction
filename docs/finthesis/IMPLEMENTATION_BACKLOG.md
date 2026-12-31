@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **1/40 features complete; 8/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **2/40 features complete; 13/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
-| G0 — Preflight | 1/2 | In progress |
+| G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 0/9 | In progress |
 | M2 — Core contracts | 0/4 | Not started |
 | M3 — Execution engine | 0/14 | Not started |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** F00.1 merged via PR #38; F00.2 fixture compatibility review, F01.1 cross-review corrected a timezone/DST availability issue. Review and merge in dependency order.
+**Current wave:** G0 merged via PRs #38 and #39. F01.1 component skeleton passed cross-review after UTC/DST correction. Dataset, feature, task and strategy implementations in isolated branches; dependency-ordered merge only.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -42,7 +42,7 @@ There are **four primary implementation milestones, one per design layer**, in c
 
 #### F00.1 — Map existing repository
 **Status:** Done · **Depends on:** None · **Target:** `existing repo, test commands`
-**Owner:** Agent 1 · **PR/commit:** [#38](https://github.com/manthanthakker/BitcoinPrediction/pull/38) (merged 9a53ede) · **Test evidence:** synthetic CLI/API smoke passed; local preliminary discovery 59/64 passed, five dependency-related errors (arch/TensorFlow missing or incomplete); clean GitHub CI [passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52900087876).
+**Owner:** Agent 1 · **PR/commit:** [#38](https://github.com/manthanthakker/BitcoinPrediction/pull/38) (merged 9a53ede) · **Test evidence:** synthetic CLI/API smoke and exact pinned local discovery all 64 passed; pip check clean; GitHub CI [passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52900087876).
 
 - [x] F00.1.T01 — Inventory current data loaders, features, models, scorers and CLI/API entry points.
 - [x] F00.1.T02 — Trace module imports and identify dependencies that tie components together.
@@ -52,8 +52,8 @@ There are **four primary implementation milestones, one per design layer**, in c
 **Acceptance:** Baseline documented; current commands and tests run without changes.
 
 #### F00.2 — Fixture and compatibility harness
-**Status:** Review · **Depends on:** F00.1 · **Target:** `tests/fixtures, tests/integration`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** 3 targeted integration tests passed in pinned dependency env; independent cross-review approved; 14 adjacent regressions passed on host env; PR CI pending.
+**Status:** Done · **Depends on:** F00.1 · **Target:** `tests/fixtures, tests/integration`
+**Owner:** Agent 2 · **PR/commit:** [#39](https://github.com/manthanthakker/BitcoinPrediction/pull/39) (merged fd8edb6) · **Test evidence:** 3 targeted integration tests passed in pinned dependency env; independent cross-review approved; 14 adjacent regressions passed on host env; GitHub CI [passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52900519337).
 
 - [x] F00.2.T01 — Create tiny deterministic UTC-crypto and exchange-session fixtures with known prices.
 - [x] F00.2.T02 — Add calendar gaps, missing inputs and corporate-action case.
@@ -70,20 +70,20 @@ There are **four primary implementation milestones, one per design layer**, in c
 Initialize real components and minimal contracts together. The goal is not to write all financial models up front; implement representative plugins first.
 
 #### F01.1 — Component package skeleton
-**Status:** In progress · **Depends on:** F00.1,F00.2 · **Target:** `core/contracts.py, components/*`
-**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F00.1,F00.2 · **Target:** `core/contracts.py, components/*`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** 15 stdlib contract tests and discovery wrapper passed in pinned env; independent review found DST-fold bug, corrected and independently retested. PR CI pending.
 
-- [ ] F01.1.T01 — Create six component subpackages with import boundaries.
-- [ ] F01.1.T02 — Define minimum typed DatasetProvider, Feature, Task, Model, Strategy and Evaluator protocols.
-- [ ] F01.1.T03 — Create common observation, train, inference, decision and evaluation context shapes.
-- [ ] F01.1.T04 — Add declarative manifest scaffold and example stub per family.
-- [ ] F01.1.T05 — Enforce public contract import boundaries with automated tests.
+- [x] F01.1.T01 — Create six component subpackages with import boundaries.
+- [x] F01.1.T02 — Define minimum typed DatasetProvider, Feature, Task, Model, Strategy and Evaluator protocols.
+- [x] F01.1.T03 — Create common observation, train, inference, decision and evaluation context shapes.
+- [x] F01.1.T04 — Add declarative manifest scaffold and example stub per family.
+- [x] F01.1.T05 — Enforce public contract import boundaries with automated tests.
 
 **Acceptance:** Core has no vendor/LLM dependency; each component family imports only public contracts.
 
 #### F01.2 — Dataset providers
-**Status:** Not started · **Depends on:** F01.1 · **Target:** `components/datasets/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** In progress · **Depends on:** F01.1 · **Target:** `components/datasets/`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** —
 
 - [ ] F01.2.T01 — Implement synthetic fixture provider and CSV/Parquet ingestion adapter.
 - [ ] F01.2.T02 — Add existing BTC loader compatibility wrapper.
@@ -94,8 +94,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Missing/invalid data rejected; point-in-time snapshot deterministic; calendar fixtures pass.
 
 #### F01.3 — Technical features
-**Status:** Not started · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** In progress · **Depends on:** F01.1,F01.2 · **Target:** `components/features/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
 
 - [ ] F01.3.T01 — Implement lagged returns and rolling SMA/EMA with exact window semantics.
 - [ ] F01.3.T02 — Implement MACD/RSI/volume features using available rows only.
@@ -106,8 +106,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Feature output matches hand-calculated fixtures; future data injection test fails safely.
 
 #### F01.4 — Tasks and targets
-**Status:** Not started · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** In progress · **Depends on:** F01.1,F01.2 · **Target:** `components/tasks/`
+**Owner:** Agent 1 · **PR/commit:** — · **Test evidence:** —
 
 - [ ] F01.4.T01 — Define return target and direction probability task IDs.
 - [ ] F01.4.T02 — Specify horizon type (UTC vs exchange sessions) and target/settlement timestamp.
@@ -130,8 +130,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Each runs against tiny fixtures; prediction types and missing/failed values explicit.
 
 #### F01.6 — Strategy plugins
-**Status:** Not started · **Depends on:** F01.1,F01.3 · **Target:** `components/strategies/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** In progress · **Depends on:** F01.1,F01.3 · **Target:** `components/strategies/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** —
 
 - [ ] F01.6.T01 — Define decision context and target position/weight type.
 - [ ] F01.6.T02 — Implement cash and buy-and-hold reference signal rules.
