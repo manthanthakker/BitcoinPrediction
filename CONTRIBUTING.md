@@ -155,3 +155,53 @@ reviewed compatible scoring adapter.
 Keep one component/feature per PR, focused tests and clear scope. If changing
 core schemas, runtime trust boundaries or compatibility, discuss the design
 with maintainers first rather than hiding a framework change in a plugin PR.
+
+## Governance and review gates
+
+A narrow component-family PR is the default contribution route. The structural
+review gate derives the route from changed paths, including removed/renamed
+paths. One component family (plus tests/examples/docs) is `component`;
+multiple families or a catalog change is `integration`; changes to core
+contracts, runtime, interfaces, legacy code, CI, dependency manifests or other
+protected/unrecognized paths are `core`. Documentation-only changes are `docs`.
+A mixed change takes the strictest route. The PR template records accountable
+ownership, scope, tests, provenance/rights and compatibility. Integration/core
+and any breaking change require an RFC reference; breaking changes additionally
+require concrete migration steps. A passing gate is not human approval: a
+maintainer must review core and integration changes and breaking migrations
+before merge. Maintainers provision required status checks and review policies
+in repository settings separately; this repository does not pretend a template
+or script can enforce external branch protection or verify a human decision.
+
+Prefer additive, backward-compatible evolution: stable component IDs, semantic
+versions, and explicit capability compatibility. Do not silently change old
+experiment semantics, stored schemas, metric definitions or checkpoint codecs.
+Breaking changes need a version boundary, a deprecation notice with supported
+transition period, compatibility/migration tests of older specs and artifacts,
+clear conversion guidance and rollback. Use the
+[core RFC template](.github/ISSUE_TEMPLATE/core_rfc.md) to document why a
+compatible path is insufficient and obtain maintainer review.
+
+### Trusted vs untrusted execution
+
+Untrusted contributions are reviewed on GitHub-hosted CI using ordinary
+`pull_request` events and a read-only repository token, not privileged
+`pull_request_target`, organization secrets or self-hosted runners. Reviewed
+public requirements from the base commit are provisioned separately; changes
+introducing dependencies require review before network-enabled provisioning.
+The tested repository snapshot and build/contract tests run in disposable
+non-root containers, network disabled, no credentials or Docker socket,
+read-only root filesystem, bounded compute/memory/processes and temporary
+writable workspace. This reduces risk; CI workflow edits themselves are a
+privileged review surface, and these containers are not a general-purpose
+sandbox for arbitrary plugin code or a substitute for reviewing source.
+Never grant an untrusted plugin production credentials, persistent private
+artifacts, network/model downloads or paid APIs. Trusted local execution
+requires an explicit allowlisted binding and a reviewed plugin, not merely
+catalog discovery. Data and model rights are separate from code rights.
+Budgets are ceilings, not authorization to spend; research and inference
+produce hypothetical signals and evidence only, never real orders.
+
+Run the gate locally with a JSON object containing `paths` and the exact PR
+`body`: `python -S scripts/review_gate.py request.json`. This is a structural
+check only; tests, review and external merge controls remain independent.
