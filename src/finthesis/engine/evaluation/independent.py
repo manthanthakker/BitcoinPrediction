@@ -17,6 +17,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from ...core.contracts import EvaluationContext,Evaluator,Prediction,PredictionBatch,SettledLabel
+from ...components.evaluators.quantile import quantile_losses,coverage_error
 from ..artifacts.records import (
     ArtifactRef,CohortRecord,LabelEvidence,MetricEvidence,MetricRecord,PredictionEvidence,
     TaskIdentity,canonical,digest,number,plain,utc,
@@ -225,7 +226,7 @@ class _Definition:
 
 def _definitions(task:TaskIdentity,policy:EvaluationPolicy)->tuple[_Definition,...]:
     if task.output_kind=="point":
-        unit="log return" if task.id=="finthesis/log-return" else "target units"
+        unit="log return" if task.id in ("finthesis/log-return","finthesis/log-return-quantiles") else "target units"
         result=[_Definition("mae",unit,"lower"),_Definition("rmse",unit,"lower","rms")]
         if task.id=="finthesis/log-return":
             result += [_Definition("mae_bps","log-return bps","lower"),
@@ -234,7 +235,7 @@ def _definitions(task:TaskIdentity,policy:EvaluationPolicy)->tuple[_Definition,.
     if task.output_kind=="probability":
         return (_Definition("brier","squared probability error","lower"),
                 _Definition("log_loss","nats","lower"),_Definition("direction_accuracy","fraction","higher"))
-    unit="log return" if task.id=="finthesis/log-return" else "target units"
+    unit="log return" if task.id in ("finthesis/log-return","finthesis/log-return-quantiles") else "target units"
     return (*(_Definition(f"pinball_{q}",unit,"lower") for q in policy.quantile_levels),
             _Definition("mean_pinball",unit,"lower"),
             _Definition("approx_crps",unit,"lower"),
@@ -242,11 +243,6 @@ def _definitions(task:TaskIdentity,policy:EvaluationPolicy)->tuple[_Definition,.
 
 
 def _key(row): return row.asset,row.origin_at,row.target_end
-
-
-def _pinball(actual,predicted,q):
-    error=number(actual-predicted,"quantile residual")
-    return number((q if error>=0 else 1-q)*abs(error),"pinball")
 
 
 def _loss(task:TaskIdentity,pred,label,policy:EvaluationPolicy)->dict[str,float]:
@@ -263,23 +259,7 @@ def _loss(task:TaskIdentity,pred,label,policy:EvaluationPolicy)->dict[str,float]
         clipped=min(1-policy.log_loss_epsilon,max(policy.log_loss_epsilon,p))
         return {"brier":(p-actual)**2,"log_loss":-(actual*log(clipped)+(1-actual)*log(1-clipped)),
                 "direction_accuracy":float((p>=policy.direction_threshold)==(actual==1))}
-    quantiles=dict(pred.quantiles)
-    if tuple(quantiles)!=policy.quantile_levels:
-        raise ValueError("Prediction quantile grid differs from frozen policy")
-    losses=[_pinball(actual,quantiles[q],q) for q in policy.quantile_levels]
-    # Extend the lowest/highest quantile value constantly to q=0/1. The
-    # approximation is exact only for the resulting quadrature approximation.
-    levels=(0.,*policy.quantile_levels,1.)
-    endpoints=(_pinball(actual,quantiles[policy.quantile_levels[0]],0.),*losses,
-               _pinball(actual,quantiles[policy.quantile_levels[-1]],1.))
-    crps=number(fsum((b-a)*(left+right) for a,b,left,right in
-                     zip(levels,levels[1:],endpoints,endpoints[1:])),"approximate CRPS")
-    lo,hi=policy.coverage_bounds
-    result={f"pinball_{q}":loss for q,loss in zip(policy.quantile_levels,losses)}
-    result.update(mean_pinball=fmean(losses),approx_crps=crps,
-                  coverage_error=float(quantiles[lo]<=actual<=quantiles[hi]),
-                  interval_width=number(quantiles[hi]-quantiles[lo],"interval width"))
-    return result
+    return quantile_losses(actual,pred.quantiles,policy.quantile_levels,policy.coverage_bounds)
 
 
 def _reduce(definition:_Definition,rows,policy:EvaluationPolicy)->float:
@@ -290,8 +270,7 @@ def _reduce(definition:_Definition,rows,policy:EvaluationPolicy)->float:
         scale=max(values)
         value=scale*sqrt(fmean((v/scale)**2 for v in values)) if scale else 0.
     elif definition.reducer=="coverage_error":
-        low,high=policy.coverage_bounds
-        value=abs(fmean(values)-(high-low))
+        value=coverage_error(values,policy.coverage_bounds)
     else:
         value=fmean(values)
     return number(value,"aggregate metric")
@@ -347,13 +326,19 @@ def read_run_resources(store:ArtifactStore,run_id:str,attempt:int|None=None,
 
 
 def _check_reference(reference,pred,labels,scored,definitions,policy):
-    if reference is None or not scored:
+    if reference is None:
         return
     parameters=dict(getattr(getattr(reference,"metadata",None),"parameters",()))
     if pred.task.output_kind=="probability" and (
             ("threshold" in parameters and parameters["threshold"]!=policy.direction_threshold)
             or ("epsilon" in parameters and parameters["epsilon"]!=policy.log_loss_epsilon)):
         raise ValueError("Reference evaluator configuration differs from frozen policy")
+    if pred.task.output_kind=="quantile" and (
+            parameters.get("quantile_levels")!=policy.quantile_levels
+            or parameters.get("coverage_bounds")!=policy.coverage_bounds):
+        raise ValueError("Reference quantile evaluator configuration differs from frozen policy")
+    if not scored:
+        return
     predictions={_key(row):row for row in pred.records}
     actual={_key(row):row for row in labels.records}
     context=EvaluationContext(policy.as_of,PredictionBatch(tuple(

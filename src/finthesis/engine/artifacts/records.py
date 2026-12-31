@@ -62,7 +62,8 @@ def plain(value):
         result=format(value,"f")
         return (result.rstrip("0").rstrip(".") if "." in result else result) if value else "0"
     if is_dataclass(value) and not isinstance(value,type):
-        return {f.name:plain(getattr(value,f.name)) for f in fields(value)}
+        return {f.name:plain(getattr(value,f.name)) for f in fields(value)
+                if not (isinstance(value,EquityEvidence) and f.name=="accounting_payload" and value.accounting_payload is None)}
     if isinstance(value,Mapping):
         if any(not isinstance(key,str) for key in value):
             raise ValueError("Artifact object requires string keys")
@@ -304,6 +305,7 @@ class EquityEvidence:
     currency: str
     as_of: datetime
     records: tuple[EquityRecord,...]
+    accounting_payload: Mapping[str,object] | None = None
 
     def __post_init__(self):
         for name in ("asset","calendar","currency"):
@@ -316,6 +318,23 @@ class EquityEvidence:
         if any(getattr(first,name)!=0 for name in ("turnover","costs","exposure","fees","slippage")):
             raise ValueError("Initial equity baseline must be uninvested and costless")
         object.__setattr__(self,"records",records)
+        if self.accounting_payload is not None:
+            payload = self.accounting_payload
+            if not isinstance(payload, Mapping) or set(payload) != {"config","fills","ledger","dispositions"}:
+                raise ValueError("Invalid extended accounting evidence")
+            config=payload["config"]
+            if (config["asset"],config["currency"],utc(config["as_of"]))!=(self.asset,self.currency,self.as_of):
+                raise ValueError("Accounting payload scope differs from equity evidence")
+            ledger=payload["ledger"]
+            if len(ledger)!=len(records):
+                raise ValueError("Accounting payload differs from equity roster")
+            for point,record in zip(ledger, records):
+                values=(point["equity"],point["turnover"],point["exposure"],point["fees"],point["slippage"])
+                projection=tuple(number(Decimal(v),"accounting evidence") for v in values)
+                if (utc(point["at"]),utc(point["available_at"]),projection)!=(record.at,record.available_at,
+                        (record.equity,record.turnover,record.exposure,record.fees,record.slippage)):
+                    raise ValueError("Extended accounting ledger differs from equity projection")
+            object.__setattr__(self,"accounting_payload",_freeze(payload))
 
 
 @dataclass(frozen=True)

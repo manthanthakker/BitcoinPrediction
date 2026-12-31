@@ -32,7 +32,7 @@ class MetricDefinition:
 class EvaluatorMetadata:
     manifest: ComponentManifest
     metrics: tuple[MetricDefinition, ...]
-    parameters: tuple[tuple[str, str | float], ...] = ()
+    parameters: tuple[tuple[str, str | float | tuple[float, ...]], ...] = ()
 
 
 def _manifest(name: str, description: str) -> ComponentManifest:

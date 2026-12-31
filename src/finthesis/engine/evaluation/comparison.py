@@ -160,8 +160,10 @@ def _leaf(manifest: RunManifest, scope: str) -> tuple[dict,ResearchSpec]:
     return plan,root
 
 
-def _load(store: ArtifactStore, selection: RunSelection) -> _Loaded:
-    manifest=store.read_manifest(selection.run_id,selection.attempt)
+def _load(store: ArtifactStore, selection: RunSelection, *, manifest=None) -> _Loaded:
+    manifest=store.read_manifest(selection.run_id,selection.attempt) if manifest is None else manifest
+    if manifest.run_id!=selection.run_id or (selection.attempt is not None and manifest.attempt!=selection.attempt):
+        raise MissingEvidence("Manifest selection mismatch")
     plan,spec=_leaf(manifest,selection.scope)
     metric_stages=[stage["id"] for stage in plan["stages"]
                    if stage["scope"]==selection.scope and stage["kind"] in ("evaluate","portfolio-metrics")]
@@ -406,7 +408,18 @@ def compare_runs(store: ArtifactStore, baseline: RunSelection,
     candidates=tuple(candidates)
     if not candidates:
         raise ComparisonError("At least one candidate required")
-    arms=tuple(_load(store,selection) for selection in (baseline,*candidates))
+    manifests={}
+    arms=[]
+    for selection in (baseline,*candidates):
+        key=selection.run_id,selection.attempt
+        if key not in manifests:
+            manifests[key]=store.read_manifest(*key)
+        arms.append(_load(store,selection,manifest=manifests[key]))
+    return _compare_loaded(tuple(arms))
+
+
+def _compare_loaded(arms: tuple[_Loaded,...]) -> ComparisonReport:
+    """Use already verified terminal manifests within one comparison/finalization."""
     if len({(arm.manifest.run_id,arm.manifest.attempt,arm.selection.scope) for arm in arms})!=len(arms):
         raise ComparisonError("Duplicate comparison arm")
     if len({arm.label for arm in arms})!=len(arms):

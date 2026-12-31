@@ -18,7 +18,7 @@ from ...core.contracts import (
 )
 from ...core.label_contracts import LabelTask
 from ...core.research_spec import ComponentRef, DataPlan, TaskPlan, TimeRange
-from ..pit import compose_features, fetch_snapshot, snapshot_rows
+from ..pit import parse_snapshot, compose_features, fetch_snapshot, snapshot_rows
 from .splits import FoldWindow, SplitSchedule, origin_context
 
 DAY = timedelta(days=1)
@@ -241,12 +241,12 @@ class BoundForecastData:
         origins = []
         for item in raw["origins"]:
             item = _object(item, {"origin", "snapshot", "target_end"})
-            origins.append(OriginSnapshot(_parse_origin(item["origin"]), _parse_snapshot(item["snapshot"]),
+            origins.append(OriginSnapshot(_parse_origin(item["origin"]), parse_snapshot(item["snapshot"]),
                                         _parse_time(item["target_end"])))
         labels = []
         for item in raw["label_snapshots"]:
             item = _object(item, {"phase", "cutoff", "snapshot"})
-            labels.append(LabelSnapshot(item["phase"], _parse_time(item["cutoff"]), _parse_snapshot(item["snapshot"])))
+            labels.append(LabelSnapshot(item["phase"], _parse_time(item["cutoff"]), parse_snapshot(item["snapshot"])))
         return cls(data_plan, task_plan, defined, _parse_time(raw["as_of"]), parsed_policy, tuple(origins), tuple(labels))
 
     def fingerprint(self) -> str:
@@ -271,19 +271,6 @@ def _parse_origin(value: Any) -> ForecastOrigin:
     raw = _object(value, {"close_at", "decision_at"})
     return ForecastOrigin(_parse_time(raw["close_at"]), _parse_time(raw["decision_at"]))
 
-
-def _parse_snapshot(value: Any) -> DatasetSnapshot:
-    raw = _object(value, {"request", "observations", "metadata"})
-    request = _object(raw["request"], {"assets", "start", "end", "as_of", "calendar"})
-    query = DataRequest(tuple(request["assets"]), _parse_time(request["start"]), _parse_time(request["end"]),
-                        _parse_time(request["as_of"]), request["calendar"])
-    rows = []
-    for item in raw["observations"]:
-        item = _object(item, {"asset", "observed_at", "available_at", "values"})
-        rows.append(Observation(item["asset"], _parse_time(item["observed_at"]),
-                                _parse_time(item["available_at"]), item["values"]))
-    metadata = SnapshotMetadata(**raw["metadata"]) if raw["metadata"] is not None else None
-    return DatasetSnapshot(query, tuple(rows), metadata)
 
 
 def _check_declared_calendar(data: DataPlan, policy: ForecastPolicy) -> None:
