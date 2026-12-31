@@ -8,18 +8,18 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **24/40 features complete; 122/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **25/40 features complete; 127/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
 | G0 — Preflight | 2/2 | Done |
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
-| M3 — Execution engine | 11/14 | In progress |
+| M3 — Execution engine | 12/14 | In progress |
 | M4 — Experiences | 0/7 | Not started |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Optional Chronos F05.3 merged (mock backend smoke only). F05.4 independent evaluation in review; preregistered hypothesis groups next.
+**Current wave:** F05.4 independent settled evaluation merged. F05.5 preregistration and hypothesis groups in review; experience layer SDK/CLI/MCP next. P1 extensions remain separately tracked.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -384,8 +384,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Small reproducible example; paid/GPU runs not obligatory for CI; explicit failure if unavailable.
 
 #### F05.4 — Independent evaluation
-**Status:** Review · **Depends on:** F05.2,F01.7,F04.4 · **Target:** `engine/evaluation/`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Frozen evaluation policy and exact settled labels, point/probability/quantile metrics (approximate CRPS explicitly), paired origin-cluster bootstrap with matched cohort and failure counts; independently verify canonical reports/CI and resource provenance on persistence; constant-effect percentile regression passed; independent review and integration tests passed; PR CI pending.
+**Status:** Done · **Depends on:** F05.2,F01.7,F04.4 · **Target:** `engine/evaluation/`
+**Owner:** Agent 2 · **PR/commit:** [#62](https://github.com/manthanthakker/BitcoinPrediction/pull/62) (merged 6bd6bcb) · **Test evidence:** Frozen evaluation policy and exact settled labels, point/probability/quantile metrics (approximate CRPS explicitly), paired origin-cluster bootstrap with matched cohort and failure counts; independently verify canonical reports/CI and resource provenance on persistence; constant-effect percentile regression passed; independent review and integration tests passed; [CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52910152891).
 
 - [x] F05.4.T01 — Join prediction records to matured target labels and matched origin/horizon cohort.
 - [x] F05.4.T02 — Compute task-appropriate MAE bps, Brier, CRPS/pinball and coverage.
@@ -396,14 +396,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** Report uncertainty, sample sizes, missing forecasts, negative results and comparable baselines.
 
 #### F05.5 — Hypothesis group & ablations
-**Status:** Not started · **Depends on:** F05.4,F04.4 · **Target:** `core/hypothesis.py, engine/evaluation/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F05.4,F04.4 · **Target:** `core/hypothesis.py, engine/evaluation/`
+**Owner:** Agent 3 · **PR/commit:** — · **Test evidence:** Immutable prereg protocol freezes roles, seed, budgets, exact plan/code/binding and expected cohort; first-terminal attempt policy, atomic official decision pointer, verify numerical paired evidence at finalization, preserve failed/null/negative outcomes; independent review and tests passed; PR CI pending.
 
-- [ ] F05.5.T01 — Define hypothesis group manifest and versioned protocol with baseline/candidates.
-- [ ] F05.5.T02 — Add ablation/placebo, seeds, primary outcome and budget.
-- [ ] F05.5.T03 — Freeze held-out cohort before execution and prevent selection from sealed labels.
-- [ ] F05.5.T04 — Link group run IDs and generate result card with limitations.
-- [ ] F05.5.T05 — Test failed candidate, null result and reproducible group fingerprint.
+- [x] F05.5.T01 — Define hypothesis group manifest and versioned protocol with baseline/candidates.
+- [x] F05.5.T02 — Add ablation/placebo, seeds, primary outcome and budget.
+- [x] F05.5.T03 — Freeze held-out cohort before execution and prevent selection from sealed labels.
+- [x] F05.5.T04 — Link group run IDs and generate result card with limitations.
+- [x] F05.5.T05 — Test failed candidate, null result and reproducible group fingerprint.
 
 **Acceptance:** Reproducible result card; no automatic promotion based on hindsight or sealed labels.
 
