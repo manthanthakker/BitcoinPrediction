@@ -43,8 +43,8 @@ def create_server(tools:ResearchTools):
         return pack(tools.invoke("schema"))
     async def approved_plans(offset:int=0,limit:int=20)->CallToolResult:
         return pack(tools.invoke("approved_plans",offset=offset,limit=limit))
-    async def validate(spec:dict[str,Any])->CallToolResult:
-        return pack(tools.invoke("validate",spec=spec))
+    async def validate(spec:dict[str,Any]|None=None,plan_id:str|None=None)->CallToolResult:
+        return pack(tools.invoke("validate",spec=spec,plan_id=plan_id))
     async def plan(plan_id:str)->CallToolResult:
         return pack(tools.invoke("plan",plan_id=plan_id))
     async def submit(plan_id:str)->CallToolResult:
@@ -70,7 +70,7 @@ def create_server(tools:ResearchTools):
         "describe":"Exact component version and parameter schema.",
         "schema":"Research specification fields, execution scope and capability limits.",
         "approved_plans":"Paged operator-approved immutable plan IDs and redacted example specs.",
-        "validate":"Validate a bounded JSON proposal without reading files or running it.",
+        "validate":"Validate a bounded JSON proposal or operator-approved plan ID; no execution.",
         "plan":"Inspect the DAG for an approved plan ID.",
         "submit":"Execute exact operator-approved offline plan. No new inputs or paid operations.",
         "status":"Inspect an authorized run ID.",

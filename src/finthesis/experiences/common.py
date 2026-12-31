@@ -2,12 +2,13 @@
 from datetime import datetime,timedelta,timezone
 from hashlib import sha256
 from pathlib import Path
+import sys
 from ..sdk import Budget,ComponentRef,DataPlan,InferPlan,ResearchSpec,TaskPlan,TimeRange,to_jsonable
 
 def implementation_sha256():
     """Hash the actual package source; do not trust a caller's claimed revision."""
     root=Path(__file__).resolve().parents[1]
-    digest=sha256()
+    digest=sha256(sys.version.encode())
     for file in sorted(root.rglob("*.py")):
         relative=file.relative_to(root).as_posix().encode()
         digest.update(len(relative).to_bytes(8,"big"));digest.update(relative)

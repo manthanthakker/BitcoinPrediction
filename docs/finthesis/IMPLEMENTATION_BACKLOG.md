@@ -8,7 +8,7 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 
 ## Progress tracker — single source of truth
 
-**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **29/40 features complete; 147/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
+**As of Dec 30, 2026:** design consolidated; public implementation authorized; initial feature work in progress. **30/40 features complete; 152/198 engineering tasks complete.** Do not mark a feature done until the stated acceptance tests pass, the PR/commit is recorded, and the reviewer has accepted it. Update each checkbox, feature status, evidence/commit and milestone rollup in this document as work proceeds. Status: Not started → In progress → Review → Done; Blocked (reason required), Deferred (decision required). Track the implementation, not the design-document edits.
 
 | Gate / milestone | Completed features | Status |
 |---|---:|---|
@@ -16,10 +16,10 @@ This backlog implements the [Finthesis product vision, design and charter](ONE_P
 | M1 — Component ecosystem | 7/9 | In progress |
 | M2 — Core contracts | 4/4 | Done |
 | M3 — Execution engine | 13/14 | In progress |
-| M4 — Experiences | 3/7 | In progress |
+| M4 — Experiences | 4/7 | In progress |
 | G1 — Contributor & publication readiness | 0/4 | Not started |
 
-**Current wave:** Zero-dependency installation and both research/package CI passed (PR #66 package run 52912674985). F07.1 local bring-your-own-agent MCP in review; deterministic external client example next.
+**Current wave:** Local MCP server F07.1 merged with both CI. F07.2 deterministic bring-your-own-agent example in review; notebooks and read-only dashboard next.
 
 ## 1. Milestone map — directly aligned with the architecture
 
@@ -466,8 +466,8 @@ Initialize real components and minimal contracts together. The goal is not to wr
 ### E7 · Agent, research and observability experiences
 
 #### F07.1 — Local MCP server
-**Status:** Review · **Depends on:** F06.1,F06.2 · **Target:** `experiences/mcp/`
-**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Actual pinned optional official MCP 1.30.0 stdio initialization, 13-tool discovery, scoped plan/submit/status/cancel and artifact/report parity vs independent SDK and CLI; default execution disabled, bounded output and operator authorization; actual optional tests and independent review passed; PR CI pending.
+**Status:** Done · **Depends on:** F06.1,F06.2 · **Target:** `experiences/mcp/`
+**Owner:** Agent 2 · **PR/commit:** [#67](https://github.com/manthanthakker/BitcoinPrediction/pull/67) (merged d1c3a32) · **Test evidence:** Actual pinned optional official MCP 1.30.0 stdio initialization, 13-tool discovery, scoped plan/submit/status/cancel and artifact/report parity vs independent SDK and CLI; default execution disabled, bounded output and operator authorization; actual optional tests and independent review passed; [Research CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52913277071); [Package CI passed](https://github.com/manthanthakker/BitcoinPrediction/actions/runs/52913277060).
 
 - [x] F07.1.T01 — Implement local tool server exposing catalog/describe/validate and schemas.
 - [x] F07.1.T02 — Expose authorized run/status/cancel with idempotency and bounded outputs.
@@ -478,14 +478,14 @@ Initialize real components and minimal contracts together. The goal is not to wr
 **Acceptance:** External compatible agent discovers registered plugins; equivalent CLI/MCP spec results.
 
 #### F07.2 — BYO agent workflow
-**Status:** Not started · **Depends on:** F07.1,F03.4 · **Target:** `experiences/agent_examples/`
-**Owner:** Unassigned · **PR/commit:** — · **Test evidence:** —
+**Status:** Review · **Depends on:** F07.1,F03.4 · **Target:** `experiences/agent_examples/`
+**Owner:** Agent 2 · **PR/commit:** — · **Test evidence:** Actual official MCP deterministic external client completed 15/15 tool calls on identical 16-period synthetic QQQ SMA/cash/hold experiment; assumptions, approved configuration, immutable metrics/trace/SVG and explicit negative result, credential env omission verified; independently rerun with real stdio; no hosted LLM/market data; PR CI pending.
 
-- [ ] F07.2.T01 — Document bring-your-own agent setup and user-owned LLM keys.
-- [ ] F07.2.T02 — Create provider-neutral tool instructions for clarify→validate→execute→evidence.
-- [ ] F07.2.T03 — Implement QQQ example including explicit entry/exit and costs assumptions.
-- [ ] F07.2.T04 — Capture reproducible tool trace with redacted secrets, status and report IDs.
-- [ ] F07.2.T05 — Test a compatible external agent (or deterministic fixture client) without hosted LLM.
+- [x] F07.2.T01 — Document bring-your-own agent setup and user-owned LLM keys.
+- [x] F07.2.T02 — Create provider-neutral tool instructions for clarify→validate→execute→evidence.
+- [x] F07.2.T03 — Implement QQQ example including explicit entry/exit and costs assumptions.
+- [x] F07.2.T04 — Capture reproducible tool trace with redacted secrets, status and report IDs.
+- [x] F07.2.T05 — Test a compatible external agent (or deterministic fixture client) without hosted LLM.
 
 **Acceptance:** Nontechnical test user asks backtest, sees assumptions and evidence; no hosted LLM.
 

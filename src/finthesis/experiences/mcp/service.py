@@ -15,7 +15,8 @@ MAX_RESULT_BYTES=128*1024
 MAX_INPUT_BYTES=64*1024
 SAFE_ARTIFACTS=frozenset(("metrics","comparison","benchmark_collection","hypothesis_report"))
 EXPLICIT_RESULT_ARTIFACTS=SAFE_ARTIFACTS|{"predictions","equity_ledger","settled_labels"}
-_MAX_SECONDS=120
+_DEFAULT_SECONDS=120
+_HARD_MAX_SECONDS=300
 
 
 class ScopeError(ValueError):
@@ -39,6 +40,10 @@ class ApprovedPlan:
         if set(bindings)!=set(self.plan.required_input_digests()) or any(
                 not isinstance(value,ArtifactRef) for value in bindings.values()):
             raise ValueError("Exact trusted immutable plan bindings required")
+        for stage in self.plan.stages:
+            for binding in stage.inputs:
+                if binding.digest_key is not None and bindings[binding.digest_key].digest!=binding.external_ref:
+                    raise ValueError("Approved external artifact differs from compiled reference")
         kinds=frozenset(self.result_kinds)
         if not kinds<=EXPLICIT_RESULT_ARTIFACTS:
             raise ValueError("Never expose raw dataset bindings, checkpoint state or arbitrary artifacts")
@@ -90,12 +95,16 @@ class ResearchTools:
     files, dynamic model code, or new execution bindings. Approval is not a
     boolean supplied by the agent. Each session owns a separate approved roster.
     """
-    def __init__(self,client:ResearchClient,approved=(),*,allow_submit=False,allow_cancel=False):
+    def __init__(self,client:ResearchClient,approved=(),*,allow_submit=False,allow_cancel=False,
+                 max_seconds=_DEFAULT_SECONDS):
         if not isinstance(client,ResearchClient) or client.executor.allow_network:
             raise ValueError("Expected trusted offline SDK")
         if type(allow_submit) is not bool or type(allow_cancel) is not bool:
             raise ValueError("Explicit operator authorization required")
+        if type(max_seconds) is not int or not 1<=max_seconds<=_HARD_MAX_SECONDS:
+            raise ValueError("Operator execution ceiling must be 1–300 seconds")
         self.client=client
+        self.max_seconds=max_seconds
         self.allow_submit,self.allow_cancel=allow_submit,allow_cancel
         self._plans={}
         self._runs={}
@@ -109,7 +118,7 @@ class ResearchTools:
             child=getattr(plan.spec.plan,"benchmark",plan.spec.plan)
             specs.extend(getattr(child,"experiments",()))
             if any(spec.budget.allow_network or spec.budget.max_cost_cents
-                   or spec.budget.max_workers!=1 or spec.budget.max_seconds>_MAX_SECONDS
+                   or spec.budget.max_workers!=1 or spec.budget.max_seconds>self.max_seconds
                    or getattr(spec.plan,"mode",None)=="live" for spec in specs):
                 raise ValueError("Approved plan exceeds offline no-spend local scope")
             for plugin in plan.plugins:
@@ -153,7 +162,7 @@ class ResearchTools:
             "component_ref":{"kind":"dataset|feature|task|model|strategy|evaluator",
                              "id":"namespaced component ID","version":"exact semantic version",
                              "parameters":"JSON object; see describe parameter schema"},
-            "budget":{"max_seconds":"integer 1–120 for approved execution","max_workers":1,
+            "budget":{"max_seconds":f"integer 1–{self.max_seconds} for approved execution","max_workers":1,
                       "max_cost_cents":0,"allow_network":False},
             "timestamps":"timezone-aware ISO 8601; as_of is an explicit cutoff",
             "validation":"SDK validate is authoritative; use approved_plans for operator-bound examples."},
@@ -166,8 +175,10 @@ class ResearchTools:
               for key,(item,run_id) in sorted(self._plans.items())]
         return _page(rows,offset,limit)
 
-    def validate(self,spec):
-        parsed=_proposal(spec)
+    def validate(self,spec=None,plan_id=None):
+        if (spec is None)==(plan_id is None):
+            raise ScopeError("Supply one JSON proposal or an authorized plan ID")
+        parsed=self._approved(plan_id)[0].plan.spec if plan_id is not None else _proposal(spec)
         result=self.client.validate(parsed)
         return {"valid":result.valid,"issues":[{"code":issue.code,"path":issue.path,"severity":issue.severity}
                                                  for issue in result.issues],
@@ -177,8 +188,17 @@ class ResearchTools:
     def plan(self,plan_id):
         item,run_id=self._approved(plan_id)
         plan=item.plan
+        policies={scope:{"policy_sha256":policy.fingerprint(),
+                         "accounting":to_jsonable(policy.accounting),
+                         "annualization":to_jsonable(policy.annualization),
+                         "warmup_start":to_jsonable(policy.replay.warmup_start),
+                         "start":to_jsonable(policy.replay.start),"end":to_jsonable(policy.replay.end),
+                         "as_of":to_jsonable(policy.replay.as_of),
+                         "decision_delay":to_jsonable(policy.replay.decision_delay),
+                         "calendar":policy.replay.calendar,"session_count":len(policy.replay.sessions)}
+                  for scope,policy in plan.backtest_policies}
         return {"plan_id":plan_id,"run_id":run_id,"spec_sha256":plan.spec.fingerprint(),
-                "stages":[{"id":stage.id,"kind":stage.kind,"scope":stage.scope,
+                "backtest_policies":policies,"stages":[{"id":stage.id,"kind":stage.kind,"scope":stage.scope,
                            "dependencies":list(stage.dependencies)} for stage in plan.stages],
                 "required_input_keys":list(plan.required_input_digests()),"mode":"approved-offline-plan"}
 

@@ -46,6 +46,8 @@ def main():
     group.add_argument("--synthetic-demo",action="store_true",help="Approve only the tiny synthetic fixture")
     group.add_argument("--approved-config",help="Operator-specified versioned CLI config with frozen local artifacts")
     parser.add_argument("--enable-submit",action="store_true",help="Allow preapproved offline plans")
+    parser.add_argument("--max-seconds",type=int,default=120,
+                        help="Operator-selected execution ceiling, 1–300 seconds")
     parser.add_argument("--enable-cancel",action="store_true",help="Allow cancellation of preapproved runs")
     parser.add_argument("--allow-row-results",action="store_true",help="Operator explicitly permits forecast/ledger/label output")
     args=parser.parse_args()
@@ -59,7 +61,7 @@ def main():
         plan=client.plan(config.spec,backtest_policies=config.backtest_policies)
         kinds=EXPLICIT_RESULT_ARTIFACTS if args.allow_row_results else SAFE_ARTIFACTS
         approved=(ApprovedPlan("Operator-approved local configuration",plan,config.bindings,kinds),)
-    serve(ResearchTools(client,approved,allow_submit=args.enable_submit,allow_cancel=args.enable_cancel))
+    serve(ResearchTools(client,approved,allow_submit=args.enable_submit,allow_cancel=args.enable_cancel,max_seconds=args.max_seconds))
 
 
 if __name__=="__main__":
